@@ -13,7 +13,7 @@
     <id>https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <published>2026-11-15T00:00:00Z</published>
-    <author><name>Pulkit Singhal, DO, MS</name></author>
+    <author><name>Pulkit Singhal</name></author>
     <summary>An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates — keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.</summary>
   </entry>
 </feed>

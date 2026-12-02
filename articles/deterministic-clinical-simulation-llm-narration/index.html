@@ -175,7 +175,7 @@
 <p><strong>What it does not guarantee.</strong> The model can still mis-narrate — describe the computed state inaccurately or add unsupported color. Our claim is narrower and, we think, the right one: the model cannot corrupt <em>truth</em>, only its <em>telling</em>, and a telling error is recoverable in a way a corrupted record is not. Narration-layer accuracy (faithfulness of prose to state) is a separate, ongoing concern and is not solved by this architecture.</p>
 <p><strong>What we do not claim.</strong> We claim no new algorithm; event sourcing [8], external-state agent design [5,6,7], and LLM virtual patients [1,2] are all prior work. We present no learning-outcome or efficacy result here; this is an architecture and rationale report, and an efficacy study is future work. The description is of one system's design; other decompositions could enforce the same boundary.</p>
 <h2 id="5-implementation-contact-code">5. Implementation / Contact / Code</h2>
-<p>The pattern is deliberately portable: an append-only event store, a pure reducer, a test that asserts replay-identity, and a narration layer that only reads. It does not depend on a particular model provider — the LLM sits behind a provider-agnostic boundary — or on a particular database; an in-memory store and a durable store satisfy the same interface. A reference description and the determinism test are available for reuse; implementation questions are welcome via the project's issue tracker.</p>
+<p>The pattern is deliberately portable: an append-only event store, a pure reducer, a test that asserts replay-identity, and a narration layer that only reads. It does not depend on a particular model provider — the LLM sits behind a provider-agnostic boundary — or on a particular database; an in-memory store and a durable store satisfy the same interface. Implementation questions are welcome on the journal's <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues">public issue tracker</a>.</p>
 <h2 id="declarations">Declarations</h2>
 <p><strong>Funding.</strong> None.</p>
 <p><strong>Conflicts of interest.</strong> The author is affiliated with Auggie Health Inc., which develops a clinical simulation platform built on the architecture described. No patient data were used; the article describes a design pattern.</p>
@@ -197,7 +197,7 @@
     <h2>Implementation, contact &amp; code</h2>
     <p>The architecture is a reusable design pattern; the determinism invariant is stated as an executable test others can adopt.</p>
     
-    <p><strong>Contact the authors for implementation:</strong> via the project's issue tracker</p>
+    <p><strong>Contact the authors for implementation:</strong> via the journal's <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues">public issue tracker</a></p>
   </section>
   
 
@@ -216,7 +216,7 @@
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
     <p class="disclosure"><strong>AI-assistance disclosure:</strong> Prepared with large-language-model drafting and editing assistance, including the literature survey, which the author verified. The author is responsible for the content.</p>
     <p class="review"><strong>Review status:</strong> Not yet peer reviewed. This founder-authored article is published ahead of review and will be handled under the journal&#39;s <a href="/editorial-policy.html#conflict-of-interest-the-founder-rule">independent-handling rule</a>; the review record will be added to this page when complete.</p>
-    <p class="preservation"><strong>Source and version history:</strong> <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io">public repository</a>.</p>
+    <p class="provenance"><strong>Source and version history:</strong> <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io">public repository</a>.</p>
   </footer>
 </main>
 </body>

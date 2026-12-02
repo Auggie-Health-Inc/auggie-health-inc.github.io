@@ -108,11 +108,23 @@ class TestNoMisrepresentation(unittest.TestCase):
         r"Permanent Crossref DOIs",
         r"has a permanent Crossref DOI",
         r"Crossref member\b(?! ?ship in preparation)",
+        r"\bpermanent(ly)? (DOIs?|findable)\b",   # no DOI exists yet
+        r"earns a permanent DOI",
+        r"with its own citable DOI",
+        r"(?<!designed to be )\bitself citable\b",
+        r"\bopen citable review\b",
+        r">(Article|Open review) \u00b7 DOI<",     # SVG labels must say "planned"
     ]
     BANNED_ALWAYS = [
         r"ISSN pending",          # implies an application we cannot show
         r"Archived at \w+\.",     # preservation claims need a working link
         r"\bindexed (in|by|for)\b",  # no database indexes us yet
+        r"\bnothing publishes without\b",   # the founder article published ahead of review
+        r"(?-i:\bEach article is reviewed\b)",    # policy must not state review as done
+        r"intake \(form or email\)",        # no intake exists until an address is published
+        r"Unsubscribe in one click",          # a newsletter behaviour we cannot show
+        r"project's issue tracker</p>",      # contact must be a working link
+        r"available for reuse",              # nothing is linked for reuse
     ]
 
     def files(self):
@@ -139,18 +151,28 @@ class TestNoMisrepresentation(unittest.TestCase):
             self.skipTest("membership active")
         for f in ARTICLES:
             p = parse(f)
-            for name, _ in p.meta:
+            for name, content in p.meta:
                 self.assertNotEqual(name, "citation_doi", f"{rel(f)} shows a DOI before registration")
+                if name in ("DC.identifier", "prism.doi"):
+                    self.assertNotIn("10.", content, f"{rel(f)} {name} carries a DOI before registration")
+            for block in p.jsonld:
+                self.assertNotRegex(block, r"doi\.org/10\.|\"10\.\d{4,9}/", f"{rel(f)} JSON-LD carries a DOI before registration")
+            t = read(f)
+            body = t[:t.find('id="references"')] if 'id="references"' in t else t
+            self.assertNotRegex(body, r"doi\.org/10\.", f"{rel(f)} shows a DOI link outside its references")
 
     def test_issn_only_when_assigned(self):
         for f in HTML_FILES:
             text = visible_text(f)
-            found = re.findall(r"\b\d{4}-\d{3}[\dX]\b", text)
+            text_no_orcid = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", text)  # ORCIDs are not ISSNs
+            found = re.findall(r"\b\d{4}-\d{3}[\dX]\b", text_no_orcid)
             found = [x for x in found if not re.match(r"^(19|20)\d\d-", x)]  # skip dates
             if ISSN is None:
                 self.assertIn("ISSN not yet assigned", text, f"{rel(f)} must state ISSN status")
+                self.assertEqual(found, [], f"{rel(f)} shows an ISSN-like number before one is assigned: {found}")
             else:
                 self.assertIn(ISSN, text, f"{rel(f)} must show the ISSN")
+                self.assertEqual(set(found), {ISSN}, f"{rel(f)} shows a number other than our ISSN: {found}")
 
     def test_review_status_stated_on_every_article(self):
         for f in ARTICLES:
@@ -159,6 +181,30 @@ class TestNoMisrepresentation(unittest.TestCase):
             if re.search(r"Not yet peer reviewed|pending independent review", text, re.I):
                 # Policy must allow and explain publishing ahead of review.
                 self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
+
+
+class TestPdfMatchesPage(unittest.TestCase):
+    """The PDF is a landing-page asset; it must not carry claims the page dropped."""
+
+    def test_pdf_has_no_stale_claims(self):
+        import shutil, subprocess
+        if not shutil.which("pdftotext"):
+            self.skipTest("pdftotext not installed")
+        pats = TestNoMisrepresentation.BANNED_ALWAYS + (
+            [] if CROSSREF_MEMBER else TestNoMisrepresentation.BANNED_UNTIL_MEMBER
+        ) + [r"\bdoi:\s*10\.", r"Pending independent review", r"Zenodo"]
+        for f in ARTICLES:
+            for name, content in parse(f).meta:
+                if name != "citation_pdf_url":
+                    continue
+                pdf = local_target(content, f)
+                text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
+                text = re.sub(r"\s+", " ", text)
+                for pat in pats:
+                    self.assertIsNone(re.search(pat, text, re.I), f"{rel(pdf)} has stale claim /{pat}/")
+                if ISSN is None:
+                    self.assertIn("ISSN not yet assigned", text, f"{rel(pdf)} must state ISSN status")
+                self.assertIn("Not yet peer reviewed", text, f"{rel(pdf)} must state review status like its page")
 
 
 class TestDoiDisplay(unittest.TestCase):
@@ -240,8 +286,23 @@ class TestPublisherIdentity(unittest.TestCase):
 
     def test_masthead_on_about(self):
         text = visible_text(os.path.join(ROOT, "about.html"))
-        for needle in ("Publisher:", "Auggie Health Inc.", "Omaha, Nebraska", "Founding Editor", "Editorial Board", "ISSN"):
+        for needle in ("Publisher:", "Auggie Health Inc.", "Omaha, Nebraska", "Founding Editor", "Editorial Board", "ISSN", "Contact:"):
             self.assertIn(needle, text)
+        # One legal publisher: no person is labelled publisher.
+        self.assertNotRegex(text, r"Editor and Publisher", "masthead names a person as publisher")
+        about = read(os.path.join(ROOT, "about.html"))
+        self.assertRegex(about, r"Contact:</strong>[^\n]*<a href=\"(https://|mailto:)", "about.html needs a working contact link")
+
+    def test_no_unconfirmed_credentials(self):
+        # Only facts the owner gave: names, degrees, ORCIDs, roles. No specialties or job titles.
+        for f in HTML_FILES:
+            self.assertNotIn("Neurolog", read(f), f"{rel(f)} states a specialty the owner has not confirmed")
+            for block in parse(f).jsonld:
+                self.assertNotIn("jobTitle", block, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
+
+    def test_feed_author_matches_article(self):
+        feed = read(os.path.join(ROOT, "feed.xml"))
+        self.assertNotRegex(feed, r"<author><name>[^<]*\b(MD|DO|PhD|MS)\b", "feed author names must not carry degrees")
 
     def test_policies_present(self):
         pol = visible_text(os.path.join(ROOT, "editorial-policy.html"))
