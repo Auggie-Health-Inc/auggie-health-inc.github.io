@@ -125,6 +125,13 @@ class TestNoMisrepresentation(unittest.TestCase):
         r"Unsubscribe in one click",          # a newsletter behaviour we cannot show
         r"project's issue tracker</p>",      # contact must be a working link
         r"available for reuse",              # nothing is linked for reuse
+        r"\boperates\b[^.]{0,40}peer review",  # no review has run yet
+        r"(?-i:\bsigns every\b)",            # no independent editor yet
+        r"\bwe run in practice\b",
+        r"\bhuman final review\b",
+        r"\bprofile on our (board|network)",  # no such page exists
+        r"\bfor the long term\b",            # no preservation arrangement yet
+        r"\bwhich is stable\b",
     ]
 
     def files(self):
