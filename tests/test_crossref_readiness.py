@@ -302,6 +302,22 @@ class TestPublisherIdentity(unittest.TestCase):
         about = read(os.path.join(ROOT, "about.html"))
         self.assertRegex(about, r"Contact:</strong>[^\n]*<a href=\"(https://|mailto:)", "about.html needs a working contact link")
 
+    def test_contact_email_fees_and_preservation_stated(self):
+        # Crossref and DOAJ reviewers look for a direct contact, a fee statement and a preservation statement.
+        about = read(os.path.join(ROOT, "about.html"))
+        self.assertRegex(about, r"Contact:</strong>[^\n]*<a href=\"mailto:[^\"]+@[^\"]+\"", "about.html needs a contact email")
+        text = visible_text(os.path.join(ROOT, "about.html"))
+        self.assertRegex(text, r"Fees:\s*none", "about.html must state that authors and readers pay nothing")
+        self.assertRegex(text, r"Preservation:[^\n]*not (yet in place|an independent archive)", "preservation must not claim an archive service that does not exist")
+
+    def test_crossref_status_matches_the_application(self):
+        # The membership application was submitted in November 2026; "in preparation" is now stale.
+        for f in HTML_FILES + [os.path.join(ROOT, n) for n in ("README.md", "llms.txt", "feed.xml")]:
+            text = read(f)
+            self.assertNotRegex(text, r"(?i)membership in preparation|preparing to join Crossref", f"{rel(f)} still says Crossref membership is only in preparation")
+            # Applied is not approved: until Crossref accepts, nothing may say the journal is a member.
+            self.assertNotRegex(text, r"(?i)\b(is|are|became|now) (a )?(Crossref member|member of Crossref)|membership (is )?(approved|accepted|granted)", f"{rel(f)} claims Crossref membership before approval")
+
     def test_no_unconfirmed_credentials(self):
         # Only facts the owner gave: names, degrees, ORCIDs, roles. No specialties or job titles.
         for f in HTML_FILES:
