@@ -1,0 +1,298 @@
+"""Static fail-safe checks that keep the site ready for Crossref, the ISSN
+Center and indexers. Each test guards a reason an application can be held,
+questioned or refused. Run locally with:
+
+    python3 -m unittest discover -s tests -v
+
+Standard library only, so it runs anywhere with Python 3.
+"""
+
+import glob
+import html.parser
+from html import unescape
+import json
+import os
+import re
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://auggie-health-inc.github.io"
+
+# Flip these only when the fact is true (membership active, ISSN assigned).
+CROSSREF_MEMBER = False
+ISSN = None  # e.g. "1234-5678" once assigned
+
+HTML_FILES = sorted(
+    glob.glob(os.path.join(ROOT, "*.html"))
+    + glob.glob(os.path.join(ROOT, "articles", "*", "index.html"))
+)
+ARTICLES = sorted(glob.glob(os.path.join(ROOT, "articles", "*", "index.html")))
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def rel(path):
+    return os.path.relpath(path, ROOT)
+
+
+class LinkMeta(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs, self.meta, self.ids, self.jsonld = [], [], set(), []
+        self._in_ld = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.add(a["id"])
+        if tag in ("a", "link") and a.get("href"):
+            self.hrefs.append(a["href"])
+        if tag in ("img", "script") and a.get("src"):
+            self.hrefs.append(a["src"])
+        if tag == "meta" and a.get("name"):
+            self.meta.append((a["name"], a.get("content", "")))
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self._in_ld = True
+            self.jsonld.append("")
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._in_ld = False
+
+    def handle_data(self, data):
+        if self._in_ld:
+            self.jsonld[-1] += data
+
+
+def parse(path):
+    p = LinkMeta()
+    p.feed(read(path))
+    return p
+
+
+def visible_text(path):
+    t = read(path)
+    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", t, flags=re.S)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", unescape(t))
+
+
+def local_target(href, page):
+    """Map a same-site href to a file path, or None if external."""
+    href = href.split("#")[0].split("?")[0]
+    if not href:
+        return page
+    if href.startswith(SITE):
+        href = href[len(SITE):] or "/"
+    elif re.match(r"^[a-z]+:", href) or href.startswith("//"):
+        return None
+    if href.startswith("/"):
+        path = os.path.join(ROOT, href.lstrip("/"))
+    else:
+        path = os.path.join(os.path.dirname(page), href)
+    if href.endswith("/") or os.path.isdir(path):
+        path = os.path.join(path, "index.html")
+    return os.path.normpath(path)
+
+
+class TestNoMisrepresentation(unittest.TestCase):
+    """Crossref declines or revokes members who misrepresent themselves."""
+
+    BANNED_UNTIL_MEMBER = [
+        r"registered with Crossref and",
+        r"assigned a permanent Crossref DOI",
+        r"Permanent Crossref DOIs",
+        r"has a permanent Crossref DOI",
+        r"Crossref member\b(?! ?ship in preparation)",
+    ]
+    BANNED_ALWAYS = [
+        r"ISSN pending",          # implies an application we cannot show
+        r"Archived at \w+\.",     # preservation claims need a working link
+        r"\bindexed (in|by|for)\b",  # no database indexes us yet
+    ]
+
+    def files(self):
+        return HTML_FILES + [os.path.join(ROOT, f) for f in ("llms.txt", "feed.xml", "README.md")]
+
+    def test_no_crossref_claims_before_membership(self):
+        if CROSSREF_MEMBER:
+            self.skipTest("membership active")
+        for f in self.files():
+            text = visible_text(f) + " " + read(f)
+            for pat in self.BANNED_UNTIL_MEMBER:
+                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} claims Crossref status: /{pat}/")
+
+    def test_no_unprovable_claims(self):
+        for f in self.files():
+            text = visible_text(f)
+            for pat in self.BANNED_ALWAYS:
+                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} has unprovable claim /{pat}/")
+
+    def test_no_doi_shown_for_our_unregistered_articles(self):
+        # Our own prefix is unknown until membership; any 10.x DOI that points
+        # at our own site or is labelled as ours must not appear before then.
+        if CROSSREF_MEMBER:
+            self.skipTest("membership active")
+        for f in ARTICLES:
+            p = parse(f)
+            for name, _ in p.meta:
+                self.assertNotEqual(name, "citation_doi", f"{rel(f)} shows a DOI before registration")
+
+    def test_issn_only_when_assigned(self):
+        for f in HTML_FILES:
+            text = visible_text(f)
+            found = re.findall(r"\b\d{4}-\d{3}[\dX]\b", text)
+            found = [x for x in found if not re.match(r"^(19|20)\d\d-", x)]  # skip dates
+            if ISSN is None:
+                self.assertIn("ISSN not yet assigned", text, f"{rel(f)} must state ISSN status")
+            else:
+                self.assertIn(ISSN, text, f"{rel(f)} must show the ISSN")
+
+    def test_review_status_stated_on_every_article(self):
+        for f in ARTICLES:
+            text = visible_text(f)
+            self.assertRegex(text, r"Review( status)?:", f"{rel(f)} must state its review status")
+            if re.search(r"Not yet peer reviewed|pending independent review", text, re.I):
+                # Policy must allow and explain publishing ahead of review.
+                self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
+
+
+class TestDoiDisplay(unittest.TestCase):
+    """Crossref display guidelines: full https://doi.org/ links, no doi: prefix."""
+
+    def test_no_doi_prefix_or_dx(self):
+        for f in HTML_FILES:
+            text = read(f)
+            self.assertIsNone(re.search(r"\bdoi:\s*10\.", text, re.I), f"{rel(f)} uses doi: prefix")
+            self.assertNotIn("dx.doi.org", text, f"{rel(f)} uses dx.doi.org")
+            self.assertNotIn("http://doi.org", text, f"{rel(f)} uses http DOI link")
+
+    def test_reference_dois_are_links(self):
+        for f in ARTICLES:
+            t = read(f)
+            refs = t[t.find('id="references"'):]
+            for m in re.finditer(r"10\.\d{4,9}/[^\s<\"]+", refs):
+                start = max(0, m.start() - 16)
+                self.assertIn("doi.org/", refs[start:m.start()], f"{rel(f)} reference DOI not a https://doi.org link: {m.group(0)}")
+
+
+class TestArticleMetadata(unittest.TestCase):
+    """What Crossref deposits, Google Scholar and DOAJ harvest from a landing page."""
+
+    REQUIRED = [
+        "citation_title", "citation_author", "citation_publication_date",
+        "citation_journal_title", "citation_publisher", "citation_pdf_url",
+        "citation_abstract_html_url", "citation_language", "DC.rights",
+    ]
+
+    def test_required_meta(self):
+        self.assertTrue(ARTICLES, "no articles found")
+        for f in ARTICLES:
+            names = [n for n, _ in parse(f).meta]
+            for r in self.REQUIRED:
+                self.assertIn(r, names, f"{rel(f)} missing {r}")
+
+    def test_author_names_have_no_degrees(self):
+        for f in ARTICLES:
+            for name, content in parse(f).meta:
+                if name in ("citation_author", "DC.creator"):
+                    self.assertNotRegex(content, r"\b(MD|DO|PhD|MS|MSc|MBBS)\b", f"{rel(f)} {name} has degrees: {content}")
+
+    def test_dates_iso(self):
+        for f in ARTICLES:
+            for name, content in parse(f).meta:
+                if name.endswith("_date") or name == "DC.date":
+                    self.assertRegex(content, r"^\d{4}-\d{2}-\d{2}$", f"{rel(f)} {name}")
+
+    def test_jsonld_valid(self):
+        for f in HTML_FILES:
+            for block in parse(f).jsonld:
+                json.loads(block)
+
+    def test_license_and_pdf_present(self):
+        for f in ARTICLES:
+            t = read(f)
+            self.assertIn("https://creativecommons.org/licenses/by/4.0/", t)
+            for name, content in parse(f).meta:
+                if name == "citation_pdf_url":
+                    self.assertTrue(os.path.exists(local_target(content, f)), f"{rel(f)} PDF missing")
+
+    def test_unique_landing_page_and_canonical(self):
+        seen = set()
+        for f in ARTICLES:
+            canon = re.search(r'<link rel="canonical" href="([^"]+)"', read(f))
+            self.assertIsNotNone(canon, f"{rel(f)} needs a canonical URL")
+            self.assertNotIn(canon.group(1), seen)
+            seen.add(canon.group(1))
+            self.assertEqual(local_target(canon.group(1), f), os.path.normpath(f))
+
+
+class TestPublisherIdentity(unittest.TestCase):
+    """Crossref and the ISSN Center check who publishes and how to reach them."""
+
+    def test_publisher_named_on_every_page(self):
+        for f in HTML_FILES:
+            self.assertIn("Auggie Health Inc.", visible_text(f), f"{rel(f)} must name the publisher")
+
+    def test_masthead_on_about(self):
+        text = visible_text(os.path.join(ROOT, "about.html"))
+        for needle in ("Publisher:", "Auggie Health Inc.", "Omaha, Nebraska", "Founding Editor", "Editorial Board", "ISSN"):
+            self.assertIn(needle, text)
+
+    def test_policies_present(self):
+        pol = visible_text(os.path.join(ROOT, "editorial-policy.html"))
+        for needle in ("Review model", "Conflict of interest", "AI-assistance disclosure",
+                       "retract", "withdraw", "Research ethics"):
+            self.assertIn(needle.lower(), pol.lower(), f"editorial policy missing {needle}")
+        self.assertIn("CC BY 4.0", visible_text(os.path.join(ROOT, "author-guidelines.html")))
+
+
+class TestSiteIntegrity(unittest.TestCase):
+    """Broken links and stale crawl files are what reviewers notice first."""
+
+    def test_internal_links_resolve(self):
+        for f in HTML_FILES:
+            p = parse(f)
+            for href in p.hrefs:
+                target = local_target(href, f)
+                if target is None:
+                    continue
+                self.assertTrue(os.path.exists(target), f"{rel(f)} broken link {href}")
+                frag = href.split("#")[1] if "#" in href else None
+                if frag and target.endswith(".html"):
+                    self.assertIn(frag, parse(target).ids, f"{rel(f)} broken anchor {href}")
+
+    def test_sitemap_lists_every_page_and_only_real_ones(self):
+        tree = ET.parse(os.path.join(ROOT, "sitemap.xml"))
+        locs = {e.text for e in tree.iter() if e.tag.endswith("loc")}
+        for loc in locs:
+            self.assertTrue(os.path.exists(local_target(loc, os.path.join(ROOT, "index.html"))), loc)
+        listed = {os.path.normpath(local_target(l, os.path.join(ROOT, "index.html"))) for l in locs}
+        for f in HTML_FILES:
+            self.assertIn(os.path.normpath(f), listed, f"{rel(f)} missing from sitemap")
+
+    def test_feed_has_every_article(self):
+        feed = read(os.path.join(ROOT, "feed.xml"))
+        ET.fromstring(feed)
+        for f in ARTICLES:
+            self.assertIn("/" + rel(f).replace(os.sep, "/"), feed, f"{rel(f)} missing from feed")
+
+    def test_robots_sitemap_absolute(self):
+        robots = read(os.path.join(ROOT, "robots.txt"))
+        for line in robots.splitlines():
+            if line.lower().startswith("sitemap:"):
+                self.assertRegex(line, r"^Sitemap:\s*https://", "robots.txt Sitemap must be an absolute URL")
+
+    def test_no_placeholders(self):
+        for f in HTML_FILES + [os.path.join(ROOT, "robots.txt"), os.path.join(ROOT, "llms.txt")]:
+            text = read(f)
+            for pat in (r"TODO", r"TBD", r"lorem ipsum", r"example\.com/", r"<domain>", r"XXXX"):
+                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} has placeholder /{pat}/")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,5 +22,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-# Replace with the absolute URL on deploy, e.g. https://<domain>/sitemap.xml
-Sitemap: /sitemap.xml
+Sitemap: https://auggie-health-inc.github.io/sitemap.xml
