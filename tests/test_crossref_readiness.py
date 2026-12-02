@@ -132,6 +132,8 @@ class TestNoMisrepresentation(unittest.TestCase):
         r"\bprofile on our (board|network)",  # no such page exists
         r"\bfor the long term\b",            # no preservation arrangement yet
         r"\bwhich is stable\b",
+        r"\bexperts? land\b",
+        r"\bproduces the\b[^.]{0,40}feedback",
     ]
 
     def files(self):
