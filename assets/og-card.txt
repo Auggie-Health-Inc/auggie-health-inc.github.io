@@ -1,0 +1,8 @@
+# Text that appears inside assets/og-card.png (the share image on the home and article pages).
+# Tests check this text for false claims and check the hash below, so a changed image fails until
+# this file is updated to match what the new image says.
+sha256: 53e5e698572d13b7fce25b33792eb36dfc438d6421f1435ce012741b76e91afb
+OPEN ACCESS
+The work becomes a citable network.
+A journal for human + AI collaboration
+Augmented Intelligence  Auggie Health Inc.  CC BY 4.0

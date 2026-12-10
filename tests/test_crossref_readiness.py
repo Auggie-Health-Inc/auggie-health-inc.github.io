@@ -105,17 +105,26 @@ class TestNoMisrepresentation(unittest.TestCase):
     """Crossref declines or revokes members who misrepresent themselves."""
 
     BANNED_UNTIL_MEMBER = [
+        r"Crossref member\b(?! ?ship in preparation)",
+    ]
+    # Membership alone registers no DOI: these stay banned until an article DOI is registered
+    # (REGISTERED_ARTICLE_DOIS), whatever CROSSREF_MEMBER says.
+    BANNED_UNTIL_DOI = [
         r"registered with Crossref and",
+        r"\bDOI:? registered with Crossref",
         r"assigned a permanent Crossref DOI",
         r"Permanent Crossref DOIs",
         r"has a permanent Crossref DOI",
-        r"Crossref member\b(?! ?ship in preparation)",
-        r"\bpermanent(ly)? (DOIs?|findable)\b",   # no DOI exists yet
+        r"\bpermanent(ly)? (DOIs?|findable)\b",
         r"earns a permanent DOI",
         r"with its own citable DOI",
         r"(?<!designed to be )\bitself citable\b",
         r"\bopen citable review\b",
-        r">(Article|Open review) \u00b7 DOI<",     # SVG labels must say "planned"
+        r">(Article|Open review) \u00b7 DOI<",     # SVG labels must not show a DOI as held
+        r"DOI registration:\s*(</strong>\s*)?completed",
+        r"(?<!not yet )\bhave registered DOIs\b",
+        r"\bDOIs? registered\b(?! yet)",
+        r"doi\.org/10\.84068",                     # our prefix is not a resolvable DOI
     ]
     BANNED_ALWAYS = [
         r"ISSN pending",          # implies an application we cannot show
@@ -148,6 +157,31 @@ class TestNoMisrepresentation(unittest.TestCase):
             text = visible_text(f) + " " + read(f)
             for pat in self.BANNED_UNTIL_MEMBER:
                 self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} claims Crossref status: /{pat}/")
+
+    def test_no_doi_claims_before_registration(self):
+        if REGISTERED_ARTICLE_DOIS:
+            self.skipTest("article DOIs registered; per-article checks apply")
+        for f in self.files() + [os.path.join(ROOT, "assets", "og-card.txt")]:
+            text = (visible_text(f) + " " + read(f)) if f.endswith(".html") else read(f)
+            for pat in self.BANNED_UNTIL_DOI:
+                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} claims a DOI that is not registered: /{pat}/")
+
+    def test_unregistered_dois_are_stated(self):
+        if REGISTERED_ARTICLE_DOIS:
+            self.skipTest("article DOIs registered")
+        for name in ("about.html", "llms.txt", "README.md") + tuple(rel(a) for a in ARTICLES):
+            text = re.sub(r"\s+", " ", visible_text(os.path.join(ROOT, name)) if name.endswith(".html") else read(os.path.join(ROOT, name)))
+            self.assertRegex(text, r"(?i)not yet registered|not yet completed|do not yet have registered DOIs|has been registered; no ISSN|No journal-title or article DOI has been registered",
+                             f"{name} must say DOIs are not yet registered")
+
+    def test_share_image_text_is_declared(self):
+        import hashlib
+        side = read(os.path.join(ROOT, "assets", "og-card.txt"))
+        m = re.search(r"^sha256: ([0-9a-f]{64})$", side, re.M)
+        self.assertIsNotNone(m, "assets/og-card.txt must record the image hash")
+        with open(os.path.join(ROOT, "assets", "og-card.png"), "rb") as fh:
+            digest = hashlib.sha256(fh.read()).hexdigest()
+        self.assertEqual(digest, m.group(1), "og-card.png changed: update assets/og-card.txt to the new image's text and hash")
 
     def test_no_unprovable_claims(self):
         for f in self.files():
@@ -212,7 +246,8 @@ class TestPdfMatchesPage(unittest.TestCase):
             self.skipTest("pdftotext not installed")
         pats = TestNoMisrepresentation.BANNED_ALWAYS + (
             [] if CROSSREF_MEMBER else TestNoMisrepresentation.BANNED_UNTIL_MEMBER
-        ) + [r"\bdoi:\s*10\.", r"Pending independent review", r"Zenodo"]
+        ) + ([] if REGISTERED_ARTICLE_DOIS else TestNoMisrepresentation.BANNED_UNTIL_DOI) + [
+            r"(?i)once (our |the publisher.s )?(Crossref )?membership (is|becomes) active"] + [r"\bdoi:\s*10\.", r"Pending independent review", r"Zenodo"]
         for f in ARTICLES:
             for name, content in parse(f).meta:
                 if name != "citation_pdf_url":
@@ -332,7 +367,7 @@ class TestPublisherIdentity(unittest.TestCase):
             text = read(f)
             self.assertNotRegex(text, r"(?i)membership in preparation|preparing to join Crossref", f"{rel(f)} still says Crossref membership is only in preparation")
             if CROSSREF_MEMBER:
-                self.assertNotRegex(text, r"(?i)membership (applied for|not yet active)|applied to join Crossref", f"{rel(f)} still says Crossref membership is pending")
+                self.assertNotRegex(text, r"(?i)membership (applied for|not yet active|pending)|applied (to join|for) Crossref|awaiting Crossref|Crossref (application|approval) pending|pending Crossref|once (our |the publisher.s )?(Crossref )?membership (is|becomes) active", f"{rel(f)} still says Crossref membership is pending")
             else:
                 self.assertNotRegex(text, r"(?i)\b(is|are|became|now) (a )?(Crossref member|member of Crossref)|membership (is )?(approved|accepted|granted|active)", f"{rel(f)} claims Crossref membership before approval")
 
