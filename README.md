@@ -11,10 +11,11 @@ After editing an article page, rebuild its PDF so the two never drift (the tests
     python3 -m pip install weasyprint pypdf   # once
     python3 scripts/build_pdf.py
 
-After an actual registration, verify DOI resolution before publishing its citation metadata or link. Track verified article DOIs in `REGISTERED_ARTICLE_DOIS`. Keep membership, DOI registration, ISSN assignment and peer-review status separate.
+After an actual registration, verify DOI resolution before publishing its citation metadata or link. Keep membership, DOI registration, ISSN assignment and peer-review status separate.
 
-The checks read everything a harvester sees: page source and visible text, meta tags, JSON-LD, `llms.txt`, the feed, this README, each PDF's text and document info, and each share image. With `pdftotext` and `tesseract` installed they also read the PDFs and the image itself; without them those parts are skipped.
+The checks read every published file: page source and visible text, every attribute, meta tags, JSON-LD, CSS, `llms.txt`, the feed, this README, each PDF's text, document info and links, and every image. A file type they cannot read fails the checks. With `pdftotext` and `tesseract` installed they also read the PDFs and the images themselves; without them those parts are skipped.
 
-- **DOIs:** any DOI outside an article's reference list must be a registered one. After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its article page, for example `{"articles/<slug>/index.html": "10.84068/<suffix>"}`. A page may then show only the DOI registered for it.
+- **Approved claims:** any sentence about DOIs, Crossref, ISSN, indexing, archiving, membership, endorsement or peer review must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored). Add a line only after checking that the statement is true, and remove lines the site no longer uses.
+- **DOIs:** a DOI under our prefix must be registered. After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`; that page and its PDF may show only their own DOIs, plus other publishers' DOIs. Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
 - **ISSN:** when one is assigned, set `ISSN` in the tests and replace every "ISSN not yet assigned".
-- **Share image:** each `og:image` needs a sidecar `.txt` beside it that lists every line of text in the image and its sha256. Use a new file name for a new image so social sites don't keep showing the old one.
+- **Images:** every image needs a sidecar `.txt` beside it that lists every line of text in the image and its sha256. Use a new file name for a new share image so social sites don't keep showing the old one.
