@@ -13,6 +13,7 @@ from html import unescape
 import json
 import os
 import re
+import unicodedata
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -22,7 +23,8 @@ SITE = "https://auggie-health-inc.github.io"
 # Flip these only when the fact is true (membership active, ISSN assigned).
 CROSSREF_MEMBER = True
 CROSSREF_PREFIX = "10.84068"
-REGISTERED_ARTICLE_DOIS = {}  # populate only after deposit acceptance and resolution
+REGISTERED_ARTICLE_DOIS = {}  # {"articles/<slug>/index.html": "10.84068/<suffix>"}, added only after the deposit
+                             # is accepted and the DOI resolves. A page may then show only the DOI registered for it.
 ISSN = None  # e.g. "1234-5678" once assigned
 
 HTML_FILES = sorted(
@@ -101,169 +103,321 @@ def local_target(href, page):
     return os.path.normpath(path)
 
 
-class TestNoMisrepresentation(unittest.TestCase):
-    """Crossref declines or revokes members who misrepresent themselves."""
+# ---------------------------------------------------------------------------
+# Everything a reader, harvester or reviewer can see, as normalised text.
+# Raw source (meta, JSON-LD, alt text, SVG) and visible text of every page, the
+# text files, each share image's sidecar and (when the tools exist) its OCR text,
+# and each PDF's text and document info. Claim checks run on all of it.
+# ---------------------------------------------------------------------------
 
+TEXT_FILES = ["llms.txt", "feed.xml", "README.md", "robots.txt", "sitemap.xml"]
+SLASHES = "\u2215\u2044\u29f8\u2571\uff0f"
+DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d"
+
+
+def norm(t):
+    t = unicodedata.normalize("NFKC", unescape(t))
+    t = re.sub(r"%2[fF]", "/", t)
+    t = t.translate({ord(c): "/" for c in SLASHES})
+    t = t.translate({ord(c): "-" for c in DASHES})
+    return re.sub(r"\s+", " ", t)
+
+
+def share_images():
+    """Local images named in og:image / twitter:image on any page."""
+    out = set()
+    for f in HTML_FILES:
+        for m in re.finditer(r'<meta (?:property|name)="(?:og|twitter):image"\s+content="([^"]+)"', read(f), re.I):
+            p = local_target(m.group(1), f)
+            if p:
+                out.add(p)
+    return sorted(out)
+
+
+def sidecar(img):
+    return os.path.splitext(img)[0] + ".txt"
+
+
+def tool(name):
+    import shutil
+    return shutil.which(name)
+
+
+def run(*cmd):
+    import subprocess
+    return subprocess.run(list(cmd), capture_output=True, text=True, check=True).stdout
+
+
+def article_pdfs():
+    out = []
+    for f in ARTICLES:
+        for name, content in parse(f).meta:
+            if name.lower() == "citation_pdf_url":
+                out.append((f, local_target(content, f)))
+    return out
+
+
+def drop_references_html(t):
+    i = t.find('id="references"')
+    if i < 0:
+        return t
+    j = t.find("</section>", i)
+    return t[:i] + (t[j:] if j > 0 else "")
+
+
+def drop_references_pdf(t):
+    i = t.find(" References [1]")
+    if i < 0:
+        return t
+    j = t.find("Implementation, contact", i)
+    return t[:i] + (t[j:] if j > 0 else "")
+
+
+_CORPUS = None
+
+
+def corpus():
+    """[(label, article_page_or_None, normalised text without reference lists)]"""
+    global _CORPUS
+    if _CORPUS is not None:
+        return _CORPUS
+    out = []
+    for f in HTML_FILES:
+        raw = re.sub(r"<!--.*?-->", " ", read(f), flags=re.S)
+        raw = drop_references_html(raw)
+        vis = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw, flags=re.S)
+        vis = re.sub(r"<[^>]+>", " ", vis)
+        art = f if f in ARTICLES else None
+        out.append((rel(f), art, norm(vis) + " \u2016 " + norm(raw)))
+    for n in TEXT_FILES:
+        out.append((n, None, norm(read(os.path.join(ROOT, n)))))
+    for img in share_images():
+        side = re.sub(r"^#.*$|^sha256:.*$", " ", read(sidecar(img)), flags=re.M)
+        out.append((rel(sidecar(img)), None, norm(side)))
+        if tool("tesseract"):
+            out.append((rel(img) + " (OCR)", None, norm(run("tesseract", img, "-", "--psm", "3"))))
+    for page, pdf in article_pdfs():
+        if tool("pdftotext"):
+            out.append((rel(pdf), page, drop_references_pdf(norm(run("pdftotext", pdf, "-")))))
+        if tool("pdfinfo"):
+            out.append((rel(pdf) + " (document info)", page, norm(run("pdfinfo", pdf))))
+    _CORPUS = out
+    return out
+
+
+NEGATION_BEFORE = re.compile(r"\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|can|may|could|would|eligible)\b", re.I)
+NEGATION_AFTER = re.compile(r"^[^.;]{0,40}\b(not yet|once|until|after|when|planned|later)\b", re.I)
+
+
+def affirmative(pattern, text):
+    """Matches of pattern that are not negated or deferred by nearby words."""
+    hits = []
+    for m in re.finditer(pattern, text, re.I):
+        before = text[max(0, m.start() - 40):m.start()]
+        before = re.split(r"[.;!?·|]", before)[-1]
+        if NEGATION_BEFORE.search(before) or NEGATION_AFTER.search(text[m.end():m.end() + 60]):
+            continue
+        hits.append(m.group(0))
+    return hits
+
+
+class TestNoMisrepresentation(unittest.TestCase):
+    """Crossref declines or revokes members who misrepresent themselves; misusing an
+    ISSN or a DOI is a stated ground. These checks read every artifact a harvester sees."""
+
+    # A Crossref membership claim, before membership is active.
     BANNED_UNTIL_MEMBER = [
         r"Crossref member\b(?! ?ship in preparation)",
+        r"\bmember of Crossref\b",
+        r"membership (is )?(approved|accepted|granted|active)",
     ]
-    # Membership alone registers no DOI: these stay banned until an article DOI is registered
-    # (REGISTERED_ARTICLE_DOIS), whatever CROSSREF_MEMBER says.
-    BANNED_UNTIL_DOI = [
-        r"registered with Crossref and",
-        r"\bDOI:? registered with Crossref",
-        r"assigned a permanent Crossref DOI",
-        r"Permanent Crossref DOIs",
-        r"has a permanent Crossref DOI",
+    # Statements that a DOI exists. Membership alone registers no DOI, so these stay
+    # banned until REGISTERED_ARTICLE_DOIS has an entry. Matched only when affirmative.
+    DOI_CLAIMS = [
+        r"\bDOIs?\b[^.;]{0,30}\b(is|are|was|were|has been|have been|now|been)\s+(registered|live|active|minted|deposited|issued|assigned|resolv\w+)\b",
+        r"\b(registered|deposited|minted) with Crossref\b",
+        r"\b(receives?|received|assigned|gets|get|carr(y|ies)|has|have|had|bears?|earns?)\s+(a|an|its|their|own)?\s*(own\s+)?(registered|permanent|persistent|Crossref|live|active|citable|unique)?\s*(Crossref\s+)?DOIs?\b",
+        r"\bwith (its|their) own (citable |Crossref |permanent )?DOIs?\b",
+        r"\b(every|all|each)\b[^.;]{0,40}\bDOIs?\b",
+        r"\bDOIs?\s*(\u2713|\u2714|\u2611|registered|live)\b",
+        r">(Article|Open review) · DOI\s*(<|✓|✔)",
+        r"\bregistration\s*(</strong>)?\s*:?\s*(</strong>)?\s*(is\s+)?(complete|completed|done|finished|live|successful)\b",
         r"\bpermanent(ly)? (DOIs?|findable)\b",
-        r"earns a permanent DOI",
-        r"with its own citable DOI",
-        r"(?<!designed to be )\bitself citable\b",
+        r"\bpersistent identifiers?\b",
+        r"\b(itself|is) citable\b(?! network)",
         r"\bopen citable review\b",
-        r">(Article|Open review) \u00b7 DOI<",     # SVG labels must not show a DOI as held
-        r"DOI registration:\s*(</strong>\s*)?completed",
-        r"(?<!not yet )\bhave registered DOIs\b",
-        r"\bDOIs? registered\b(?! yet)",
-        r"doi\.org/10\.84068",                     # our prefix is not a resolvable DOI
     ]
+    # Never true for this journal today; each needs evidence before it may appear.
     BANNED_ALWAYS = [
-        r"ISSN pending",          # implies an application we cannot show
-        r"Archived at \w+\.",     # preservation claims need a working link
-        r"\bindexed (in|by|for)\b",  # no database indexes us yet
-        r"\bnothing publishes without\b",   # the founder article published ahead of review
-        r"(?-i:\bEach article is reviewed\b)",    # policy must not state review as done
-        r"intake \(form or email\)",        # no intake exists until an address is published
-        r"Unsubscribe in one click",          # a newsletter behaviour we cannot show
-        r"project's issue tracker</p>",      # contact must be a working link
-        r"available for reuse",              # nothing is linked for reuse
-        r"\boperates\b[^.]{0,40}peer review",  # no review has run yet
-        r"(?-i:\bsigns every\b)",            # no independent editor yet
+        r"\bISSN pending\b",
+        r"\bISSN (applied|application)\b",
+        r"(?-i:\b(DOAJ|Scopus|PubMed|PMC|MEDLINE|Embase|EBSCO|ProQuest|Clarivate|COPE|OASPA|Portico|CLOCKSS|LOCKSS|Ulrich)\b)",
+        r"\bWeb of Science\b|\bGoogle Scholar\b|\bPubMed Central\b|\bInternet Archive\b|\bimpact factor\b|\bCiteScore\b",
+        r"\bindexed\b|\bindexing\s*(:|in\b|by\b|service|partner)",
+        r"\b(listed|abstracted|covered|included) (in|by)\b[^.;]{0,30}\b(database|index|directory|library|DOAJ|Scopus|PubMed)",
+        r"\barchived?\b[^.;]{0,20}\b(at|in|with|by)\b",
+        r"\bmember since\b",
+        r"\bsponsor(ed|ing)?\b[^.;]{0,30}\bCrossref\b|\bCrossref\b[^.;]{0,30}\bsponsor",  # membership type not confirmed
+        r"\bnothing publishes without\b",
+        r"(?-i:\bEach article is reviewed\b)",
+        r"intake \(form or email\)",
+        r"Unsubscribe in one click",
+        r"project's issue tracker</p>",
+        r"available for reuse",
+        r"\boperates\b[^.]{0,40}peer review",
+        r"(?-i:\bsigns every\b)",
         r"\bwe run in practice\b",
         r"\bhuman final review\b",
-        r"\bprofile on our (board|network)",  # no such page exists
-        r"\bfor the long term\b",            # no preservation arrangement yet
+        r"\bprofile on our (board|network)",
+        r"\bfor the long term\b",
         r"\bwhich is stable\b",
         r"\bexperts? land\b",
         r"\bproduces the\b[^.]{0,40}feedback",
     ]
-
-    def files(self):
-        return HTML_FILES + [os.path.join(ROOT, f) for f in ("llms.txt", "feed.xml", "README.md")]
+    # Membership is active: no wording may say it is still pending.
+    STALE_MEMBERSHIP = [
+        r"membership (in preparation|applied for|not yet active|pending|(is )?being (processed|reviewed))",
+        r"preparing to join Crossref",
+        r"\bapplied (to join|to|for)\b[^.;]{0,20}\bCrossref",
+        r"\bawaiting\b[^.;]{0,20}\bCrossref",
+        r"Crossref (application|approval|membership)[^.;]{0,20}\b(pending|under review|submitted|in progress|being processed)",
+        r"\b(application|approval)\b[^.;]{0,15}\b(pending|under review|being processed)\b",
+        r"pending Crossref",
+        r"\bonce (we|the publisher)\s+(join|joins|are a member|become|becomes)\b",
+        r"\bonce (our |the publisher.s )?(Crossref )?membership (is|becomes) active",
+    ]
 
     def test_no_crossref_claims_before_membership(self):
         if CROSSREF_MEMBER:
             self.skipTest("membership active")
-        for f in self.files():
-            text = visible_text(f) + " " + read(f)
+        for label, _, text in corpus():
             for pat in self.BANNED_UNTIL_MEMBER:
-                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} claims Crossref status: /{pat}/")
+                self.assertEqual(affirmative(pat, text), [], f"{label} claims Crossref status: /{pat}/")
+
+    def test_membership_not_described_as_pending(self):
+        if not CROSSREF_MEMBER:
+            self.skipTest("membership not active")
+        for label, _, text in corpus():
+            for pat in self.STALE_MEMBERSHIP:
+                self.assertIsNone(re.search(pat, text, re.I), f"{label} still describes Crossref membership as pending: /{pat}/")
 
     def test_no_doi_claims_before_registration(self):
         if REGISTERED_ARTICLE_DOIS:
-            self.skipTest("article DOIs registered; per-article checks apply")
-        for f in self.files() + [os.path.join(ROOT, "assets", "og-card.txt")]:
-            text = (visible_text(f) + " " + read(f)) if f.endswith(".html") else read(f)
-            for pat in self.BANNED_UNTIL_DOI:
-                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} claims a DOI that is not registered: /{pat}/")
+            self.skipTest("article DOIs registered; the DOI allow-list check still applies")
+        for label, _, text in corpus():
+            for pat in self.DOI_CLAIMS:
+                self.assertEqual(affirmative(pat, text), [], f"{label} claims a DOI that is not registered: /{pat}/")
+
+    def test_only_registered_dois_appear(self):
+        # Any DOI-shaped string outside an article's reference list must be one we registered,
+        # and an article page or PDF may show only its own registered DOI.
+        allowed_all = {d.lower() for d in REGISTERED_ARTICLE_DOIS.values()}
+        for label, page, text in corpus():
+            own = {REGISTERED_ARTICLE_DOIS[rel(page)].lower()} if page and rel(page) in REGISTERED_ARTICLE_DOIS else set()
+            allowed = own if page else allowed_all
+            found = {m.group(0).rstrip(".,;:)\"'").lower() for m in re.finditer(r"\b10\.\d{4,9}/[^\s<>\"']+", text)}
+            self.assertEqual(found - allowed, set(), f"{label} shows a DOI that is not ours or not registered: {sorted(found - allowed)}")
+            # "DOI 10.84068" or "DOI: 10.xxxx" with no suffix is still a DOI shown as held.
+            bare = re.findall(r"\bDOI\b(?:[\s:]|</?\w[^>]*>)*(?:is\s+)?(?:https?://\S*?)?10\.\d{4,9}\b(?!/)|doi\.org/10\.\d{4,9}\b(?!/)", text, re.I)
+            self.assertEqual(bare, [], f"{label} shows a DOI prefix as a DOI: {bare}")
+            if page and rel(page) not in REGISTERED_ARTICLE_DOIS:
+                self.assertNotIn(CROSSREF_PREFIX, text, f"{label}: an unregistered article must not show our prefix at all")
+        for f in ARTICLES:
+            if rel(f) not in REGISTERED_ARTICLE_DOIS:
+                self.assertNotIn(CROSSREF_PREFIX, norm(read(f)), f"{rel(f)} reference list must not carry our prefix")
+
+    def test_doi_metadata_only_when_registered(self):
+        keys = r"(citation_doi|bepress_citation_doi|prism\.doi|dc\.identifier|dcterms\.identifier)"
+        for f in HTML_FILES:
+            for name, content in parse(f).meta:
+                if re.fullmatch(keys, name, re.I) and "10." in content:
+                    self.assertIn(rel(f), REGISTERED_ARTICLE_DOIS, f"{rel(f)} {name} carries a DOI before registration")
+                    self.assertEqual(norm(content).split("doi.org/")[-1].lower(), REGISTERED_ARTICLE_DOIS[rel(f)].lower())
 
     def test_unregistered_dois_are_stated(self):
-        if REGISTERED_ARTICLE_DOIS:
-            self.skipTest("article DOIs registered")
-        for name in ("about.html", "llms.txt", "README.md") + tuple(rel(a) for a in ARTICLES):
-            text = re.sub(r"\s+", " ", visible_text(os.path.join(ROOT, name)) if name.endswith(".html") else read(os.path.join(ROOT, name)))
-            self.assertRegex(text, r"(?i)not yet registered|not yet completed|do not yet have registered DOIs|has been registered; no ISSN|No journal-title or article DOI has been registered",
-                             f"{name} must say DOIs are not yet registered")
+        stated = r"\bDOIs?\b[^.;]{0,15}\bnot yet registered\b|\bnot yet have registered DOIs\b|\bNo journal-title or article DOI has been registered\b"
+        names = ["about.html", "index.html", "llms.txt", "README.md"] + [rel(a) for a in ARTICLES]
+        if not REGISTERED_ARTICLE_DOIS:
+            for name in names:
+                text = dict((l, t) for l, _, t in corpus())[name]
+                self.assertRegex(text, "(?i)" + stated, f"{name} must say DOIs are not yet registered")
+        for a in ARTICLES:
+            if rel(a) not in REGISTERED_ARTICLE_DOIS:
+                self.assertRegex(visible_text(a), r"DOI\s+not yet registered", f"{rel(a)} must say its DOI is not yet registered")
 
-    def test_share_image_text_is_declared(self):
+    def test_share_images_are_declared(self):
         import hashlib
-        side = read(os.path.join(ROOT, "assets", "og-card.txt"))
-        m = re.search(r"^sha256: ([0-9a-f]{64})$", side, re.M)
-        self.assertIsNotNone(m, "assets/og-card.txt must record the image hash")
-        with open(os.path.join(ROOT, "assets", "og-card.png"), "rb") as fh:
-            digest = hashlib.sha256(fh.read()).hexdigest()
-        self.assertEqual(digest, m.group(1), "og-card.png changed: update assets/og-card.txt to the new image's text and hash")
+        imgs = share_images()
+        self.assertTrue(imgs, "no share image found")
+        for img in imgs:
+            self.assertTrue(os.path.exists(sidecar(img)), f"{rel(img)} needs {rel(sidecar(img))} listing every line of text in it")
+            side = read(sidecar(img))
+            m = re.search(r"^sha256: ([0-9a-f]{64})$", side, re.M)
+            self.assertIsNotNone(m, f"{rel(sidecar(img))} must record the image hash")
+            with open(img, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            self.assertEqual(digest, m.group(1), f"{rel(img)} changed: update {rel(sidecar(img))} to its text and hash")
+
+    def test_share_image_says_no_more_than_its_sidecar(self):
+        if not tool("tesseract"):
+            self.skipTest("tesseract not installed")
+        for img in share_images():
+            words = set(re.findall(r"[a-z0-9]{3,}", norm(read(sidecar(img))).lower()))
+            seen = re.findall(r"[a-z0-9]{3,}", norm(run("tesseract", img, "-", "--psm", "3")).lower())
+            extra = sorted({w for w in seen if w not in words})
+            self.assertEqual(extra, [], f"{rel(img)} shows words its sidecar does not declare: {extra}")
 
     def test_no_unprovable_claims(self):
-        for f in self.files():
-            text = visible_text(f)
+        for label, _, text in corpus():
             for pat in self.BANNED_ALWAYS:
-                self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} has unprovable claim /{pat}/")
+                self.assertIsNone(re.search(pat, text, re.I), f"{label} has unprovable claim /{pat}/")
 
-    def test_no_doi_shown_for_our_unregistered_articles(self):
-        # Membership does not register a journal or an article DOI.
-        for f in ARTICLES:
-            if rel(f) in REGISTERED_ARTICLE_DOIS:
-                continue
-            p = parse(f)
-            for name, content in p.meta:
-                self.assertNotEqual(name, "citation_doi", f"{rel(f)} shows a DOI before registration")
-                if name in ("DC.identifier", "prism.doi"):
-                    self.assertNotIn("10.", content, f"{rel(f)} {name} carries a DOI before registration")
-            for block in p.jsonld:
-                self.assertNotRegex(block, r"doi\.org/10\.|\"10\.\d{4,9}/", f"{rel(f)} JSON-LD carries a DOI before registration")
-            t = read(f)
-            body = t[:t.find('id="references"')] if 'id="references"' in t else t
-            self.assertNotRegex(body, r"doi\.org/10\.", f"{rel(f)} shows a DOI link outside its references")
-
-    def test_active_membership_is_not_a_registered_doi(self):
+    def test_active_membership_and_prefix_stated(self):
         self.assertTrue(CROSSREF_MEMBER)
         for name in ("index.html", "about.html", "README.md", "llms.txt"):
             self.assertIn(CROSSREF_PREFIX, read(os.path.join(ROOT, name)))
-        for f in self.files():
-            t = visible_text(f) + " " + read(f)
-            self.assertNotRegex(t, r"(?i)membership in preparation|preparing to join Crossref|once (our|the publisher.s) Crossref membership is active")
-            if not REGISTERED_ARTICLE_DOIS:
-                self.assertNotRegex(t, re.escape(CROSSREF_PREFIX) + r"/")
 
     def test_issn_only_when_assigned(self):
-        for f in HTML_FILES:
-            text = visible_text(f)
-            text_no_orcid = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", text)  # ORCIDs are not ISSNs
-            found = re.findall(r"\b\d{4}-\d{3}[\dX]\b", text_no_orcid)
-            found = [x for x in found if not re.match(r"^(19|20)\d\d-", x)]  # skip dates
+        for label, _, text in corpus():
+            t = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", text)     # ORCIDs are not ISSNs
+            t = re.sub(r"\b(19|20)\d\d-(19|20)\d\d\b", " ", t)              # year ranges
+            found = set(re.findall(r"\b\d{4}-?\d{3}[\dXx]\b(?=\W|$)", t))
+            found = {x for x in found if "-" in x or re.search(r"ISSN\W{0,12}" + x, t, re.I)}
             if ISSN is None:
-                self.assertIn("ISSN not yet assigned", text, f"{rel(f)} must state ISSN status")
-                self.assertEqual(found, [], f"{rel(f)} shows an ISSN-like number before one is assigned: {found}")
+                self.assertEqual(found, set(), f"{label} shows an ISSN-like number before one is assigned: {sorted(found)}")
+                self.assertIsNone(re.search(r"\b(e-?|p-?|print |online )?ISSN\b(?! not yet assigned)\W{0,12}\d", t, re.I), f"{label} shows an ISSN")
+                self.assertIsNone(re.search(r"\"(e|p)?issn\"|name=\"(citation_issn|prism\.issn|prism\.eissn|dc\.source\.issn)\"", t, re.I), f"{label} carries ISSN metadata")
             else:
-                self.assertIn(ISSN, text, f"{rel(f)} must show the ISSN")
-                self.assertEqual(set(found), {ISSN}, f"{rel(f)} shows a number other than our ISSN: {found}")
+                self.assertEqual(found - {ISSN}, set(), f"{label} shows a number other than our ISSN: {sorted(found)}")
+        if ISSN is None:
+            for f in HTML_FILES:
+                self.assertIn("ISSN not yet assigned", visible_text(f), f"{rel(f)} must state ISSN status")
+            for _, pdf in article_pdfs():
+                if tool("pdftotext"):
+                    self.assertIn("ISSN not yet assigned", norm(run("pdftotext", pdf, "-")), f"{rel(pdf)} must state ISSN status")
 
     def test_review_status_stated_on_every_article(self):
         for f in ARTICLES:
             text = visible_text(f)
             self.assertRegex(text, r"Review( status)?:", f"{rel(f)} must state its review status")
             if re.search(r"Not yet peer reviewed|pending independent review", text, re.I):
-                # Policy must allow and explain publishing ahead of review.
                 self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
 
 
 class TestPdfMatchesPage(unittest.TestCase):
-    """The PDF is a landing-page asset; it must not carry claims the page dropped."""
+    """The PDF is a landing-page asset; claim checks above already read it. These check it agrees."""
 
-    def test_pdf_has_no_stale_claims(self):
-        import shutil, subprocess
-        if not shutil.which("pdftotext"):
+    def test_pdf_states_what_the_page_states(self):
+        if not tool("pdftotext"):
             self.skipTest("pdftotext not installed")
-        pats = TestNoMisrepresentation.BANNED_ALWAYS + (
-            [] if CROSSREF_MEMBER else TestNoMisrepresentation.BANNED_UNTIL_MEMBER
-        ) + ([] if REGISTERED_ARTICLE_DOIS else TestNoMisrepresentation.BANNED_UNTIL_DOI) + [
-            r"(?i)once (our |the publisher.s )?(Crossref )?membership (is|becomes) active"] + [r"\bdoi:\s*10\.", r"Pending independent review", r"Zenodo"]
-        for f in ARTICLES:
-            for name, content in parse(f).meta:
-                if name != "citation_pdf_url":
-                    continue
-                pdf = local_target(content, f)
-                text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True, check=True).stdout
-                text = re.sub(r"\s+", " ", text)
-                for pat in pats:
-                    self.assertIsNone(re.search(pat, text, re.I), f"{rel(pdf)} has stale claim /{pat}/")
-                if ISSN is None:
-                    self.assertIn("ISSN not yet assigned", text, f"{rel(pdf)} must state ISSN status")
-                self.assertIn("Not yet peer reviewed", text, f"{rel(pdf)} must state review status like its page")
-                if rel(f) not in REGISTERED_ARTICLE_DOIS:
-                    self.assertRegex(text, r"DOI\s+not yet registered")
-                    self.assertIn("Permalink & citation", text)
-                    self.assertNotRegex(text, re.escape(CROSSREF_PREFIX) + r"/")
+        for page, pdf in article_pdfs():
+            text = norm(run("pdftotext", pdf, "-"))
+            self.assertIsNone(re.search(r"\bdoi:\s*10\.", text, re.I), f"{rel(pdf)} uses the doi: prefix")
+            self.assertIn("Not yet peer reviewed", text, f"{rel(pdf)} must state review status like its page")
+            for stale in (r"Pending independent review", r"Zenodo"):  # wording the page dropped
+                self.assertIsNone(re.search(stale, text, re.I), f"{rel(pdf)} has stale wording /{stale}/")
+            if rel(page) not in REGISTERED_ARTICLE_DOIS:
+                self.assertRegex(text, r"Permalink & citation .{0,200}\bDOI not yet registered", f"{rel(pdf)} must say its DOI is not yet registered")
 
 
 class TestDoiDisplay(unittest.TestCase):
