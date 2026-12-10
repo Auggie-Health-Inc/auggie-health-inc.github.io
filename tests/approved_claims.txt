@@ -17,22 +17,25 @@ no ISSN has been assigned.
 Run the Crossref-readiness checks before every change:
 After an actual registration, verify DOI resolution before publishing its citation metadata or link.
 Keep membership, DOI registration, ISSN assignment and peer-review status separate.
-- **ISSN:** when one is assigned, set `ISSN` in the tests and replace every "ISSN not yet assigned".
+- **ISSN:** when one is assigned, set `ISSN` in the tests and update every page that says none is assigned yet.
 
+Other publishers' DOIs belong in an article's body or References, not its header or metadata.
 # about.html
 ISSN not yet assigned
 Read Follow Aims & Scope Peer Review Submit
 It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited.
-is a Crossref member.
 The assigned publisher DOI prefix is 10.84068.
 The journal and its first article do not yet have registered DOIs.
 See our Aims & Scope, Editorial & Peer-Review Policy, and Author Guidelines.
 DOI registration: not yet completed
 Preservation: the public Git repository holds the version history of every article, but it is not an independent archive.
 A dedicated long-term archiving service is not yet in place;
+Auggie Health Inc. is a Crossref member.
 
 # aims-and-scope.html
 Open review is opt-in and credited - a reviewer's named critique can be published alongside the article and, if eligible, registered with its own DOI, so their judgment becomes part of their own scholarly record.
+Under our review policy, an expert reviewer's few high-level critiques shape the work and AI handles the mechanical rest.
+Good critique builds the reviewer's brand, not just the author's.
 
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
 Augmented Intelligence ISSN not yet assigned Open access
@@ -62,9 +65,8 @@ a href=https://doi.org/10.1145/3586183.3606763
 The work becomes a citable network.
 
 # author-guidelines.html
-Where an article makes an empirical or computational claim, the supporting data and code are deposited (e.g.
-Zenodo) with a DOI, and the article links to it.
 Authors provide full names, affiliations, and (recommended) ORCID iDs, so that DOI and indexing metadata are complete and correct.
+Where an article makes an empirical or computational claim, the supporting data and code are deposited (e.g. Zenodo) with a DOI, and the article links to it.
 
 # editorial-policy.html
 Editorial & Peer-Review Policy - Augmented Intelligence
@@ -78,6 +80,18 @@ The review becomes a citable output on the reviewer's own record, not invisible 
 once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
 If an article must be retracted or withdrawn, its landing page stays online with a clear notice stating what happened and why, the original remains available marked as retracted or withdrawn, and the article's registered metadata is updated to match.
 A DOI, once registered, is never reused or deleted.
+Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
+Once review is complete, the reviewer disposition is published alongside the article;
+the reviewer's name and full critique are published only if the reviewer opts in (see below).
+Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
+A reviewer's job is the high-level critiques only an expert can make - the two or three points that actually change the work.
+This is the workflow we intend to run: an expert reviewer spends a few minutes, adds a handful of guiding points, gets a draft most of the way there, then does a final pass in their own voice.
+The way we earn it is to make reviewing worth the reviewer's time by making it visible and creditable, not anonymous unpaid labor.
+Reviewer of record.
+Named recognition on the article, so a reviewer's judgment becomes part of their public scholarly brand.
+Over time, a reviewer's published critiques form a visible body of work that builds their standing.
+We are honest about the mechanism: a strong, public critique advances the reviewer's own brand as much as the author's, and that alignment is deliberate - it is meant to attract the high-quality peer feedback this model depends on.
+Reviewers who prefer to remain anonymous may;
 
 # index.html
 Our publisher is a Crossref member;
@@ -102,7 +116,18 @@ Named, credited, citable review.
 Read the editorial & peer-review policy →
 DOI registration planned
 Opt-in open peer review, designed to be citable.
+A sharp public review builds the reviewer's own record.
+Reviewer of record Seat open
 
 # llms.txt
 The journal and first article do not yet have registered DOIs.
 - [Editorial & Peer-Review Policy](https://auggie-health-inc.github.io/editorial-policy.html)
+# Masthead, repository, disclosure and stylesheet lines (round 10 terms)
+Editorial Board: Parul Jindal, MD
+Editorial Board Parul Jindal, MD
+Editorial Board Seat open
+editorial board seats are open.
+Source and version history: every page and article is kept in a public repository.
+The author is affiliated with Auggie Health Inc., which develops a clinical simulation platform built on the architecture described.
+/* editorial board */ .people-grid
+/* body-content safeguards: never force horizontal page scroll */ main.article :is(p,li,h1,h2,h3,td,th)

@@ -31,6 +31,12 @@ REGISTERED_ARTICLE_DOIS = {}
 # The journal's own title-level DOI, once registered; any page may show it.
 REGISTERED_JOURNAL_DOI = None  # e.g. "10.84068/augint"
 ISSN = None  # e.g. "1234-5678" once assigned
+# People shown as editors or board members, each added only after they agreed in writing to serve,
+# with their ORCID iD. A board card, a JSON-LD editor or an ORCID for anyone else fails.
+MASTHEAD = {"Pulkit Singhal": "0009-0009-4335-6035", "Parul Jindal": "0009-0002-2308-0456"}
+# Hosts the site may load fonts from; any other remote image, script, frame or stylesheet fails,
+# because the checks cannot read what it shows.
+REMOTE_HOSTS_ALLOWED = {"fonts.googleapis.com", "fonts.gstatic.com"}
 
 ARTICLES = sorted(glob.glob(os.path.join(ROOT, "articles", "*", "index.html")))
 
@@ -116,17 +122,39 @@ def local_target(href, page):
 SLASHES = "∕⁄⧸╱／"
 DASHES = "‐‑‒–—―−﹘﹣－"
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".avif", ".bmp", ".tif", ".tiff"}
-MARKUP_EXT = {".html", ".htm", ".svg", ".xml"}
+MARKUP_EXT = {".html", ".htm", ".xml"}
 LINE_EXT = {".txt", ".md", ".cff", ".yml", ".yaml", ".bib", ".ris", ".csv", ".tsv", ""}
 BLOCK_TAGS = set("""p li h1 h2 h3 h4 h5 h6 div section tr td th br dt dd dl header footer nav figcaption caption
     title article main aside blockquote pre table ul ol figure hr summary details label button option text
-    tspan desc meta link""".split())
+    desc meta link""".split())  # <tspan> is inline: design tools split one word into several
 
 
 NOT_SHOWN_ATTRS = {"id", "class", "for", "rel", "lang", "dir", "width", "height", "loading", "decoding", "target",
                    "crossorigin", "integrity", "charset", "viewbox", "preserveaspectratio", "xmlns", "tabindex",
                    "d", "points", "transform", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry",
                    "fill", "stroke", "stroke-width", "font-size", "font-weight", "text-anchor", "dominant-baseline"}
+
+
+DATA_URI = re.compile(r"(?i)(?<![\w-])data:\s*([a-z]+/[\w.+-]+|[;,])")
+RESOURCE_ATTRS = {"src", "srcset", "poster", "data", "href", "xlink:href", "background"}
+RESOURCE_TAGS = {"img", "iframe", "script", "embed", "object", "video", "audio", "source", "track", "image",
+                 "use", "input", "frame", "portal", "picture"}
+
+
+def remote_resources(raw):
+    """Remote URLs a page or stylesheet loads (not plain links), outside REMOTE_HOSTS_ALLOWED."""
+    urls = []
+    class P(html.parser.HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            rel_ = (a.get("rel") or "").lower()
+            loads = tag in RESOURCE_TAGS or (tag == "link" and re.search(r"stylesheet|icon|preload|prefetch|manifest|import", rel_))
+            for k, v in attrs:
+                if v and (k in RESOURCE_ATTRS and loads or k == "style"):
+                    urls.extend(re.findall(r"(?:https?:)?//[^\s,'\")]+", v))
+    P().feed(raw)
+    urls += re.findall(r"(?:url\(\s*['\"]?|@import\s+['\"])((?:https?:)?//[^'\")\s]+)", raw)
+    return [u for u in urls if urllib.parse.urlsplit(u if "://" in u else "https:" + u).hostname not in REMOTE_HOSTS_ALLOWED]
 
 
 def norm(t):
@@ -144,10 +172,28 @@ def fragments(t, lines=False):
     paras = t.split("\n") if lines else re.split(r"\n\s*\n", t)
     for para in paras:
         para = re.sub(r"\s+", " ", para).strip()
-        for s in re.split(r"(?<=[.;!?])\s+|\s+[·|•]\s+", para):
+        for s in re.split(r"(?<!\bInc\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<!\bLtd\.)(?<!\bCo\.)(?<=[.;!?])\s+|\s+[·|•]\s+", para):
             s = s.strip()
             if s:
                 yield s
+
+
+def json_people(o):
+    if isinstance(o, dict):
+        if o.get("@type") == "Person" and o.get("name"):
+            yield o["name"]
+        for v in o.values():
+            yield from json_people(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from json_people(v)
+
+
+def text_fragments(t):
+    """Prose files: a hard-wrapped sentence is read whole; list items, headings, quotes and table
+    rows stay separate."""
+    t = re.sub(r"\n(?=[ \t]*(?:[-*+>|#]|\d+[.)]\s|\[\d+\]))", "\n\n", norm(t))
+    return fragments(re.sub(r"(?m)^([ \t]*#.*)$", "\\1\n", t))
 
 
 def json_pieces(o):
@@ -155,9 +201,10 @@ def json_pieces(o):
     "value": "..."} reads as one statement."""
     out = []
     if isinstance(o, dict):
-        out.append("; ".join(f"{k}: {v}" for k, v in o.items() if not isinstance(v, (dict, list))))
+        flat = lambda v: not isinstance(v, (dict, list)) or (isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v))
+        out.append(", ".join(f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in o.items() if flat(v)))
         for v in o.values():
-            if isinstance(v, (dict, list)):
+            if not flat(v):
                 out += json_pieces(v)
     elif isinstance(o, list):
         for v in o:
@@ -182,7 +229,7 @@ class Extract(html.parser.HTMLParser):
         for k, v in attrs:
             if v is None:
                 continue
-            if v.strip().lower().startswith("data:"):
+            if v.strip().lower().startswith("data:") or DATA_URI.search(v):
                 self.data_uris.append(f"<{tag} {k}>")
             elif k in ("href", "src", "srcset", "poster", "action", "cite", "xlink:href") and not re.match(r"^\s*(\w+:|//)", v):
                 continue  # a local path; the file it names is read on its own
@@ -205,6 +252,10 @@ class Extract(html.parser.HTMLParser):
             self._raw = None
         if self.xml or tag in BLOCK_TAGS:
             self.text.append("\n\n")
+
+    def unknown_decl(self, data):
+        if data.upper().startswith("CDATA["):   # feeds and inline SVG show CDATA text
+            self.handle_data(data[6:])
 
     def handle_data(self, d):
         if not self._raw:
@@ -238,11 +289,20 @@ def published_files():
     except (OSError, subprocess.CalledProcessError):
         files = [os.path.relpath(os.path.join(d, n), ROOT) for d, ds, ns in os.walk(ROOT)
                  if ".git" not in d.split(os.sep) for n in ns if n != ".DS_Store"]
-    return sorted(os.path.join(ROOT, f) for f in files if not f.startswith(("tests/", "scripts/", ".git/")))
+    # GitHub Pages serves tests/ and scripts/ too; only the checks, the ledger and build code are skipped.
+    skip = lambda f: f in SKIPPED or f.startswith(".git/") or (f.startswith("scripts/") and f.endswith((".py", ".sh")))
+    return sorted(os.path.join(ROOT, f) for f in files if not skip(f))
+
+
+SKIPPED = {"tests/test_crossref_readiness.py", "tests/approved_claims.txt"}
 
 
 FILES = published_files()
 HTML_FILES = [f for f in FILES if f.endswith(".html")]
+
+
+# Missing PDF or OCR readers fail the run: a check that cannot read a file must not pass it.
+READERS_OPTIONAL = os.environ.get("ALLOW_MISSING_READERS") == "1"
 
 
 def tool(name):
@@ -266,6 +326,15 @@ def images():
 
 def sidecar_text(img):
     return re.sub(r"^(#.*|sha256:.*)$", "", read(sidecar(img)), flags=re.M)
+
+
+def frames(img):
+    try:
+        from PIL import Image
+        with Image.open(img) as im:
+            return getattr(im, "n_frames", 1)
+    except Exception:
+        return 1
 
 
 def ocr(img):
@@ -313,6 +382,13 @@ def pdf_hidden_text(path):
             val = pdf_string(m.group(2))
             # Custom keys (/DOI, /ISSN, ...) keep their name, which is part of what they claim.
             out.append(val if key in ("URI", "Title", "Subject", "Keywords", "Author", "Creator", "Producer") else key + ": " + val)
+        for m in re.finditer(rb"/(\w+)\s*<([0-9A-Fa-f\s]+)>", b):
+            key = m.group(1).decode("latin-1")
+            if key in ("Registry", "Ordering", "FontFamily", "Lang", "ID", "O", "U", "OE", "UE", "Perms"):
+                continue
+            raw = bytes.fromhex(re.sub(rb"\s", b"", m.group(2)).decode().ljust(2, "0")) if m.group(2).strip() else b""
+            val = raw[2:].decode("utf-16-be", "replace") if raw.startswith(b"\xfe\xff") else raw.decode("latin-1")
+            out.append(val if key in ("URI", "Title", "Subject", "Keywords", "Author", "Creator", "Producer") else key + ": " + val)
     return "\n\n".join(out)
 
 
@@ -346,15 +422,28 @@ def corpus():
     for f in FILES:
         ext = os.path.splitext(f)[1].lower()
         name = os.path.basename(f)
-        if ext in MARKUP_EXT:
+        if ext in (".html", ".htm", ".css", ".xml", ".svg"):
+            raw = read(f)
+            if DATA_URI.search(raw):
+                unreadable.append(f"{rel(f)} embeds a data: URI: save it as a file so it can be checked")
+            unreadable += [f"{rel(f)} loads {u}, which the checks cannot read: host it here (images with a sidecar)" for u in remote_resources(raw)]
+        if ext == ".svg":
+            unreadable.append(f"{rel(f)}: SVG can hold outlined or path text the checks cannot read; publish a PNG with a sidecar instead")
+        elif ext in MARKUP_EXT:
             frags, data_uris = markup_fragments(read(f), xml=(ext == ".xml"))
             unreadable += [f"{rel(f)} embeds {d}: save it as a file so it can be checked" for d in data_uris]
             out.append((rel(f), f if f.endswith(".html") else None, frags))
         elif ext in IMAGE_EXT:
+            if frames(f) > 1:
+                unreadable.append(f"{rel(f)} is animated; only one frame can be read, so publish each frame as its own image")
+            if not tool("tesseract") and not READERS_OPTIONAL:
+                unreadable.append(f"{rel(f)}: tesseract is not installed, so its text was not read (install it, or set ALLOW_MISSING_READERS=1 for a partial run)")
             if tool("tesseract"):
                 out.append((rel(f) + " (OCR)", None, list(fragments(ocr(f)))))
         elif f.endswith(".txt") and any(sidecar(i) == f for i in images()):
-            out.append((rel(f), None, list(fragments(sidecar_text(next(i for i in images() if sidecar(i) == f)), lines=True))))
+            out.append((rel(f), None, list(fragments(read(f), lines=True))))  # comments in it are published too
+        elif ext in (".txt", ".md"):
+            out.append((rel(f), None, list(text_fragments(read(f)))))
         elif ext in LINE_EXT or name in (".nojekyll", ".gitignore"):
             out.append((rel(f), None, list(fragments(read(f), lines=True))))
         elif ext == ".json":
@@ -363,16 +452,40 @@ def corpus():
             out.append((rel(f), None, [s for p in re.split(r"[;{}]", read(f)) for s in fragments(p)]))
         elif ext == ".pdf":
             page = pdf_page.get(f)
+            for t in ("pdftotext", "pdfinfo"):
+                if not tool(t) and not READERS_OPTIONAL:
+                    unreadable.append(f"{rel(f)}: {t} (poppler) is not installed, so it was not read (install it, or set ALLOW_MISSING_READERS=1 for a partial run)")
             if tool("pdftotext"):
                 text = re.sub(r"\s+", " ", run("pdftotext", f, "-"))  # PDF line and paragraph breaks are layout, not meaning
+                text = rejoin_dois(text)
                 out.append((rel(f), page, list(fragments(text))))
             if tool("pdfinfo"):
-                out.append((rel(f) + " (document info)", page, list(fragments(run("pdfinfo", f), lines=True))))
+                info = run("pdfinfo", f)
+                try:
+                    info += "\n" + run("pdfinfo", "-custom", f)   # custom keys such as /DOI or /ISSN
+                except Exception:
+                    pass
+                out.append((rel(f) + " (document info)", page, list(fragments(info, lines=True))))
             out.append((rel(f) + " (metadata and links)", page, list(fragments(pdf_hidden_text(f)))))
         else:
             unreadable.append(f"{rel(f)}: no reader for this file type; add one to corpus() before publishing it")
     _CORPUS = (out, unreadable)
     return _CORPUS[0]
+
+
+# Wording that describes a DOI as still to come; wrong once it is registered.
+STALE_DOI_STATUS = r"(?i)\bDOI\s+(not yet registered|planned|pending)\b|\bregistration\W{0,3}\s*(is\s+)?(planned|not yet completed|pending)\b|\buntil (its DOI is registered|registration is complete)\b"
+
+
+def rejoin_dois(text):
+    """A DOI that a PDF wrapped across lines comes back with a space in it; put each DOI we know
+    of (registered, or a link target in the PDF) back together."""
+    known = set(registered(None))
+    for v in REGISTERED_ARTICLE_DOIS.values():
+        known |= {d.lower() for d in ([v] if isinstance(v, str) else v)}
+    for d in sorted(known, key=len, reverse=True):
+        text = re.sub(r"\s?".join(map(re.escape, d)), d, text, flags=re.I)
+    return text
 
 
 def unreadable_files():
@@ -405,9 +518,20 @@ CLAIM_TERMS = re.compile(r"""(?<![a-z])(
     scopus | pubmed | pmc | medline | embase | ebsco | proquest | clarivate | web\ of\ science | google\ scholar |
     openalex | semantic\ scholar | dimensions | scilit | ulrich\w* | impact\ factor | citescore | jcr | sjr |
     peer[\s-]?review\w* | refereed | regist\w* | permanent\w* | persistent\w* | citable | perpetual\w* |
-    long[\s-]term | prefix\w*
+    long[\s-]term | prefix\w* |
+    reviewed | reviews?\ by | reviewers? | vetted | vetting | refereeing | (approved|recogni[sz]ed|accepted|trusted|verified)\ by |
+    icmje | wame | stm | alpsp | national\ library | library\ of\ congress | nlm | ror |
+    referees? | (double|single|triple)[\s-]?blind\w* | blind(ed)?\ review | handling\ editors? | editorial\ board | board\ members? |
+    cinahl | psycinfo | psycarticles | wos | eric | latindex | sherpa | romeo | erih | inspec | compendex | biosis | cabi |
+    jif | journal\ citation\ reports? | scimago | quartile | rank(ed|ing|ings)? | h-index | plan\ s | dora | signator\w* | complian\w* |
+    resolvable | identifiers? | d\.\s?o\.\s?i\.? | cross\ ref |
+    official\ (journal|publication|organ) | supported\ by | partner\w* | recommended\ by | affiliat\w* | funded\ by |
+    backed\ by | on\ behalf\ of | in\ (association|collaboration|cooperation)\ with | universit(y|ies) | institutes?\ of |
+    school\ of | college\ of | association | society | foundation | academy | nih | nsf |
+    perpetu\w* | arctic | vault | safeguard\w* | forever | (held|stored|kept|hosted|mirrored|copied)\ (by|in|at|with) |
+    serial\ numbers? | international\ standard
 )(?![a-z])""", re.X)
-OWN_LINKS = re.compile(r"https?://auggie-health-inc\.github\.io\S*|(?<![\w/])[\w./-]+\.(?:html?|xml|txt|pdf|png|jpe?g|gif|webp|svg|css|md|cff|json)\b", re.I)
+OWN_LINKS = re.compile(r"https?://auggie-health-inc\.github\.io\S*|(?<![\w/:.@%-])(?:\.{0,2}/)?(?:[\w-]+/)*[\w-]+\.(?:html?|xml|txt|pdf|png|jpe?g|gif|webp|svg|css|md|cff|json)\b", re.I)
 
 
 def is_claim(fragment):
@@ -444,6 +568,7 @@ def affirmative(pattern, text):
 
 
 class TestNoMisrepresentation(unittest.TestCase):
+    maxDiff = None
     """Crossref declines or revokes members who misrepresent themselves; misusing an
     ISSN or a DOI is a stated ground. These checks read every artifact a harvester sees."""
 
@@ -519,6 +644,8 @@ class TestNoMisrepresentation(unittest.TestCase):
             found = {m.group(0).rstrip(".,;:)]\"'").lower() for m in re.finditer(ours, text, re.I)}
             self.assertEqual(found - allowed, set(), f"{label} shows a DOI under our prefix that is not registered for it: {sorted(found - allowed)}")
             if page in ARTICLES and not (registered(page) - registered(None)):
+                if REGISTERED_JOURNAL_DOI:
+                    text = re.sub(re.escape(REGISTERED_JOURNAL_DOI), " ", text, flags=re.I)
                 self.assertNotIn(CROSSREF_PREFIX, text, f"{label}: an article with no registered DOI must not show our prefix at all")
 
     def test_doi_metadata_only_when_registered(self):
@@ -541,6 +668,16 @@ class TestNoMisrepresentation(unittest.TestCase):
                 stale += [r"\bindividual DOIs are not yet registered\b", r"\bNone are registered yet\b"]
             for label, text in texts.items():
                 self.assertNotRegex(text, "(?i)" + "|".join(stale), f"{label} still says no DOI is registered")
+        done = [a for a in ARTICLES if registered(a) - registered(None)]
+        for a in done:
+            own = sorted(registered(a) - registered(None))
+            self.assertTrue(any("https://doi.org/" + d in [h.lower() for h in parse(a).hrefs] for d in own), f"{rel(a)} must link its registered DOI as https://doi.org/...")
+            self.assertNotRegex(visible_text(a), STALE_DOI_STATUS, f"{rel(a)} still describes its DOI as pending")
+        if ARTICLES and len(done) == len(ARTICLES):
+            # Review DOIs may still be to come, so lines about reviews are left out.
+            for label, _, frags in corpus():
+                bad = [f for f in frags if re.search(STALE_DOI_STATUS, f) and not re.search(r"(?i)\breview", f)]
+                self.assertEqual(bad, [], f"{label} still describes a DOI as pending though every article has one")
         for a in ARTICLES:
             if registered(a) - registered(None):
                 self.assertNotRegex(visible_text(a), r"DOI\s+not yet registered|until its DOI is registered", f"{rel(a)} still says its DOI is not yet registered")
@@ -569,13 +706,13 @@ class TestNoMisrepresentation(unittest.TestCase):
                 continue  # test_images_are_declared reports it
             side = sidecar_text(img)
             declared = set(words(side))
-            lines = {words(l) for l in side.splitlines()}
             for para in re.split(r"\n\s*\n", ocr(img)):
                 seen = words(para)
                 extra = sorted({w for w in seen if len(w) >= 3 and w not in declared})
                 self.assertEqual(extra, [], f"{rel(img)} shows words its sidecar does not declare: {extra}")
                 if is_claim(" ".join(seen)):
-                    self.assertIn(seen, lines, f"{rel(img)} shows {' '.join(seen)!r}; its sidecar must have that exact line")
+                    flat = " " + " ".join(words(side)) + " "
+                    self.assertIn(" " + " ".join(seen) + " ", flat, f"{rel(img)} shows {' '.join(seen)!r}; its sidecar must have that text, in that order")
             for m in CLAIM_TERMS.finditer(norm(ocr_hard(img))):
                 missing = [w for w in words(m.group(0)) if w not in declared]
                 self.assertEqual(missing, [], f"{rel(img)} has small or faint text {m.group(0)!r} its sidecar does not declare")
@@ -600,8 +737,10 @@ class TestNoMisrepresentation(unittest.TestCase):
             t = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", text)     # ORCIDs are not ISSNs
             t = re.sub(r"\b10\.\d{4,9}/[^\s|]+", " ", t)                       # nor are DOI suffixes
             nums = set(re.findall(r"\b\d{4}-?\d{3}[\dXx]\b(?=\W|$)", t))
-            # A checksum-valid NNNN-NNNN anywhere, or any eight digits near the word ISSN.
-            found = {x for x in nums if ("-" in x and valid_issn(x)) or re.search(r"ISSN.{0,30}?" + x, t, re.I)}
+            # A checksum-valid NNNN-NNNN anywhere, or any eight digits (spaced or not) near the word ISSN.
+            near = r"(ISSN|serial number|international standard serial)"
+            found = {x for x in nums if ("-" in x and valid_issn(x)) or re.search(near + r".{0,40}?" + x, t, re.I)}
+            found |= {m.group(2) for m in re.finditer(near + r".{0,40}?\b(\d{4}\s\d{3}[\dXx])\b", t, re.I)}
             if ISSN is None:
                 self.assertEqual(found, set(), f"{label} shows an ISSN-like number before one is assigned: {sorted(found)}")
                 self.assertIsNone(re.search(r"(?<![a-z])[ep]?-?ISSN(-L)?\b(?! not yet assigned)\W{0,12}\d", t, re.I), f"{label} shows an ISSN")
@@ -609,6 +748,8 @@ class TestNoMisrepresentation(unittest.TestCase):
             else:
                 self.assertEqual(found - {ISSN}, set(), f"{label} shows a number other than our ISSN: {sorted(found)}")
                 self.assertNotIn("ISSN not yet assigned", text, f"{label} still says no ISSN is assigned")
+        if ISSN is not None:
+            self.assertTrue(re.fullmatch(r"\d{4}-\d{3}[\dX]", ISSN) and valid_issn(ISSN), f"ISSN {ISSN} fails the ISSN checksum")
         if ISSN is None:
             for f in HTML_FILES:
                 self.assertIn("ISSN not yet assigned", visible_text(f), f"{rel(f)} must state ISSN status")
@@ -623,20 +764,93 @@ class TestNoMisrepresentation(unittest.TestCase):
             self.assertEqual(bare, set(), f"{label} shows a DOI prefix that is not ours: {sorted(bare)}")
 
     def test_review_status_stated_on_every_article(self):
+        # Until an article links a published review, it must say "Not yet peer reviewed",
+        # and its PDF must state the same review status as its page.
+        status = lambda t: (re.search(r"Review status:\s*([^.|\n]+)", re.sub(r"\s+", " ", t)) or [None, None])[1]
+        pdfs = dict(article_pdfs())
         for f in ARTICLES:
             text = visible_text(f)
-            self.assertRegex(text, r"Review( status)?:", f"{rel(f)} must state its review status")
-            if re.search(r"Not yet peer reviewed|pending independent review", text, re.I):
-                self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
+            st = status(text)
+            self.assertIsNotNone(st, f"{rel(f)} must state 'Review status: ...'")
+            reviews = [h for h in parse(f).hrefs if re.search(r"(^|/)reviews?[-/]", h)]
+            if not reviews:
+                self.assertEqual(st.strip(), "Not yet peer reviewed", f"{rel(f)} links no published review, so its review status must be 'Not yet peer reviewed'")
+            if f in pdfs and tool("pdftotext"):
+                self.assertEqual(status(norm(run("pdftotext", pdfs[f], "-"))), st, f"{rel(pdfs[f])} states a different review status from its page")
+        self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
+
+    def test_owner_facts_stay_visible(self):
+        # Facts the owner stated; changing them needs the owner, not a test edit.
+        about = visible_text(os.path.join(ROOT, "about.html"))
+        for fact in ("a Delaware corporation", "pulkit@auggiehealth.us", "Fees:"):
+            self.assertIn(fact, about, f"about.html must keep the owner's fact {fact!r}")
+        self.assertIn("mailto:pulkit@auggiehealth.us", parse(os.path.join(ROOT, "about.html")).hrefs, "about.html contact link must go to the owner's address")
+        self.assertRegex(visible_text(os.path.join(ROOT, "editorial-policy.html")), r"(?i)complaints?\b.{0,200}appeals?|appeals?\b.{0,200}complaints?",
+                         "editorial-policy.html must keep its complaints and appeals section")
+
+
+    def test_masthead_lists_only_people_who_agreed(self):
+        # The ledger approves wording such as "Editorial Board member", not who it is said of.
+        names = set(MASTHEAD) | {"Seat open"}
+        for f in HTML_FILES:
+            raw = read(f)
+            cards = [re.sub(r"\s+", " ", unescape(n)).strip() for n in re.findall(r'class="name"[^>]*>([^<]*)', raw)]
+            self.assertEqual(sorted(set(cards) - names), [], f"{rel(f)} shows a board or editor card for someone not in MASTHEAD")
+            if f in ARTICLES:
+                continue  # article authors and their ORCIDs are not masthead claims
+            for m in re.finditer(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', raw, re.S):
+                people = [p for p in json_people(json.loads(m.group(1)))]
+                self.assertEqual(sorted(set(people) - set(MASTHEAD)), [], f"{rel(f)} names a person in JSON-LD who is not in MASTHEAD")
+            orcids = set(re.findall(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", raw))
+            self.assertEqual(sorted(orcids - set(MASTHEAD.values())), [], f"{rel(f)} shows an ORCID iD of someone not in MASTHEAD")
+        board = re.search(r"Editorial Board:\s*(.*?)(?:\.\s|$)", visible_text(os.path.join(ROOT, "about.html")))
+        if board:
+            listed = {n for n in MASTHEAD if n in board.group(1)}
+            rest = board.group(1)
+            for n in listed:
+                rest = rest.replace(n, "")
+            self.assertIsNone(re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b", re.sub(r"ORCID[\s\d-]*X?", "", rest)), f"about.html Editorial Board names someone not in MASTHEAD: {board.group(1)}")
+
+    def test_other_publishers_dois_only_in_references(self):
+        # A third-party DOI in metadata, JSON-LD or an article's header (title, byline, abstract)
+        # would read as ours; the body (data deposits) and References may cite one.
+        other = re.compile(r"\b10\.(?!" + re.escape(CROSSREF_PREFIX[3:]) + r"\b)\d{4,9}/[^\s<>\"'|]+", re.I)
+        refs = set()
+        for f in HTML_FILES:
+            raw = read(f)
+            h2 = [m.start() for m in re.finditer(r"<h2\b", raw)]
+            cut = h2[1] if f in ARTICLES and len(h2) > 1 else -1   # the section after the Abstract
+            head = raw if cut < 0 else raw[:cut]
+            self.assertEqual([m.group(0) for m in other.finditer(head)], [], f"{rel(f)} shows another publisher's DOI in its header or metadata")
+            if cut >= 0:
+                tail = raw[cut:]
+                self.assertNotRegex(tail, r"<script", f"{rel(f)} has a script in its body")
+                refs |= {m.group(0).rstrip(".,;:)]").lower() for m in other.finditer(tail)}
+        for label, page, frags in corpus():
+            if label.endswith(".html") or label.endswith(".htm"):
+                continue
+            text = " | ".join(frags)
+            if page in ARTICLES and label.endswith(".pdf"):
+                m = re.search(r"\b1\.\s+Introduction\b", text)
+                cut = m.start() if m else text.rfind("Declarations")
+                head = text if cut < 0 else text[:cut]
+                self.assertEqual([m.group(0) for m in other.finditer(head)], [], f"{label} shows another publisher's DOI in its header or metadata")
+                continue
+            found = {m.group(0).rstrip(".,;:)]").lower() for m in other.finditer(text)}
+            allowed = refs if page in ARTICLES and label.endswith("(metadata and links)") else set()
+            self.assertEqual(sorted(found - allowed), [], f"{label} shows another publisher's DOI outside a reference list")
 
 
 class TestClaimsLedger(unittest.TestCase):
+    maxDiff = None
     """Fail closed: any sentence about DOIs, Crossref, ISSN, indexing, archiving, membership,
     endorsements or peer review must match a line in tests/approved_claims.txt that a person has
     checked is true. A new false claim fails however it is worded, until someone approves it."""
 
     def test_every_file_has_a_reader(self):
-        self.assertEqual(unreadable_files(), [], "published files the checks cannot read")
+        bad = unreadable_files()
+        if bad:
+            self.fail("published files the checks cannot read:\n  " + "\n  ".join(bad))
 
     def test_every_claim_is_approved(self):
         ok = approved_claims()
@@ -647,7 +861,8 @@ class TestClaimsLedger(unittest.TestCase):
             for s in frags:
                 if is_claim(s) and claim_key(s) not in ok:
                     missing.append(f"{label}: {s}")
-        self.assertEqual(missing, [], "claims not in tests/approved_claims.txt. Add a line only after checking it is true.")
+        if missing:
+            self.fail("claims not in tests/approved_claims.txt (add a line only after checking it is true):\n  " + "\n  ".join(missing))
 
     def test_no_stale_approvals(self):
         # Every approved line still appears somewhere, so the ledger stays a list of what the site says.
@@ -655,7 +870,8 @@ class TestClaimsLedger(unittest.TestCase):
             self.skipTest("pdftotext/pdfinfo not installed; PDF text not read")
         used = {claim_key(s) for label, _, frags in corpus() for s in frags}
         stale = sorted(line for key, line in approved_claims().items() if key not in used)
-        self.assertEqual(stale, [], "approved lines no longer on the site; remove them from tests/approved_claims.txt")
+        if stale:
+            self.fail("approved lines no longer on the site; remove them from tests/approved_claims.txt:\n  " + "\n  ".join(stale))
 
 
 class TestPdfMatchesPage(unittest.TestCase):
@@ -667,10 +883,14 @@ class TestPdfMatchesPage(unittest.TestCase):
         for page, pdf in article_pdfs():
             text = re.sub(r"\s+", " ", norm(run("pdftotext", pdf, "-")))
             self.assertIsNone(re.search(r"\bdoi:\s*10\.", text, re.I), f"{rel(pdf)} uses the doi: prefix")
-            self.assertIn("Not yet peer reviewed", text, f"{rel(pdf)} must state review status like its page")
-            for stale in (r"Pending independent review", r"Zenodo"):  # wording the page dropped
+            for stale in (r"Pending independent review",):  # wording the page dropped
                 self.assertIsNone(re.search(stale, text, re.I), f"{rel(pdf)} has stale wording /{stale}/")
-            if rel(page) not in REGISTERED_ARTICLE_DOIS:
+            own = sorted(registered(page) - registered(None))
+            if own:
+                links = rejoin_dois(text) + " " + pdf_hidden_text(pdf).lower()
+                self.assertTrue(any("doi.org/" + d in links.lower() for d in own), f"{rel(pdf)} must show its registered DOI as an https://doi.org link: rebuild it")
+                self.assertNotRegex(text, STALE_DOI_STATUS, f"{rel(pdf)} still says its DOI is pending: rebuild it")
+            else:
                 self.assertRegex(text, r"Permalink & citation .{0,200}\bDOI not yet registered", f"{rel(pdf)} must say its DOI is not yet registered")
 
 
