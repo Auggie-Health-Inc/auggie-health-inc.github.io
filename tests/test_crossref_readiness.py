@@ -20,7 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://auggie-health-inc.github.io"
 
 # Flip these only when the fact is true (membership active, ISSN assigned).
-CROSSREF_MEMBER = False
+CROSSREF_MEMBER = True
+CROSSREF_PREFIX = "10.84068"
+REGISTERED_ARTICLE_DOIS = {}  # populate only after deposit acceptance and resolution
 ISSN = None  # e.g. "1234-5678" once assigned
 
 HTML_FILES = sorted(
@@ -154,11 +156,10 @@ class TestNoMisrepresentation(unittest.TestCase):
                 self.assertIsNone(re.search(pat, text, re.I), f"{rel(f)} has unprovable claim /{pat}/")
 
     def test_no_doi_shown_for_our_unregistered_articles(self):
-        # Our own prefix is unknown until membership; any 10.x DOI that points
-        # at our own site or is labelled as ours must not appear before then.
-        if CROSSREF_MEMBER:
-            self.skipTest("membership active")
+        # Membership does not register a journal or an article DOI.
         for f in ARTICLES:
+            if rel(f) in REGISTERED_ARTICLE_DOIS:
+                continue
             p = parse(f)
             for name, content in p.meta:
                 self.assertNotEqual(name, "citation_doi", f"{rel(f)} shows a DOI before registration")
@@ -169,6 +170,16 @@ class TestNoMisrepresentation(unittest.TestCase):
             t = read(f)
             body = t[:t.find('id="references"')] if 'id="references"' in t else t
             self.assertNotRegex(body, r"doi\.org/10\.", f"{rel(f)} shows a DOI link outside its references")
+
+    def test_active_membership_is_not_a_registered_doi(self):
+        self.assertTrue(CROSSREF_MEMBER)
+        for name in ("index.html", "about.html", "README.md", "llms.txt"):
+            self.assertIn(CROSSREF_PREFIX, read(os.path.join(ROOT, name)))
+        for f in self.files():
+            t = visible_text(f) + " " + read(f)
+            self.assertNotRegex(t, r"(?i)membership in preparation|preparing to join Crossref|once (our|the publisher.s) Crossref membership is active")
+            if not REGISTERED_ARTICLE_DOIS:
+                self.assertNotRegex(t, re.escape(CROSSREF_PREFIX) + r"/")
 
     def test_issn_only_when_assigned(self):
         for f in HTML_FILES:
@@ -207,13 +218,17 @@ class TestPdfMatchesPage(unittest.TestCase):
                 if name != "citation_pdf_url":
                     continue
                 pdf = local_target(content, f)
-                text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
+                text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True, check=True).stdout
                 text = re.sub(r"\s+", " ", text)
                 for pat in pats:
                     self.assertIsNone(re.search(pat, text, re.I), f"{rel(pdf)} has stale claim /{pat}/")
                 if ISSN is None:
                     self.assertIn("ISSN not yet assigned", text, f"{rel(pdf)} must state ISSN status")
                 self.assertIn("Not yet peer reviewed", text, f"{rel(pdf)} must state review status like its page")
+                if rel(f) not in REGISTERED_ARTICLE_DOIS:
+                    self.assertRegex(text, r"DOI\s+not yet registered")
+                    self.assertIn("Permalink & citation", text)
+                    self.assertNotRegex(text, re.escape(CROSSREF_PREFIX) + r"/")
 
 
 class TestDoiDisplay(unittest.TestCase):
