@@ -233,7 +233,10 @@ main.article table,main.page table{display:block;overflow-x:auto;max-width:100%;
 
 /* ---- print ---- */
 @media print{
-  .topline,nav.pages,.actions,footer.site-footer,.permalink{display:none!important}
+  .topline,nav.pages,.actions,footer.site-footer{display:none!important}
+  .permalink{break-inside:avoid;background:none}
+  .permalink-label{letter-spacing:0}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
   body{background:#fff;color:#000}
   header.site,.issuebar{background:#fff;color:#000}
   .brand{color:#000}

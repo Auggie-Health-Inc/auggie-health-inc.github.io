@@ -2,7 +2,7 @@
 
 > Augmented Intelligence publishes concise, rigorous work on human+AI collaboration: applied studies, methods, verdicts and case reports where artificial intelligence augments professional judgment, with an emphasis on medicine, clinical operations and research workflows.
 
-Published by Auggie Health Inc. · open access (CC BY 4.0). Every article is free to read and cite. Crossref DOIs will be registered once the publisher's Crossref membership is active.
+Published by Auggie Health Inc. · open access (CC BY 4.0). Every article is free to read and cite. Crossref membership is active (publisher DOI prefix 10.84068). The journal and first article do not yet have registered DOIs. ISSN not yet assigned.
 
 ## Articles
 - [The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation](https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html)
