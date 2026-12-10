@@ -1,5 +1,5 @@
 # augmented-intelligence
-Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref DOIs will be registered once the publisher's Crossref membership is active.
+Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). No journal-title or article DOI has been registered; no ISSN has been assigned.
 
 ## Checks
 Run the Crossref-readiness checks before every change:
@@ -11,4 +11,4 @@ After editing an article page, rebuild its PDF so the two never drift (the tests
     python3 -m pip install weasyprint pypdf   # once
     python3 scripts/build_pdf.py
 
-When Crossref membership becomes active or an ISSN is assigned, update `CROSSREF_MEMBER` / `ISSN` at the top of `tests/test_crossref_readiness.py` in the same change that updates the site wording.
+After an actual registration, verify DOI resolution before publishing its citation metadata or link. Track verified article DOIs in `REGISTERED_ARTICLE_DOIS`. Keep membership, DOI registration, ISSN assignment and peer-review status separate.
