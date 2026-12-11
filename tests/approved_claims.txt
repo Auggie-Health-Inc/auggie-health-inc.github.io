@@ -39,8 +39,6 @@ Good critique builds the reviewer's brand, not just the author's.
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
 Augmented Intelligence ISSN not yet assigned Open access
 https://doi.org/10.2196/79091 [2] Li D, Lutfi SL.
-https://doi.org/10.2196/79039 [3] Omar M, Sorin V, Collins JD, et al.
-https://doi.org/10.1038/s43856-025-01021-3 [4] Asgari E, Montaña-Brown N, Dubois M, et al.
 https://doi.org/10.1038/ s41746-025-01670-7 [5] Park JS, O'Brien JC, Cai CJ, Morris MR, Liang P, Bernstein MS.
 https://doi.org/10.1145/3586183.3606763 [6] Rothkopf R, Zeng HT, Santolucito M.
 Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI not yet registered.
@@ -480,7 +478,6 @@ Augmented Intelligence Auggie Health Inc. CC BY 4.0
 # Round 11b: README updates, checked true on 2026-12-10
 After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
 - **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, image text, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored).
-An article's research text and reference list are exempt, except sentences that mention the journal, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
 - **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member;
 board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it.
 Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
@@ -510,12 +507,9 @@ We’re starting with the inaugural paper: a public article page, a visible abst
 Google Scholar decides whether and when it includes the paper.
 Google Scholar inclusion guidelines
 PubMed Longer-term goal
-Our first milestone is a U.S.
-ISSN after publishing an issue with at least five articles.
 For the PubMed Central route, we need at least 25 primary, peer-reviewed articles in final form;
 NLM generally expects a two-year publisher track record in the life sciences.
 Acceptance is not automatic.
-ISSN guidance
 PubMed Central application criteria
 Follow new articles and open reviews.
 Sign up for email updates through Buttondown, or add the journal feed to your reader.
@@ -531,3 +525,10 @@ a href=https://www.loc.gov/issn/faq/
 a href=https://pmc.ncbi.nlm.nih.gov/pub/addjournal/
 form action=https://buttondown.com/api/emails/embed-subscribe/augmented-intelligence method=post aria-describedby=subscribe-help
 a href=https://buttondown.com/augmented-intelligence
+
+# ---- Round 12: sentence split now keeps "U.S." and "et al." whole, 2026-12-11 ----
+Our first milestone is a U.S. ISSN after publishing an issue with at least five articles.
+U.S. ISSN guidance
+
+# ---- Round 12: README wording, 2026-12-11 ----
+An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".

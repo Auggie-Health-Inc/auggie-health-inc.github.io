@@ -178,7 +178,7 @@ def fragments(t, lines=False):
     paras = t.split("\n") if lines else re.split(r"\n\s*\n", t)
     for para in paras:
         para = re.sub(r"\s+", " ", para).strip()
-        for s in re.split(r"(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bProf\.)(?<!\bInc\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<!\bLtd\.)(?<!\bCo\.)(?<=[.;!?])\s+|\s+[·|•]\s+", para):
+        for s in re.split(r"(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bProf\.)(?<!\bInc\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<!\bLtd\.)(?<!\bCo\.)(?<!\bU\.S\.)(?<!\bet al\.)(?<=[.;!?])\s+|\s+[·|•]\s+", para):
             s = s.strip()
             if s:
                 yield s
@@ -591,11 +591,16 @@ def is_prose(fragment):
 SELF_REFERENCE = re.compile(r"(?i)\b(this|our|the) (journal|article|paper|manuscript|submission|publication|preprint)\b|augmented intelligence|\bbefore publication\b|\bpublished (here|in this)\b|\b(handling )?editors?\b|\breview (status|record)\b")
 BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact factor|\bindexed in\b|\brefere(es?|ed|eing)\b|editorial board|"
                         r"accepted for publication|\bacceptance\b|\baccepted (on )?\d|expert[\s-]?(reviewed|checked|vetted|validated|approved)|"
-                        r"independent(ly)? review|external(ly)? review|\breviewers?\b|\breferees?\b|\bvalidated by\b")
+                        r"independent(ly)? review|external(ly)? review|\breviewers?\b|\breferees?\b|\bvalidated by\b|"
+                        r"editorial (staff|team|office|handling)|careful handling|handling (team|editor)|"
+                        r"\b(open|blind\w*|double[\s-]blind\w*|single[\s-]blind\w*) review|blind[\s-]reviewed|rounds? of (review|revision)|"
+                        r"\bevaluators?\b|anonymous (experts?|readers?|assessors?)|(revised|accepted) after\b")
+# "DOI" in body text, once DOI links and DOI numbers (data citations, references) are taken out.
+BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b", re.sub(r"(?i)(https?://\s*)?(dx\.)?doi\.org/\S+|\bdoi\s*:?\s*10\.\d{4,9}/\S+|\b10\.\d{4,9}/\S+", "", t))
 # A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
 # CLAIM_TERMS word ("reviewed", "listed in Scopus", "archived in Portico") is about how the work was
 # handled, not about the research, so it needs approval.
-SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective)\b")
+SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
 BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
@@ -626,7 +631,8 @@ def article_body_fragments():
         h2 = [m.start() for m in re.finditer(r"<h2\b", raw)]
         if len(h2) < 2:
             continue
-        stop = re.search(r'<h2 id="declarations"', raw)
+        # The research text ends at Declarations or at an Acknowledgments heading, whichever comes first.
+        stop = min(re.finditer(r'<h2 id="declarations"|<h[2-4]\b[^>]*>\s*(?:\d+\.\s*)?Acknowledg', raw), key=lambda m: m.start(), default=None)
         body = raw[h2[1]:stop.start()] if stop else ""
         refs = re.search(r'(?s)<h2 id="references".*?(?=<h2\b|</section>|<footer\b|</main>|$)', raw)
         own = raw[:h2[1]] + (raw[stop.start():refs.start()] if stop and refs else "") + (raw[refs.end():] if refs else "")
@@ -642,6 +648,9 @@ def article_body_fragments():
         if page in pages and label == rel(pages[page]):
             text = " | ".join(frags)
             a, d, r = pdf_body_start(text, page), text.find("Declarations"), text.find("References")
+            ack = re.search(r"(?:^|\|)\s*(?:\d+\.\s*)?Acknowledg", text[a.end():]) if a else None
+            if ack and (d < 0 or a.end() + ack.start() < d):
+                d = a.end() + ack.start()
             if not a or d < a.start():
                 continue
             body = text[a.start():d] + (text[r:] if r > d else "")
@@ -996,6 +1005,8 @@ class TestNoMisrepresentation(unittest.TestCase):
             raw = read(f)
             h2 = [m.start() for m in re.finditer(r"<h2\b", raw)]
             cut = h2[1] if f in ARTICLES and len(h2) > 1 else -1   # the section after the Abstract
+            if re.search(r"^articles/[^/]+/reviews/[^/]+\.html$", rel(f).replace(os.sep, "/")) and h2:
+                cut = h2[0]   # a published review may cite literature after its first heading
             head = raw if cut < 0 else raw[:cut]
             self.assertEqual([m.group(0) for m in other.finditer(head)], [], f"{rel(f)} shows another publisher's DOI in its header or metadata")
             if cut >= 0:
@@ -1048,7 +1059,7 @@ class TestClaimsLedger(unittest.TestCase):
                     continue
                 if k in body:
                     t = norm(s)
-                    if SELF_REFERENCE.search(t) or BODY_TERMS.search(t) or BODY_LABEL.search(t) or (is_claim(s) and SELF_SUBJECT.search(t)):
+                    if SELF_REFERENCE.search(t) or BODY_TERMS.search(t) or BODY_DOI(t) or BODY_LABEL.search(t) or (is_claim(s) and SELF_SUBJECT.search(t)):
                         missing.append(f"{label}: {s}")
                 elif is_claim(s) or (prose_counts and is_prose(s) and not (label in sidecars and re.match(r"#|sha256:", s))):
                     missing.append(f"{label}: {s}")
