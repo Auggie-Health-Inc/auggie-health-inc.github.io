@@ -135,7 +135,6 @@ The author is affiliated with Auggie Health Inc., which develops a clinical simu
 augmented-intelligence
 Augmented Intelligence - open-access scholarly journal published by Auggie Health Inc. Static site.
 python3 -m unittest discover -s tests -v
-After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF too):
 python3 -m pip install weasyprint pypdf # once python3 scripts/build_pdf.py
 The checks read every published file: page source and visible text, every attribute, meta tags, JSON-LD, CSS, `llms.txt`, the feed, this README, each PDF's text, document info and links, and every image.
 A file type they cannot read fails the checks.
@@ -143,7 +142,6 @@ without them the run fails, unless `ALLOW_MISSING_READERS=1` is set for a partia
 Add a line only after checking that the statement is true, and remove lines the site no longer uses.
 - **Images:** every image needs a sidecar `.txt` beside it that lists every line of text in the image and its sha256.
 Use a new file name for a new share image so social sites don't keep showing the old one.
-- **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve;
 - **What the checks can't read:** SVG files, animated images, `data:` URIs and images, frames or scripts loaded from other sites fail the checks.
 Publish a PNG with a sidecar instead.
 - **Scope:** the checks catch an honest edit that overstates the journal.
@@ -234,19 +232,6 @@ The determinism invariant is stated precisely enough to reimplement and test ind
 Title: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation - Augmented Intelligence
 Subject: An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
 Author: Singhal, Pulkit
-Producer: WeasyPrint 70.0
-Custom Metadata: no
-Metadata Stream: no
-Tagged: no
-UserProperties: no
-Suspects: no
-Form: none
-JavaScript: no
-Encrypted: no
-Page size: 595.276 x 841.89 pts (A4)
-Page rot: 0
-Optimized: no
-PDF version: 1.3
 
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf (metadata and links)
 https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues
@@ -324,10 +309,6 @@ meta name=DC.rights content=https://creativecommons.org/licenses/by/4.0/
 meta name=DC.type content=text
 script type=application/ld+json
 @context: https://schema.org, @type: ScholarlyArticle, headline: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, name: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, datePublished: 2026-11-15, inLanguage: en, license: https://creativecommons.org/licenses/by/4.0/, url: https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html, keywords: large language models, clinical simulation, medical education, event sourcing, hallucination, virtual patients, AI safety
-@type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
-@type: Organization, name: Auggie Health Inc., Omaha, Nebraska, USA
-@type: Organization, name: Auggie Health Inc.
-@type: Periodical, name: Augmented Intelligence
 
 # author-guidelines.html
 Author Guidelines - Augmented Intelligence
@@ -449,10 +430,7 @@ meta name=twitter:title content=Augmented Intelligence
 meta name=twitter:description content=A journal for human + AI collaboration.
 Open access, opt-in open review.
 @context: https://schema.org, @type: WebSite, name: Augmented Intelligence, url: https://auggie-health-inc.github.io/, inLanguage: en, about: Human and AI collaboration in medicine, clinical operations and research
-@type: Place, name: Omaha, Nebraska, USA
-@type: Periodical, name: Augmented Intelligence, alternateName: Augment.
 Intell., inLanguage: en, license: https://creativecommons.org/licenses/by/4.0/
-@type: Person, name: Parul Jindal, @id: https://orcid.org/0009-0002-2308-0456, sameAs: https://orcid.org/0009-0002-2308-0456
 link href=https://fonts.googleapis.com
 link href=https://fonts.gstatic.com
 a aria-current=page
@@ -490,12 +468,31 @@ omit if competitively sensitive" note: "one line on what the repo contains"
 
 # README (round 11)
 They need `pdftotext`, `pdfinfo` (poppler), `tesseract` and Pillow (for example `brew install poppler tesseract` and `pip install Pillow`);
-- **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored).
-An article's research text and reference list are exempt, except sentences about the journal or about how the article was handled.
-board cards, JSON-LD editors, ORCID iDs and anyone named with a degree or as "Dr." in the journal's own wording must match it.
 
 # PDF links after the web-link fix (round 11)
-File size: 88465 bytes
 
 # index.html reviewer card, hedged (round 11)
 Named, credited review, designed to be citable.
+
+# Round 11b: JSON-LD lines now show the role (author, editor, publisher), checked true on 2026-12-10
+author: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
+affiliation: @type: Organization, name: Auggie Health Inc., Omaha, Nebraska, USA
+publisher: @type: Organization, name: Auggie Health Inc.
+isPartOf: @type: Periodical, name: Augmented Intelligence
+location: @type: Place, name: Omaha, Nebraska, USA
+mainEntity: @type: Periodical, name: Augmented Intelligence, alternateName: Augment.
+editor: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
+editor: @type: Person, name: Parul Jindal, @id: https://orcid.org/0009-0002-2308-0456, sameAs: https://orcid.org/0009-0002-2308-0456
+
+# ---- Round 11b: share-image text, checked true on 2026-12-10 ----
+# assets/og-card-2026-12.txt
+Augmented Intelligence Auggie Health Inc. CC BY 4.0
+
+# Round 11b: README updates, checked true on 2026-12-10
+After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
+- **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, image text, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored).
+An article's research text and reference list are exempt, except sentences that mention the journal, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
+- **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member;
+board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it.
+Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
+Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists.

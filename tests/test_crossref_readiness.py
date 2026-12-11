@@ -34,6 +34,12 @@ ISSN = None  # e.g. "1234-5678" once assigned
 # People shown as editors or board members, each added only after they agreed in writing to serve,
 # with their ORCID iD. A board card, a JSON-LD editor or an ORCID for anyone else fails.
 MASTHEAD = {"Pulkit Singhal": "0009-0009-4335-6035", "Parul Jindal": "0009-0002-2308-0456"}
+# Authors and reviewers who agreed in writing to be named, with their ORCID iD (or None).
+# They may appear in bylines, review pages and as JSON-LD author/reviewedBy on articles,
+# but never on a board or editor card or as a JSON-LD editor.
+CONTRIBUTORS = {}
+# JSON-LD roles that say someone handled or vouches for the journal; MASTHEAD people only.
+EDITOR_ROLES = {"editor", "accountablePerson", "publisher", "sponsor", "funder", "copyrightHolder", "provider"}
 # Hosts the site may load fonts from; any other remote image, script, frame or stylesheet fails,
 # because the checks cannot read what it shows.
 REMOTE_HOSTS_ALLOWED = {"fonts.googleapis.com", "fonts.gstatic.com"}
@@ -172,21 +178,22 @@ def fragments(t, lines=False):
     paras = t.split("\n") if lines else re.split(r"\n\s*\n", t)
     for para in paras:
         para = re.sub(r"\s+", " ", para).strip()
-        for s in re.split(r"(?<!\bInc\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<!\bLtd\.)(?<!\bCo\.)(?<=[.;!?])\s+|\s+[·|•]\s+", para):
+        for s in re.split(r"(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bProf\.)(?<!\bInc\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<!\bLtd\.)(?<!\bCo\.)(?<=[.;!?])\s+|\s+[·|•]\s+", para):
             s = s.strip()
             if s:
                 yield s
 
 
-def json_people(o):
+def json_people(o, role=None):
+    """(role, name) for every Person; role is the key that points at it ("author", "editor")."""
     if isinstance(o, dict):
         if o.get("@type") == "Person" and o.get("name"):
-            yield o["name"]
-        for v in o.values():
-            yield from json_people(v)
+            yield role, o["name"]
+        for k, v in o.items():
+            yield from json_people(v, k)
     elif isinstance(o, list):
         for v in o:
-            yield from json_people(v)
+            yield from json_people(v, role)
 
 
 def text_fragments(t):
@@ -196,21 +203,35 @@ def text_fragments(t):
     return fragments(re.sub(r"(?m)^([ \t]*#.*)$", "\\1\n", t))
 
 
-def json_pieces(o):
-    """One fragment per JSON object (its scalar members together), so {"propertyID": "DOI",
-    "value": "..."} reads as one statement."""
-    out = []
+def json_roles(o, role=None):
+    """(key, name) for every named object (Person or Organization) and the key that points at it."""
     if isinstance(o, dict):
-        flat = lambda v: not isinstance(v, (dict, list)) or (isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v))
-        out.append(", ".join(f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in o.items() if flat(v)))
-        for v in o.values():
-            if not flat(v):
-                out += json_pieces(v)
+        if role and isinstance(o.get("name"), str):
+            yield role, o["name"]
+        for k, v in o.items():
+            yield from json_roles(v, k)
     elif isinstance(o, list):
         for v in o:
-            out += json_pieces(v)
+            yield from json_roles(v, role)
+
+
+def json_pieces(o, role=None):
+    """One fragment per JSON object (its scalar members together), so {"propertyID": "DOI",
+    "value": "..."} reads as one statement. A nested object is led by the key that points at it
+    ("editor: @type: Person, name: ..."), so the role is part of what gets approved."""
+    out = []
+    lead = f"{role}: " if role else ""
+    if isinstance(o, dict):
+        flat = lambda v: not isinstance(v, (dict, list)) or (isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v))
+        out.append(lead + ", ".join(f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in o.items() if flat(v)))
+        for k, v in o.items():
+            if not flat(v):
+                out += json_pieces(v, k)
+    elif isinstance(o, list):
+        for v in o:
+            out += json_pieces(v, role)
     else:
-        out.append(str(o))
+        out.append(lead + str(o))
     return out
 
 
@@ -373,7 +394,7 @@ def pdf_hidden_text(path):
     import zlib
     with open(path, "rb") as fh:
         data = fh.read()
-    blobs = [data]
+    blobs = [re.sub(rb"stream\r?\n.*?\r?\nendstream", b"", data, flags=re.S)]   # stream bodies are read below, decoded
     for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", data, re.S):
         head = data[max(0, m.start() - 400):m.start()].rsplit(b" obj", 1)[-1]
         if re.search(rb"/Length[123]\b|/Subtype\s*/(Image|Type1C|CIDFontType0C|OpenType)\b", head):
@@ -484,6 +505,7 @@ def corpus():
                     info += "\n" + run("pdfinfo", "-custom", f)   # custom keys such as /DOI or /ISSN
                 except Exception:
                     pass
+                info = "\n".join(l for l in info.splitlines() if not re.match(r"(File size|Producer|CreationDate|ModDate|Pages|Page size|Page rot|PDF version|Optimized|Tagged|UserProperties|Suspects|Form|JavaScript|Encrypted|Metadata Stream|Custom Metadata):", l))
                 out.append((rel(f) + " (document info)", page, list(fragments(info, lines=True))))
             out.append((rel(f) + " (metadata and links)", page, list(fragments(pdf_hidden_text(f)))))
         else:
@@ -567,11 +589,30 @@ def is_prose(fragment):
 # journal's wording and needs approval; research prose (methods, data deposits, ethics board,
 # databases searched, reference titles) does not.
 SELF_REFERENCE = re.compile(r"(?i)\b(this|our|the) (journal|article|paper|manuscript|submission|publication|preprint)\b|augmented intelligence|\bbefore publication\b|\bpublished (here|in this)\b|\b(handling )?editors?\b|\breview (status|record)\b")
-BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact factor|\bindexed in\b")
+BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact factor|\bindexed in\b|\brefere(es?|ed|eing)\b|editorial board|"
+                        r"accepted for publication|\bacceptance\b|\baccepted (on )?\d|expert[\s-]?(reviewed|checked|vetted|validated|approved)|"
+                        r"independent(ly)? review|external(ly)? review|\breviewers?\b|\breferees?\b|\bvalidated by\b")
+# A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
+# CLAIM_TERMS word ("reviewed", "listed in Scopus", "archived in Portico") is about how the work was
+# handled, not about the research, so it needs approval.
+SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
-BODY_LABEL = re.compile(r"(?i)^\W*(article )?(identifiers?|doi|reviewers?|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number)\b\s*(:|$)")
+BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
 PDF_INTRO = re.compile(r"\b1\.(?:\s|\s\|\s)+Introduction\b")
+
+
+def pdf_body_start(text, page):
+    """Where the research text starts in a PDF's joined fragments: at the heading of the page's
+    first section after the Abstract (its second <h2>), whatever it is called."""
+    heads = re.findall(r"(?s)<h2\b[^>]*>(.*?)</h2>", read(page)) if page else []
+    if len(heads) >= 2:
+        words = re.findall(r"\w+|[^\w\s]", unescape(re.sub(r"<[^>]+>", " ", heads[1])))
+        if words:
+            m = re.search(r"(?:\s|\s\|\s)*".join(map(re.escape, words)), text)
+            if m:
+                return m
+    return PDF_INTRO.search(text)
 
 
 def article_body_fragments():
@@ -587,22 +628,27 @@ def article_body_fragments():
             continue
         stop = re.search(r'<h2 id="declarations"', raw)
         body = raw[h2[1]:stop.start()] if stop else ""
-        refs = re.search(r'(?s)<h2 id="references".*?(?=<h2\b|$)', raw)
+        refs = re.search(r'(?s)<h2 id="references".*?(?=<h2\b|</section>|<footer\b|</main>|$)', raw)
         own = raw[:h2[1]] + (raw[stop.start():refs.start()] if stop and refs else "") + (raw[refs.end():] if refs else "")
         body += refs.group(0) if refs else ""
         out[rel(f)] = {claim_key(x) for x in markup_fragments(body)[0]} - {claim_key(x) for x in markup_fragments(own)[0]}
     pages = dict(article_pdfs())
+    html_own = {}
+    for f in ARTICLES:
+        raw = read(f)
+        allk = {claim_key(x) for x in markup_fragments(raw)[0]}
+        html_own[f] = allk - out.get(rel(f), set())
     for label, page, frags in corpus():
         if page in pages and label == rel(pages[page]):
             text = " | ".join(frags)
-            a, d, r = PDF_INTRO.search(text), text.find("Declarations"), text.find("References")
+            a, d, r = pdf_body_start(text, page), text.find("Declarations"), text.find("References")
             if not a or d < a.start():
                 continue
             body = text[a.start():d] + (text[r:] if r > d else "")
             own = text[:a.start()] + text[d:r if r > d else len(text)]
             keys = [claim_key(x) for x in frags]
             repeated = {k for k in keys if keys.count(k) > 1}   # running headers and footers
-            out[label] = {claim_key(x) for x in body.split(" | ")} - {claim_key(x) for x in own.split(" | ")} - repeated
+            out[label] = {claim_key(x) for x in body.split(" | ")} - {claim_key(x) for x in own.split(" | ")} - repeated - html_own.get(page, set())
     return out
 
 
@@ -737,9 +783,13 @@ class TestNoMisrepresentation(unittest.TestCase):
                 self.assertNotRegex(text, "(?i)" + "|".join(stale), f"{label} still says no DOI is registered")
         done = [a for a in ARTICLES if registered(a) - registered(None)]
         if len(done) < len(ARTICLES):
-            every = r"(?i)\b(every|all|each)\b[^.;|]{0,40}\b(articles?|papers?)\b[^.;|]{0,40}\b(has|have|carr(y|ies)|gets?|receives?|with)\b[^.;|]{0,30}\bDOIs?\b"
+            # Any sentence that ties DOIs to every article, in either order, whatever the verb.
+            every = (r"(?i)\b(every|all|each|our)\b[^.;|]{0,40}\b(articles?|papers?|publications?|reports?)\b[^.;|]{0,50}\bDOIs?\b"
+                     r"|\bDOIs?\b[^.;|]{0,50}\b(every|all|each|our)\b[^.;|]{0,20}\b(articles?|papers?|publications?|reports?)\b")
+            deferred = re.compile(r"(?i)\b(not|no|never|will|once|until|when|after|planned|may|eligible|yet|future|later|pending)\b")
             for label, text in texts.items():
-                self.assertEqual(affirmative(every, text), [], f"{label} says every article has a DOI, but {len(ARTICLES) - len(done)} do not")
+                bad = [h for h in affirmative(every, text) if not deferred.search(h)]
+                self.assertEqual(bad, [], f"{label} says every article has a DOI, but {len(ARTICLES) - len(done)} do not")
         for page in done:
             slug = os.path.basename(os.path.dirname(page))
             for f in HTML_FILES:
@@ -757,9 +807,9 @@ class TestNoMisrepresentation(unittest.TestCase):
         if ARTICLES and len(done) == len(ARTICLES):
             # Review DOIs may still be to come, so lines about reviews are left out.
             for label, _, frags in corpus():
-                joined = " | ".join(frags)
-                bad = [m.group(0) for m in re.finditer(r"[^|]*(?:\|[^|]*){0,1}", joined)
-                       if re.search(STALE_DOI_STATUS, m.group(0)) and not re.search(r"(?i)\breview", m.group(0))]
+                # Each fragment is read with its neighbours, so "Open review · DOI planned" counts as about a review.
+                bad = [fr for i, fr in enumerate(frags)
+                       if re.search(STALE_DOI_STATUS, fr) and not re.search(r"(?i)\breview", " ".join(frags[max(0, i - 1):i + 2]))]
                 self.assertEqual(bad, [], f"{label} still describes a DOI as pending though every article has one")
         for a in ARTICLES:
             if registered(a) - registered(None):
@@ -860,8 +910,16 @@ class TestNoMisrepresentation(unittest.TestCase):
             st = status(text)
             self.assertIsNotNone(st, f"{rel(f)} must state 'Review status: ...'")
             own = os.path.join(os.path.dirname(f), "reviews") + os.sep
-            reviews = [h for h in parse(f).hrefs if (local_target(h, f) or "").startswith(own) and os.path.exists(local_target(h, f))]
+            reviews = [local_target(h, f) for h in parse(f).hrefs if (local_target(h, f) or "").startswith(own) and os.path.exists(local_target(h, f))]
+            canon = (re.search(r'<link rel="canonical" href="([^"]+)"', read(f)) or [None, ""])[1]
+            for r in reviews:
+                # A review copied along with an article folder still points at the article it reviewed.
+                back = {local_target(h, r) for h in parse(r).hrefs} if r.endswith(".html") else set()
+                self.assertTrue(f in back or (canon and canon in read(r)),
+                                f"{rel(r)} must link back to {rel(f)}, the article it reviews")
+            ld = " ".join(re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', read(f), re.S))
             if not reviews:
+                self.assertNotRegex(ld, r'"reviewedBy"', f"{rel(f)} names a reviewer in JSON-LD but links no published review")
                 self.assertEqual(st.strip(), "Not yet peer reviewed", f"{rel(f)} links no published review, so its review status must be 'Not yet peer reviewed'")
             if f in pdfs and tool("pdftotext"):
                 self.assertEqual(status(norm(run("pdftotext", pdfs[f], "-"))), st, f"{rel(pdfs[f])} states a different review status from its page")
@@ -884,13 +942,26 @@ class TestNoMisrepresentation(unittest.TestCase):
             raw = read(f)
             cards = [re.sub(r"\s+", " ", unescape(n)).strip() for n in re.findall(r'class="name"[^>]*>([^<]*)', raw)]
             self.assertEqual(sorted(set(cards) - names), [], f"{rel(f)} shows a board or editor card for someone not in MASTHEAD")
-            if f in ARTICLES:
-                continue  # article authors and their ORCIDs are not masthead claims
+            article = rel(f).startswith("articles" + os.sep) or rel(f).startswith("articles/")
             for m in re.finditer(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', raw, re.S):
-                people = [p for p in json_people(json.loads(m.group(1)))]
-                self.assertEqual(sorted(set(people) - set(MASTHEAD)), [], f"{rel(f)} names a person in JSON-LD who is not in MASTHEAD")
+                for role, name in json_people(json.loads(m.group(1))):
+                    if role in EDITOR_ROLES or not article:
+                        self.assertIn(name, MASTHEAD, f"{rel(f)} names {name!r} in JSON-LD as {role}, but only MASTHEAD people may be shown in that role")
+                    else:
+                        self.assertIn(name, set(MASTHEAD) | set(CONTRIBUTORS), f"{rel(f)} names {name!r} in JSON-LD who is in neither MASTHEAD nor CONTRIBUTORS")
+            if article:
+                # An article's JSON-LD editor, funder or sponsor must be stated in the article itself
+                # ("Handling editor: ...", "Funding. ..."), so metadata never says more than the page.
+                text = visible_text(f)
+                for m in re.finditer(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', raw, re.S):
+                    for role, name in json_roles(json.loads(m.group(1))):
+                        if role in ("editor", "accountablePerson"):
+                            self.assertRegex(text, r"(?i)\beditor\b[^.|]{0,40}" + re.escape(name), f"{rel(f)} names {name!r} as JSON-LD {role}, but the page does not name them as its editor")
+                        elif role in ("funder", "sponsor"):
+                            self.assertRegex(text, r"(?i)\b(funding|funded|sponsor\w*)\b[^|]{0,200}" + re.escape(name), f"{rel(f)} names {name!r} as JSON-LD {role}, but its Funding statement does not")
             orcids = set(re.findall(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", raw))
-            self.assertEqual(sorted(orcids - set(MASTHEAD.values())), [], f"{rel(f)} shows an ORCID iD of someone not in MASTHEAD")
+            known = set(MASTHEAD.values()) | ({v for v in CONTRIBUTORS.values() if v} if article else set())
+            self.assertEqual(sorted(orcids - known), [], f"{rel(f)} shows an ORCID iD of someone not in MASTHEAD{' or CONTRIBUTORS' if article else ''}")
         board = re.search(r"Editorial Board:\s*(.*?)(?:\.\s|$)", visible_text(os.path.join(ROOT, "about.html")))
         if board:
             listed = {n for n in MASTHEAD if n in board.group(1)}
@@ -904,7 +975,7 @@ class TestNoMisrepresentation(unittest.TestCase):
         # feeds, metadata) must be in MASTHEAD, i.e. has agreed in writing. Article bodies and
         # reference lists name other researchers and are left out.
         body = article_body_fragments()
-        last = {n.split()[-1].casefold() for n in MASTHEAD}
+        last = {n.split()[-1].casefold() for n in list(MASTHEAD) + list(CONTRIBUTORS)}
         person = re.compile(r"\bDr\.?\s+((?:[A-Z][\w'’.-]*\s+){0,2}[A-Z][\w'’-]+)|((?:[A-Z][\w'’.-]*\s+){0,3}[A-Z][\w'’-]+),\s*(?:MD|DO|PhD|MBBS|MPH|DrPH|PharmD|RN|NP|PA-C|DNP|MSc|MS|MA|BSc)\b")
         for label, _, frags in corpus():
             if label.endswith("(OCR)") or label.endswith(".css"):
@@ -914,7 +985,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                     continue
                 for m in person.finditer(norm(s)):
                     name = (m.group(1) or m.group(2)).split()[-1].strip(".").casefold()
-                    self.assertIn(name, last, f"{label} names {m.group(0)!r}, who is not on MASTHEAD (add them only with their written agreement)")
+                    self.assertIn(name, last, f"{label} names {m.group(0)!r}, who is in neither MASTHEAD nor CONTRIBUTORS (add them only with their written agreement)")
 
     def test_other_publishers_dois_only_in_references(self):
         # A third-party DOI in metadata, JSON-LD or an article's header (title, byline, abstract)
@@ -936,7 +1007,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                 continue
             text = " | ".join(frags)
             if page in ARTICLES and label.endswith(".pdf"):
-                m = PDF_INTRO.search(text)
+                m = pdf_body_start(text, page)
                 cut = m.start() if m else text.rfind("Declarations")
                 head = text if cut < 0 else text[:cut]
                 self.assertEqual([m.group(0) for m in other.finditer(head)], [], f"{label} shows another publisher's DOI in its header or metadata")
@@ -970,15 +1041,16 @@ class TestClaimsLedger(unittest.TestCase):
             if label.endswith("(OCR)"):
                 continue  # OCR must match the sidecar exactly (see test_image_says_no_more_than_its_sidecar)
             body = exempt.get(label, set())
-            prose_counts = not label.endswith(".css") and label not in sidecars
+            prose_counts = not label.endswith(".css")   # image text is read through its sidecar
             for s in frags:
                 k = claim_key(s)
                 if k in ok:
                     continue
                 if k in body:
-                    if SELF_REFERENCE.search(norm(s)) or BODY_TERMS.search(norm(s)) or BODY_LABEL.search(norm(s)):
+                    t = norm(s)
+                    if SELF_REFERENCE.search(t) or BODY_TERMS.search(t) or BODY_LABEL.search(t) or (is_claim(s) and SELF_SUBJECT.search(t)):
                         missing.append(f"{label}: {s}")
-                elif is_claim(s) or (prose_counts and is_prose(s)):
+                elif is_claim(s) or (prose_counts and is_prose(s) and not (label in sidecars and re.match(r"#|sha256:", s))):
                     missing.append(f"{label}: {s}")
         if missing:
             self.fail("wording not in tests/approved_claims.txt (add a line only after checking it is true):\n  " + "\n  ".join(missing))
