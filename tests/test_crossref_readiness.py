@@ -599,7 +599,7 @@ BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact fact
                         r"\bduring (the )?review\b|\b(approved|cleared) for publication\b|\b(prior to|ahead of) publication\b|\bindexed (by|on)\b|"
                         r"\bbefore (it|this \w+) (was|is|were) (posted|published|released)\b|\bbefore (it )?appear\w* (online|here)\b")
 # "This work was externally assessed", "our report was critiqued": a handling verb about this piece of work.
-SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|analysis|manuscript|submission|preprint|version|piece)\b"
+SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|analysis|manuscript|submission|preprint|version|piece|verdict|note|brief|essay|editorial|letter|issue|volume|series|venue|contribution)\b"
                           r"[^.;|]{0,60}\b(review\w*|assess\w*|critiqu\w*|vetted|scrutini[sz]\w*|appeared (online|here)|posted)\b")
 # Any mention of review, critique or a draft in research text (not the reference list) needs a ledger
 # line: "Two neurologists reviewed the draft" reads as a review claim however it is worded, and the
@@ -610,7 +610,7 @@ BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b", re.sub(r"(?i)(https?://\s*)?(dx
 # A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
 # CLAIM_TERMS word ("reviewed", "listed in Scopus", "archived in Portico") is about how the work was
 # handled, not about the research, so it needs approval.
-SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version)\b")
+SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version|verdict|note|brief|essay|editorial|issue|volume|series|venue|contribution)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
 BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?(\s+(\d+|[a-z]))?|(first|second|third|fourth|fifth|lead|external|independent)\s+reviewer|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
@@ -690,7 +690,7 @@ def article_body_fragments():
             d = a.end() + dm.start() if dm else -1
             rm = re.search(r"(?:^|\| )(?:\d+\.\s*)?References(?=\s*(?:\[\d|\d+\.\s|\||$))", text[max(d, 0):])
             r = max(d, 0) + rm.start() if rm else -1
-            ack = re.search(r"(?:^|\|)\s*(?:\d+\.\s*)?Acknowledg", text[a.end():]) if a else None
+            ack = re.search(r"(?:^|\|)\s*(?:\d+\.\s*)?Acknowledge?ments?\s*(?=\||$)", text[a.end():]) if a else None
             if ack and (d < 0 or a.end() + ack.start() < d):
                 d = a.end() + ack.start()
             if not a or d < a.start():
@@ -711,9 +711,53 @@ def claim_key(fragment):
 LEDGER = os.path.join(ROOT, "tests", "approved_claims.txt")
 
 
+# A ledger line may carry one tag in front. Sentences that read as being about every article
+# (universal_claims) must be tagged by the person who approves them: [every-article-doi] or
+# [every-article-reviewed] for a true every-article claim, which then fails again as soon as an
+# article lacks a DOI or a review, and [not-universal] for a sentence that only looks like one
+# ("Each article has a stable, citable permalink", "new articles and open reviews").
+LEDGER_TAG = re.compile(r"^\[(every-article-doi|every-article-reviewed|not-universal)\]\s*")
+
+
 def approved_claims():
-    lines = [l.strip() for l in read(LEDGER).splitlines()]
+    lines = [LEDGER_TAG.sub("", l.strip()) for l in read(LEDGER).splitlines()]
     return {claim_key(l): l for l in lines if l and not l.startswith("#")}
+
+
+def ledger_tags():
+    out = {}
+    for l in read(LEDGER).splitlines():
+        m = LEDGER_TAG.match(l.strip())
+        if m:
+            out[claim_key(LEDGER_TAG.sub("", l.strip()))] = m.group(1)
+    return out
+
+
+def universal_problems(kind, missing):
+    """Fragments that claim, or read as claiming, that every article has a DOI ("doi") or a review
+    ("reviewed") while `missing` articles lack one. A tagged ledger line decides; an untagged one fails."""
+    tags = ledger_tags()
+    thing = UNIVERSAL_DOI if kind == "doi" else UNIVERSAL_REVIEW
+    out = []
+    for label, _, frags in corpus():
+        if label.endswith("(OCR)"):
+            continue
+        for fr in frags:
+            t = no_links(norm(fr))
+            hits = universal_claims(thing, t, loose_reverse=(kind == "doi"))
+            if kind == "reviewed":
+                # "a peer-reviewed journal", "we publish peer-reviewed articles", but not a goal
+                # ("we need at least 25 ... peer-reviewed articles").
+                hits += [m.group(0) for m in re.finditer(r"(?i)\b(?:peer[\s-]?reviewed|refereed)\b,?\s+(?:(?:[\w-]+,?\s+){0,3}(?:journal|publication|venue|outlet|title)|(?:[\w-]+\s+){0,2}(?:articles|research|papers|work|studies|science|publication|venue|outlet|title|contributions|content|evidence|scholarship)\b)", t)
+                         if not re.search(r"(?i)\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|may|would|eligible|need\w*|at least|require\w*|goal|aim\w*|\d+)\b",
+                                          re.split(r"[.;!?·|]", t[max(0, m.start() - 60):m.start()])[-1])]
+            tag = tags.get(claim_key(fr))
+            if tag == "every-article-" + kind:
+                out.append(f"{label}: {fr!r} is approved as saying every article has {'a DOI' if kind == 'doi' else 'a published review'}, but {missing} do not")
+            elif hits and tag != "not-universal":
+                out.append(f"{label}: {fr!r} reads as saying every article has {'a DOI' if kind == 'doi' else 'a published review'} ({hits[0]!r}), but {missing} do not. "
+                           f"If it does say that, it must wait; if it does not, tag its line in tests/approved_claims.txt with [not-universal]")
+    return out
 
 
 NEGATION_BEFORE = re.compile(r"\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|can|may|could|would|eligible)\b", re.I)
@@ -735,18 +779,26 @@ def affirmative(pattern, text):
 # A sentence that says something of every article ("Every article has a DOI", "Articles carry
 # Crossref DOIs", "All articles are peer reviewed"). It stays true only while every article has the
 # thing, so it is checked against the registry and the review links, not just the ledger.
-ALL_ARTICLES = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,40}?\b(?:articles?|papers?|publications?|reports?|work)\b|\b(?:articles|papers|publications)\b"
+ALL_ARTICLES = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,40}?\b(?:articles?|papers?|publications?|reports?|work|contributions?|content|stud(?:y|ies)|manuscripts?|pieces?|research|submissions?|verdicts?|notes?|commentar(?:y|ies)|essays?|items?|outputs?|volumes?|issues?)\b|\b(?:articles|papers|publications|contributions|studies|manuscripts)\b"
                 r"|\b(?:everything|all)\s+(?:that\s+)?(?:we|the journal|augmented intelligence)\s+publish(?:es)?\b)")
-EVERY_ARTICLE = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,20}?\b(?:articles?|papers?|publications?|reports?|work)\b"
+EVERY_ARTICLE = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,20}?\b(?:articles?|papers?|publications?|reports?|work|contributions?|content|stud(?:y|ies)|manuscripts?|pieces?|research|submissions?|verdicts?|notes?|commentar(?:y|ies)|essays?|items?|outputs?|volumes?|issues?)\b"
                  r"|\b(?:everything|all)\s+(?:that\s+)?(?:we|the journal|augmented intelligence)\s+publish(?:es)?\b)")   # "DOIs for every article", not "peer-reviewed articles"
 DEFERRAL = re.compile(r"(?i)\b(not|no|none|never|will|would|once|until|when|after|planned|plan|may|eligible|yet|future|later|pending|soon|intend\w*|aim\w*|goal|lack\w*|without|missing|unless)\b")
 
 
+LATER = re.compile(r"(?i)^\W*(?:\w+\s+){0,2}?(once|until|when|after|planned|pending|soon|later|in (the )?future|not yet|yet to|eventually)\b")
 UNIVERSAL_BEFORE = re.compile(r"\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|may|would|eligible)\b", re.I)
 # What a universal clause can tie to every article. "review status" and "review record" are what
 # every article states, not a claim that it was reviewed.
-UNIVERSAL_DOI = r"\b(?:DOIs?|digital object identifiers?|crossref|deposit\w*|registered|registration|persistent identifiers?|identifiers?|citable)\b"
+UNIVERSAL_DOI = r"\b(?:DOIs?(?!\s+(?:status|not yet))|digital object identifiers?|crossref|deposit\w*|registered|registration|persistent identifiers?|identifiers?|citable)\b"
 UNIVERSAL_REVIEW = r"\b(?:peer[\s-]?review\w*|review(?:s|ed)?(?!\s+(?:status|record))|refere\w*|vetted|vetting|reviewers?)\b"
+
+
+def no_links(text):
+    """Text with web addresses and the site's own paths taken out: a sitemap entry for
+    articles/<slug>/reviews/review-1.html is not a claim that articles were reviewed."""
+    text = OWN_LINKS.sub(" ", re.sub(r"(?i)\bhttps?://\S+|\bwww\.\S+", " ", text))
+    return re.sub(r"(?<![\w@])(?:\.{0,2}/)?(?:[\w.-]+/)+[\w.-]*(?![\w/])", " ", text)
 
 
 def universal_claims(thing, text, loose_reverse=False):
@@ -756,11 +808,11 @@ def universal_claims(thing, text, loose_reverse=False):
     reverse = ALL_ARTICLES if loose_reverse else EVERY_ARTICLE
     for gi, pat in ((1, ALL_ARTICLES + r"([^.;|]{0,60}?)(" + thing + r")"), (2, r"(" + thing + r")([^.;,|]{0,40}?)" + reverse)):
         for m in re.finditer(pat, text, re.I):
-            if re.match(r"\s*(and|or|&|plus)\s", m.group(gi), re.I):
-                continue   # a list of things ("new articles and open reviews"), not a claim about them
             before = re.split(r"[.;!?·|]", text[max(0, m.start() - 40):m.start()])[-1]
-            after = re.split(r"[.;,!?·|]", text[m.end():m.end() + 80])[0]
-            if DEFERRAL.search(m.group(0)) or DEFERRAL.search(after) or UNIVERSAL_BEFORE.search(before):
+            # Only a time deferral right after the claim ("DOIs are assigned once registered") lifts it;
+            # a relative clause ("a DOI that will always resolve", "an editor who is not an author") does not.
+            after = re.split(r"[.;,!?·|]", text[m.end():m.end() + 30])[0]
+            if DEFERRAL.search(m.group(0)) or LATER.search(after) or UNIVERSAL_BEFORE.search(before):
                 continue
             hits.append(m.group(0))
     return hits
@@ -892,9 +944,8 @@ class TestNoMisrepresentation(unittest.TestCase):
         done = [a for a in ARTICLES if registered(a) - registered(None)]
         if len(done) < len(ARTICLES):
             # Any clause that ties DOIs to every article, in either order, whatever the verb.
-            for label, text in texts.items():
-                bad = universal_claims(UNIVERSAL_DOI, text, loose_reverse=True)
-                self.assertEqual(bad, [], f"{label} says every article has a DOI, but {len(ARTICLES) - len(done)} do not")
+            bad = universal_problems("doi", len(ARTICLES) - len(done))
+            self.assertEqual(bad, [], "\n".join(bad))
         slugs = {a: "articles/" + os.path.basename(os.path.dirname(a)) + "/" for a in ARTICLES}
         for page in done:
             for f in FILES:
@@ -954,7 +1005,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                 if is_claim(" ".join(seen)):
                     flat = " " + " ".join(words(side)) + " "
                     self.assertIn(" " + " ".join(seen) + " ", flat, f"{rel(img)} shows {' '.join(seen)!r}; its sidecar must have that text, in that order")
-            for m in CLAIM_TERMS.finditer(norm(ocr_hard(img))):
+            for m in CLAIM_TERMS.finditer(norm(ocr_hard(img)).lower()):
                 missing = [w for w in words(m.group(0)) if w not in declared]
                 self.assertEqual(missing, [], f"{rel(img)} has small or faint text {m.group(0)!r} its sidecar does not declare")
 
@@ -1022,7 +1073,7 @@ class TestNoMisrepresentation(unittest.TestCase):
     def test_review_status_stated_on_every_article(self):
         # Until an article links a published review, it must say "Not yet peer reviewed",
         # and its PDF must state the same review status as its page.
-        status = lambda t: (re.search(r"Review status:\s*([^.|\n]+)", re.sub(r"\s+", " ", t)) or [None, None])[1]
+        status = lambda t: ((re.search(r"Review status:\s*([^.|\n]+)", re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s+", " ", t))) or [None, None])[1] or "").strip() or None
         pdfs = dict(article_pdfs())
         for f in ARTICLES:
             text = visible_text(f)
@@ -1046,12 +1097,8 @@ class TestNoMisrepresentation(unittest.TestCase):
         unreviewed = [f for f in ARTICLES if not [h for h in parse(f).hrefs
                       if (local_target(h, f) or "").startswith(os.path.join(os.path.dirname(f), "reviews") + os.sep) and os.path.exists(local_target(h, f))]]
         if unreviewed:
-            for label, text in corpus_text().items():
-                bad = universal_claims(UNIVERSAL_REVIEW, text)
-                # "a peer-reviewed journal" says the same of every article it publishes.
-                bad += [m.group(0) for m in re.finditer(r"(?i)\b(?:peer[\s-]?reviewed|refereed)\s+(?:open[\s-]access\s+|online\s+|medical\s+|scholarly\s+)?journal\b", text)
-                        if not UNIVERSAL_BEFORE.search(re.split(r"[.;!?·|]", text[max(0, m.start() - 40):m.start()])[-1])]
-                self.assertEqual(bad, [], f"{label} says every article was reviewed, but {len(unreviewed)} link no published review")
+            bad = universal_problems("reviewed", len(unreviewed))
+            self.assertEqual(bad, [], "\n".join(bad))
 
     def test_owner_facts_stay_visible(self):
         # Facts the owner stated; changing them needs the owner, not a test edit.

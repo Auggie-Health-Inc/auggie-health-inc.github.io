@@ -96,7 +96,7 @@ individual DOIs are not yet registered.
 The journal as a citable network
 A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
 DOI planned
-The journal plans to register DOIs for articles and eligible named open reviews.
+[not-universal] The journal plans to register DOIs for articles and eligible named open reviews.
 None are registered yet.
 Not yet peer reviewed
 We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
@@ -177,7 +177,7 @@ Aims & Scope - Augmented Intelligence
 Aims & Scope
 Augmented Intelligence publishes concise, rigorous work on human+AI collaboration - applied studies, methods, verdicts, and case reports where artificial intelligence augments, rather than replaces, professional judgment.
 We emphasize medicine, clinical operations, and research and professional workflows.
-We favor short, bite-sized, reproducible contributions over long-form reviews.
+[not-universal] We favor short, bite-sized, reproducible contributions over long-form reviews.
 Every article discloses its AI-assisted methods transparently, and names the human who is accountable for the content.
 Article types: Research
 Verdict/Analysis
@@ -511,7 +511,7 @@ For the PubMed Central route, we need at least 25 primary, peer-reviewed article
 NLM generally expects a two-year publisher track record in the life sciences.
 Acceptance is not automatic.
 PubMed Central application criteria
-Follow new articles and open reviews.
+[not-universal] Follow new articles and open reviews.
 Sign up for email updates through Buttondown, or add the journal feed to your reader.
 Buttondown handles signups.
 If the form doesn’t open, sign up on Buttondown.
@@ -535,7 +535,7 @@ An article's research text (up to Acknowledgments or Declarations) and reference
 
 # ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
 A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
-A sentence about every article's DOI or review status fails while any article lacks one, even if approved.
+[not-universal] A sentence that reads as being about every article's DOI or review fails unless its line is tagged: [every-article-doi] or [every-article-reviewed] if it is such a claim (it then fails while any article lacks one), or [not-universal] if it only looks like one.
 
 # ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
 recent scoping reviews catalog dozens of such systems [1,2].
