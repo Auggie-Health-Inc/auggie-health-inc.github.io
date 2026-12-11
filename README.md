@@ -22,3 +22,11 @@ The checks read every published file: page source and visible text, every attrib
 - **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member; board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it. Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named. Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists.
 - **What the checks can't read:** SVG files, animated images, `data:` URIs and images, frames or scripts loaded from other sites fail the checks. Publish a PNG with a sidecar instead. Other publishers' DOIs belong in an article's body or References, not its header or metadata.
 - **Scope:** the checks catch an honest edit that overstates the journal. They are not a defense against someone who sets out to hide a claim; anyone who can do that can also edit the tests, so review every change to `tests/`.
+
+## DOI registration workflow
+
+1. Prepare the metadata and verify each canonical landing page. Until the journal has an ISSN, use a distinct journal-title DOI in addition to the article DOI and include that journal-title DOI in article deposits. See [Crossref's ISSN and title DOI guidance](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/issn-isbn/).
+2. Register through the publisher’s secure process. Wait for successful processing and verify that every DOI resolves to its intended canonical landing page. A receipt for an uploaded file or an active membership is not proof of registration.
+3. Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF. Re-run both Crossref and Scholar readiness checks. Registration does not change review status, ISSN status, or inclusion in an index.
+
+Keep Crossref account roles, credential setup, and billing details out of this public repository.

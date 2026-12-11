@@ -64,6 +64,7 @@
   <nav class="pages">
     <a href="#read" class="active" aria-current="page">Read</a>
     <a href="#follow">Follow</a>
+    <a href="#indexing">Indexing goals</a>
     <a href="/aims-and-scope.html">Aims &amp; Scope</a>
     <a href="/editorial-policy.html">Peer Review</a>
     <a href="/author-guidelines.html">Submit</a>
@@ -146,23 +147,40 @@
       <a class="btn btn-ghost" href="/articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf">Download PDF</a>
     </div>
   </article>
+
+  <section class="band" id="indexing" aria-labelledby="indexing-heading">
+    <p class="eyebrow">Journal roadmap</p>
+    <h2 id="indexing-heading">Indexing goals</h2>
+    <div class="feature-grid indexing-grid">
+      <div class="feature">
+        <h3>Google Scholar <span class="index-state">Readiness, not confirmed</span></h3>
+        <p>We’re starting with the inaugural paper: a public article page, a visible abstract, machine-readable citation details, and a searchable PDF. Google Scholar decides whether and when it includes the paper.</p>
+        <p><a href="https://scholar.google.com/intl/en/scholar/inclusion.html">Google Scholar inclusion guidelines</a></p>
+      </div>
+      <div class="feature">
+        <h3>PubMed <span class="index-state">Longer-term goal</span></h3>
+        <p>Our first milestone is a U.S. ISSN after publishing an issue with at least five articles. For the PubMed Central route, we need at least 25 primary, peer-reviewed articles in final form; NLM generally expects a two-year publisher track record in the life sciences. Acceptance is not automatic.</p>
+        <p><a href="https://www.loc.gov/issn/faq/">U.S. ISSN guidance</a> · <a href="https://pmc.ncbi.nlm.nih.gov/pub/addjournal/">PubMed Central application criteria</a></p>
+      </div>
+    </div>
+  </section>
   
 
   <!-- FOLLOW / SUBSCRIBE -->
   <section class="band follow" id="follow">
     <div class="follow-copy">
       <p class="eyebrow">Follow the journal</p>
-      <h2>Get each new article and open review.</h2>
-      <p class="sub">One short note when something is published — a new article, a named open review, a call for board members. No noise. Unsubscribe any time.</p>
+      <h2>Follow new articles and open reviews.</h2>
+      <p class="sub">Sign up for email updates through Buttondown, or add the journal feed to your reader.</p>
     </div>
     <div class="follow-actions">
       
-      <form class="subscribe" action="https://buttondown.com/api/emails/embed-subscribe/augmented-intelligence" method="post" target="_blank" novalidate>
+      <form class="subscribe" action="https://buttondown.com/api/emails/embed-subscribe/augmented-intelligence" method="post" target="_blank" rel="noopener" aria-describedby="subscribe-help">
         <label class="sr-only" for="sub-email">Email address</label>
         <input id="sub-email" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
         <button type="submit" class="btn btn-primary">Subscribe</button>
       </form>
-      <p class="follow-note">Email updates, free. Or follow by <a href="https://auggie-health-inc.github.io/feed.xml">RSS</a>.</p>
+      <p class="follow-note" id="subscribe-help">Buttondown handles signups. If the form doesn’t open, <a href="https://buttondown.com/augmented-intelligence">sign up on Buttondown</a>. Prefer a feed reader? <a href="/feed.xml">Follow the journal feed</a>.</p>
       
     </div>
   </section>
@@ -254,7 +272,7 @@
   <footer class="site-footer">
     <div>Auggie Health Inc. · Omaha, Nebraska, USA<br>
       Open access under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. · <a href="https://auggie-health-inc.github.io/feed.xml">RSS</a></div>
-    <div>Site version 1.0.1 · Updated <time datetime="2026-12-10">Dec 10, 2026</time> · <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/">Changelog</a></div>
+    <div>Site version 1.0.3 · Last published <time datetime="2026-12-10">Dec 10, 2026</time> · <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/">Changelog</a></div>
     <nav class="fnav">
       <a href="/about.html">About</a>
       <a href="/aims-and-scope.html">Aims &amp; Scope</a>

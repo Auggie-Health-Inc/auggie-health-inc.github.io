@@ -231,6 +231,10 @@ main.article table,main.page table{display:block;overflow-x:auto;max-width:100%;
 @keyframes dash{to{stroke-dashoffset:-36}}
 @media (prefers-reduced-motion:reduce){.net-edge.flow{animation:none}}
 
+.indexing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.index-state{display:block;margin:.35rem 0;color:var(--muted,#6a6357);font-size:.73rem;letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:880px){.indexing-grid{grid-template-columns:1fr}}
+
 /* ---- print ---- */
 @media print{
   .topline,nav.pages,.actions,footer.site-footer{display:none!important}
@@ -240,6 +244,10 @@ main.article table,main.page table{display:block;overflow-x:auto;max-width:100%;
   body{background:#fff;color:#000}
   header.site,.issuebar{background:#fff;color:#000}
   .brand{color:#000}
+  main.article h1{font-size:26pt;line-height:1.12}
+  main.article .abstract h2{font-size:16pt}
+  header.site .brand{font-size:15pt;color:#1a1712!important}
+  header.site .mast-meta{color:#4a443b!important}
   main{max-width:none}
 }
 

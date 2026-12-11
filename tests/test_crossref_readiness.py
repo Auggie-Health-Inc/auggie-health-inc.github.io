@@ -311,7 +311,7 @@ def published_files():
         files = [os.path.relpath(os.path.join(d, n), ROOT) for d, ds, ns in os.walk(ROOT)
                  if ".git" not in d.split(os.sep) for n in ns if n != ".DS_Store"]
     # GitHub Pages serves tests/ and scripts/ too; only the checks, the ledger and build code are skipped.
-    skip = lambda f: f in SKIPPED or f.startswith(".git/") or (f.startswith("scripts/") and f.endswith((".py", ".sh")))
+    skip = lambda f: f in SKIPPED or f.startswith(".git/") or (f.startswith(("scripts/", "tests/")) and f.endswith((".py", ".sh")))
     return sorted(os.path.join(ROOT, f) for f in files if not skip(f))
 
 
