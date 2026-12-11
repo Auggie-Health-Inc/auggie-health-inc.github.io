@@ -532,3 +532,7 @@ U.S. ISSN guidance
 
 # ---- Round 12: README wording, 2026-12-11 ----
 An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
+
+# ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
+A published review's own critique (after its first heading) is exempt too, except wording about the journal, a DOI, indexing or a publication decision.
+A sentence about every article's DOI or review status fails while any article lacks one, even if approved.

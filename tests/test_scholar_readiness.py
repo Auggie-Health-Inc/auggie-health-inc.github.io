@@ -62,9 +62,13 @@ class TestScholarReadiness(unittest.TestCase):
             self.assertIsNotNone(page)
             sizes={node.attrib["id"]:int(node.attrib["size"]) for node in page.findall("fontspec")}
             first=[("".join(node.itertext()),sizes[node.attrib["font"]]) for node in page.findall("text")]
-            title_first=[size for txt,size in first if "The simulator owns truth" in txt]
+            # The title may wrap, so its opening words must sit in the largest text on page one.
+            opening=" ".join(meta["citation_title"].split()[:4])
+            title_first=[size for txt,size in first if opening in " ".join(txt.split())]
             self.assertTrue(title_first,"Cannot extract title from first page")
             self.assertEqual(max(title_first),max(size for _,size in first),"Article title should be the largest text on page one")
-            self.assertTrue(any("Pulkit Singhal" in txt for txt,_ in first))
+            author=meta["citation_author"]
+            surname=author.split(",")[0].strip() if "," in author else author.split()[-1]
+            self.assertTrue(any(surname in txt for txt,_ in first),f"{file}: page one must name the author {author}")
             if not has_review(file):
                 self.assertIn("Not yet peer reviewed", " ".join(txt.strip() for txt,_ in first))
