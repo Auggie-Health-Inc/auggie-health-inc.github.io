@@ -634,7 +634,7 @@ def pdf_body_start(text, page):
     first section after the Abstract (its second <h2>), whatever it is called."""
     heads = re.findall(r"(?s)<h2\b[^>]*>(.*?)</h2>", read(page)) if page else []
     if len(heads) >= 2:
-        words = re.findall(r"\w+|[^\w\s]", unescape(re.sub(r"<[^>]+>", " ", heads[1])))
+        words = re.findall(r"\w+|[^\w\s]", norm(unescape(re.sub(r"<[^>]+>", " ", heads[1]))))   # the PDF text is norm()ed too
         if words:
             m = re.search(r"(?:\s|\s\|\s)*".join(map(re.escape, words)), text)
             if m:
@@ -657,9 +657,10 @@ def article_body_fragments():
         if len(h2) < 2:
             continue
         # The research text ends at Declarations or at an Acknowledgments heading, whichever comes first.
-        stop = min(re.finditer(r'<h2 id="declarations"|<h[2-4]\b[^>]*>\s*(?:\d+\.\s*)?Acknowledg', raw), key=lambda m: m.start(), default=None)
+        # Headings are found by their text, numbered or not, whatever their id ("6. Declarations").
+        stop = min(re.finditer(r'(?i)<h2\b[^>]*>\s*(?:\d+\.?\s*)?Declarations\b|<h[2-4]\b[^>]*>\s*(?:\d+\.?\s*)?Acknowledge?ments?\b', raw), key=lambda m: m.start(), default=None)
         body = raw[h2[1]:stop.start()] if stop else ""
-        refs = re.search(r'(?s)<h2 id="references".*?(?=<h2\b|</section>|<footer\b|</main>|$)', raw)
+        refs = re.search(r'(?is)<h2\b[^>]*>\s*(?:\d+\.?\s*)?References\b.*?(?=<h2\b|</section>|<footer\b|</main>|$)', raw)
         own = raw[:h2[1]] + (raw[stop.start():refs.start()] if stop and refs else "") + (raw[refs.end():] if refs else "")
         body += refs.group(0) if refs else ""
         REF_KEYS[rel(f)] = {claim_key(x) for x in markup_fragments(refs.group(0))[0]} if refs else set()
