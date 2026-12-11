@@ -590,7 +590,7 @@ def is_prose(fragment):
 # databases searched, reference titles) does not.
 SELF_REFERENCE = re.compile(r"(?i)\b(this|our|the) (journal|article|paper|manuscript|submission|publication|preprint)\b|augmented intelligence|\bbefore publication\b|\bpublished (here|in this)\b|\b(handling )?editors?\b|\breview (status|record)\b")
 BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact factor|\bindexed in\b|\brefere(es?|ed|eing)\b|editorial board|"
-                        r"accepted for publication|\bacceptance\b|\baccepted (on )?\d|expert[\s-]?(reviewed|checked|vetted|validated|approved)|"
+                        r"accepted for publication|\bacceptance\b|\baccepted (on )?(\d|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d)|expert[\s-]?(reviewed|checked|vetted|validated|approved)|"
                         r"independent(ly)? review|external(ly)? review|\breviewers?\b|\breferees?\b|\bvalidated by\b|"
                         r"editorial (staff|team|office|handling)|careful handling|handling (team|editor)|"
                         r"\b(open|blind\w*|double[\s-]blind\w*|single[\s-]blind\w*) review|blind[\s-]reviewed|rounds? of (review|revision)|"
@@ -601,6 +601,10 @@ BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact fact
 # "This work was externally assessed", "our report was critiqued": a handling verb about this piece of work.
 SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|analysis|manuscript|submission|preprint|version|piece)\b"
                           r"[^.;|]{0,60}\b(review\w*|assess\w*|critiqu\w*|vetted|scrutini[sz]\w*|appeared (online|here)|posted)\b")
+# Any mention of review, critique or a draft in research text (not the reference list) needs a ledger
+# line: "Two neurologists reviewed the draft" reads as a review claim however it is worded, and the
+# honest uses (a systematic review, the institutional review board) cost one approval each.
+REVIEW_WORD = re.compile(r"(?i)\b(review(s|ed|ing|ers?)?|critiqu\w*|drafts?)\b")
 # "DOI" in body text, once DOI links and DOI numbers (data citations, references) are taken out.
 BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b", re.sub(r"(?i)(https?://\s*)?(dx\.)?doi\.org/\S+|\bdoi\s*:?\s*10\.\d{4,9}/\S+|\b10\.\d{4,9}/\S+", "", t))
 # A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
@@ -609,12 +613,19 @@ BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b", re.sub(r"(?i)(https?://\s*)?(dx
 SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
-BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
+BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?(\s+(\d+|[a-z]))?|(first|second|third|fourth|fifth|lead|external|independent)\s+reviewer|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
 # A published review's own critique (after its first heading) is the reviewer's prose. Only wording
 # about the journal, a DOI, indexing, publication decisions or a metadata label needs approval there.
 REVIEW_PAGE = re.compile(r"^articles/[^/]+/reviews/[^/]+\.html$")
 REVIEW_BODY_FLAGS = re.compile(r"(?i)\bcrossref\b|\bissn\b|impact factor|\bindex(ed|ing)\b|augmented intelligence|\b(this|our) journal\b|editorial board|"
-                               r"\b(accepted|approved|cleared|selected) for publication\b|\bhas been (accepted|published)\b|\b(certif|endors|accredit)\w*")
+                               r"\b(accept\w*|reject\w*|decisions?|decided|approv\w*|for publication|editors?|editorial)\b|\b(certif|endors|accredit)\w*")
+# The article-body terms minus the plain words a reviewer uses ("reviewer", "review"), plus indexers,
+# archives and standards bodies, which a critique has no reason to name about the article.
+REVIEW_PAGE_TERMS = re.compile(r"(?i)peer[\s-]?review|\brefere(es?|ed|eing)\b|double[\s-]blind|single[\s-]blind|\bblind\w* review|"
+                               r"\b(google scholar|pubmed|medline|pmc|scopus|web of science|doaj|embase|portico|lockss|clockss|zenodo|"
+                               r"internet archive|cope|icmje|oaspa|wame|crossmark|ithenticate|openalex)\b|"
+                               r"\b(listed|included|archived|preserved|deposited|registered|abstracted)\s+(in|with|by|on)\b|\brounds? of (review|revision)\b|"
+                               r"\b(meets|complies with|follows|adheres to)\b[^.;|]{0,30}\b(standards?|guidelines?|principles?)\b|\b(went|is now|goes) (online|final|live)\b")
 PDF_INTRO = re.compile(r"\b1\.(?:\s|\s\|\s)+Introduction\b")
 
 
@@ -629,6 +640,9 @@ def pdf_body_start(text, page):
             if m:
                 return m
     return PDF_INTRO.search(text)
+
+
+REF_KEYS = {}   # label: keys of fragments that are in an article's reference list
 
 
 def article_body_fragments():
@@ -648,6 +662,7 @@ def article_body_fragments():
         refs = re.search(r'(?s)<h2 id="references".*?(?=<h2\b|</section>|<footer\b|</main>|$)', raw)
         own = raw[:h2[1]] + (raw[stop.start():refs.start()] if stop and refs else "") + (raw[refs.end():] if refs else "")
         body += refs.group(0) if refs else ""
+        REF_KEYS[rel(f)] = {claim_key(x) for x in markup_fragments(refs.group(0))[0]} if refs else set()
         out[rel(f)] = {claim_key(x) for x in markup_fragments(body)[0]} - {claim_key(x) for x in markup_fragments(own)[0]}
     for f in FILES:
         if REVIEW_PAGE.match(rel(f).replace(os.sep, "/")):
@@ -684,6 +699,7 @@ def article_body_fragments():
             own = text[:a.start()] + text[d:r if r > d else len(text)]
             keys = [claim_key(x) for x in frags]
             repeated = {k for k in keys if keys.count(k) > 1}   # running headers and footers
+            REF_KEYS[label] = {claim_key(x) for x in text[r:].split(" | ")} if r > d else set()
             out[label] = {claim_key(x) for x in body.split(" | ")} - {claim_key(x) for x in own.split(" | ")} - repeated - html_own.get(page, set())
     return out
 
@@ -719,20 +735,32 @@ def affirmative(pattern, text):
 # A sentence that says something of every article ("Every article has a DOI", "Articles carry
 # Crossref DOIs", "All articles are peer reviewed"). It stays true only while every article has the
 # thing, so it is checked against the registry and the review links, not just the ledger.
-ALL_ARTICLES = r"(?:\b(?:every|all|each|our)\b[^.;|]{0,40}?\b(?:articles?|papers?|publications?|reports?)\b|\b(?:articles|papers|publications)\b)"
-EVERY_ARTICLE = r"\b(?:every|all|each|our)\b[^.;|]{0,20}?\b(?:articles?|papers?|publications?|reports?)\b"   # "DOIs for every article", not "peer-reviewed articles"
+ALL_ARTICLES = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,40}?\b(?:articles?|papers?|publications?|reports?|work)\b|\b(?:articles|papers|publications)\b"
+                r"|\b(?:everything|all)\s+(?:that\s+)?(?:we|the journal|augmented intelligence)\s+publish(?:es)?\b)")
+EVERY_ARTICLE = (r"(?:\b(?:every|all|each|our)\b[^.;|]{0,20}?\b(?:articles?|papers?|publications?|reports?|work)\b"
+                 r"|\b(?:everything|all)\s+(?:that\s+)?(?:we|the journal|augmented intelligence)\s+publish(?:es)?\b)")   # "DOIs for every article", not "peer-reviewed articles"
 DEFERRAL = re.compile(r"(?i)\b(not|no|none|never|will|would|once|until|when|after|planned|plan|may|eligible|yet|future|later|pending|soon|intend\w*|aim\w*|goal|lack\w*|without|missing|unless)\b")
 
 
-def universal_claims(thing, text):
+UNIVERSAL_BEFORE = re.compile(r"\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|may|would|eligible)\b", re.I)
+# What a universal clause can tie to every article. "review status" and "review record" are what
+# every article states, not a claim that it was reviewed.
+UNIVERSAL_DOI = r"\b(?:DOIs?|digital object identifiers?|crossref|deposit\w*|registered|registration|persistent identifiers?|identifiers?|citable)\b"
+UNIVERSAL_REVIEW = r"\b(?:peer[\s-]?review\w*|review(?:s|ed)?(?!\s+(?:status|record))|refere\w*|vetted|vetting|reviewers?)\b"
+
+
+def universal_claims(thing, text, loose_reverse=False):
     """Clauses that tie `thing` to every article, unless a negation or deferral sits between them or
     later in the same clause ("Articles will receive DOIs", "DOIs are assigned once registered")."""
     hits = []
-    for pat in (ALL_ARTICLES + r"([^.;|]{0,60}?)(" + thing + r")", r"(" + thing + r")([^.;|]{0,40}?)" + EVERY_ARTICLE):
+    reverse = ALL_ARTICLES if loose_reverse else EVERY_ARTICLE
+    for gi, pat in ((1, ALL_ARTICLES + r"([^.;|]{0,60}?)(" + thing + r")"), (2, r"(" + thing + r")([^.;,|]{0,40}?)" + reverse)):
         for m in re.finditer(pat, text, re.I):
+            if re.match(r"\s*(and|or|&|plus)\s", m.group(gi), re.I):
+                continue   # a list of things ("new articles and open reviews"), not a claim about them
             before = re.split(r"[.;!?·|]", text[max(0, m.start() - 40):m.start()])[-1]
             after = re.split(r"[.;,!?·|]", text[m.end():m.end() + 80])[0]
-            if DEFERRAL.search(m.group(0)) or DEFERRAL.search(after) or NEGATION_BEFORE.search(before):
+            if DEFERRAL.search(m.group(0)) or DEFERRAL.search(after) or UNIVERSAL_BEFORE.search(before):
                 continue
             hits.append(m.group(0))
     return hits
@@ -742,6 +770,7 @@ def doi_block(path, raw, pos):
     """The smallest card, list item or feed entry (or, in a text file, paragraph) around pos."""
     if path.endswith((".html", ".xml")):
         spans = [(m.start(), m.end()) for m in re.finditer(r"(?s)<(article|li|entry|item|tr)\b[^>]*>.*?</\1>", raw) if m.start() <= pos < m.end()]
+        spans = spans or [(m.start(), m.end()) for m in re.finditer(r"(?s)<p\b[^>]*>.*?</p>", raw) if m.start() <= pos < m.end()]
         return raw[min(spans, key=lambda x: x[1] - x[0])[0]:min(spans, key=lambda x: x[1] - x[0])[1]] if spans else None
     # Paragraphs and list items: a new block starts after a blank line or at a "- ", "* " or "1. " line.
     start = 0
@@ -813,6 +842,13 @@ class TestNoMisrepresentation(unittest.TestCase):
     def test_registered_dois_are_ours(self):
         if REGISTERED_JOURNAL_DOI:
             self.assertRegex(REGISTERED_JOURNAL_DOI, "^" + re.escape(CROSSREF_PREFIX) + r"/\S+$", "REGISTERED_JOURNAL_DOI is not under our prefix")
+        owner = {}
+        for page in REGISTERED_ARTICLE_DOIS:
+            folder = "/".join(page.split("/")[:2])   # articles/<slug>: an article and its reviews
+            for d in registered(os.path.join(ROOT, page)) - registered(None):
+                owner.setdefault(d, set()).add(folder)
+        twice = {d: sorted(f) for d, f in owner.items() if len(f) > 1}
+        self.assertEqual(twice, {}, "a DOI is registered for more than one article; each DOI has one landing page")
         for page, dois in REGISTERED_ARTICLE_DOIS.items():
             self.assertTrue(os.path.exists(os.path.join(ROOT, page)), f"REGISTERED_ARTICLE_DOIS names a page that does not exist: {page}")
             for d in registered(os.path.join(ROOT, page)):
@@ -857,7 +893,7 @@ class TestNoMisrepresentation(unittest.TestCase):
         if len(done) < len(ARTICLES):
             # Any clause that ties DOIs to every article, in either order, whatever the verb.
             for label, text in texts.items():
-                bad = universal_claims(r"\bDOIs?\b", text)
+                bad = universal_claims(UNIVERSAL_DOI, text, loose_reverse=True)
                 self.assertEqual(bad, [], f"{label} says every article has a DOI, but {len(ARTICLES) - len(done)} do not")
         slugs = {a: "articles/" + os.path.basename(os.path.dirname(a)) + "/" for a in ARTICLES}
         for page in done:
@@ -938,19 +974,28 @@ class TestNoMisrepresentation(unittest.TestCase):
             total = sum(int(c) * w for c, w in zip(d[:7], range(8, 1, -1)))
             check = (11 - total % 11) % 11
             return d[7] == ("X" if check == 10 else str(check))
-        for label, text in corpus_text().items():
-            t = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", text)     # ORCIDs are not ISSNs
-            t = re.sub(r"\b10\.\d{4,9}/[^\s|]+", " ", t)                       # nor are DOI suffixes
-            t = re.sub(r"\b((19|20)\d\d)-((19|20)\d\d)\b", " ", t)                 # year ranges
-            t = re.sub(r"\b\d+\s*[;:(]\s*\d+\)?\s*:\s*\d+-\d+\b", " ", t)               # volume:page ranges
-            t = re.sub(r"\b(pp?\.|pages?)\s*\d+-\d+\b", " ", t, flags=re.I)
-            t = re.sub(r"\b\d+\s*\(\d+\)\s*,\s*\d+-\d+\b", " ", t)                           # APA: 12(3), 1001-1013
-            t = re.sub(r"\b\d+\s*,\s*\d+-\d+(?=\s*(\(\s*(19|20)\d\d\s*\)|[.|]|$))", " ", t)     # 567, 1001-1013 (2019).
+        body = article_body_fragments()
+        for label, _, frags in corpus():
+            text = " | ".join(frags)
+            # In an article's research text and references a number range ("1200-1600 ms") is data;
+            # there only a number near the word ISSN counts.
+            def clean(t):
+                t = re.sub(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", " ", t)     # ORCIDs are not ISSNs
+                t = re.sub(r"\b10\.\d{4,9}/[^\s|]+", " ", t)                       # nor are DOI suffixes
+                t = re.sub(r"\b((19|20)\d\d)-((19|20)\d\d)\b", " ", t)                 # year ranges
+                t = re.sub(r"\b\d+\s*[;:(]\s*\d+\)?\s*:\s*\d+-\d+\b", " ", t)               # volume:page ranges
+                t = re.sub(r"\b(pp?\.|pages?)\s*\d+-\d+\b", " ", t, flags=re.I)
+                t = re.sub(r"\b\d+-\d+\s+(words?|characters?|pages?|references?|figures?|tables?|participants?|patients?|cases?)\b", " ", t, flags=re.I)
+                t = re.sub(r"\b\d+\s*\(\d+\)\s*,\s*\d+-\d+\b", " ", t)                           # APA: 12(3), 1001-1013
+                t = re.sub(r"\b\d+\s*,\s*\d+-\d+(?=\s*(\(\s*(19|20)\d\d\s*\)|[.|]|$))", " ", t)     # 567, 1001-1013 (2019).
+                return t
+            t = clean(text)
+            outside = clean(" | ".join(x for x in frags if claim_key(x) not in body.get(label, set())))
             nums = set(re.findall(r"\b\d{4}-?\d{3}[\dXx]\b(?=\W|$)", t))
             # A checksum-valid NNNN-NNNN anywhere (year and page ranges aside), or any eight digits
             # (spaced or not) near the word ISSN.
             near = r"(ISSN|serial number|international standard serial)"
-            found = {x for x in nums if ("-" in x and valid_issn(x)) or re.search(near + r".{0,40}?" + x, t, re.I)}
+            found = {x for x in nums if ("-" in x and valid_issn(x) and x in outside) or re.search(near + r".{0,40}?" + x, t, re.I)}
             found |= {m.group(2) for m in re.finditer(near + r".{0,40}?\b(\d{4}\s\d{3}[\dXx])\b", t, re.I)}
             if ISSN is None:
                 self.assertEqual(found, set(), f"{label} shows an ISSN-like number before one is assigned: {sorted(found)}")
@@ -1002,7 +1047,10 @@ class TestNoMisrepresentation(unittest.TestCase):
                       if (local_target(h, f) or "").startswith(os.path.join(os.path.dirname(f), "reviews") + os.sep) and os.path.exists(local_target(h, f))]]
         if unreviewed:
             for label, text in corpus_text().items():
-                bad = universal_claims(r"\b(?:peer[\s-]?reviewed|reviewed|refereed|vetted)\b", text)
+                bad = universal_claims(UNIVERSAL_REVIEW, text)
+                # "a peer-reviewed journal" says the same of every article it publishes.
+                bad += [m.group(0) for m in re.finditer(r"(?i)\b(?:peer[\s-]?reviewed|refereed)\s+(?:open[\s-]access\s+|online\s+|medical\s+|scholarly\s+)?journal\b", text)
+                        if not UNIVERSAL_BEFORE.search(re.split(r"[.;!?·|]", text[max(0, m.start() - 40):m.start()])[-1])]
                 self.assertEqual(bad, [], f"{label} says every article was reviewed, but {len(unreviewed)} link no published review")
 
     def test_owner_facts_stay_visible(self):
@@ -1020,8 +1068,13 @@ class TestNoMisrepresentation(unittest.TestCase):
         names = set(MASTHEAD) | {"Seat open"}
         for f in HTML_FILES:
             raw = read(f)
+            # A "Reviewer of record" card may show a named reviewer who agreed (CONTRIBUTORS); every
+            # other card is a board or editor seat and needs MASTHEAD.
+            reviewer_cards = {re.sub(r"\s+", " ", unescape(n)).strip() for n in
+                              re.findall(r'(?s)class="role"[^>]*>\s*Reviewer of record\s*<[^>]*>\s*<[^>]*class="name"[^>]*>([^<]*)', raw)}
             cards = [re.sub(r"\s+", " ", unescape(n)).strip() for n in re.findall(r'class="name"[^>]*>([^<]*)', raw)]
-            self.assertEqual(sorted(set(cards) - names), [], f"{rel(f)} shows a board or editor card for someone not in MASTHEAD")
+            self.assertEqual(sorted(reviewer_cards - names - set(CONTRIBUTORS)), [], f"{rel(f)} shows a reviewer card for someone in neither MASTHEAD nor CONTRIBUTORS")
+            self.assertEqual(sorted(set(cards) - names - (reviewer_cards & set(CONTRIBUTORS))), [], f"{rel(f)} shows a board or editor card for someone not in MASTHEAD")
             article = rel(f).startswith("articles" + os.sep) or rel(f).startswith("articles/")
             for m in re.finditer(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', raw, re.S):
                 for role, name in json_people(json.loads(m.group(1))):
@@ -1061,7 +1114,7 @@ class TestNoMisrepresentation(unittest.TestCase):
             if label.endswith("(OCR)") or label.endswith(".css"):
                 continue
             for s in frags:
-                if claim_key(s) in body.get(label, set()):
+                if claim_key(s) in body.get(label, set()) and not REVIEW_PAGE.match(label.replace(os.sep, "/")):
                     continue
                 for m in person.finditer(norm(s)):
                     name = (m.group(1) or m.group(2)).split()[-1].strip(".").casefold()
@@ -1130,11 +1183,12 @@ class TestClaimsLedger(unittest.TestCase):
                     continue
                 if k in body and REVIEW_PAGE.match(label.replace(os.sep, "/")):
                     t = norm(s)
-                    if REVIEW_BODY_FLAGS.search(t) or BODY_DOI(t) or BODY_LABEL.search(t):
+                    if (REVIEW_BODY_FLAGS.search(t) or BODY_DOI(t) or BODY_LABEL.search(t) or REVIEW_PAGE_TERMS.search(t)
+                            or (is_claim(re.sub(r"(?i)\breview(?:ers?|s|ed)?\b", " ", s)) and SELF_SUBJECT.search(t))):
                         missing.append(f"{label}: {s}")
                 elif k in body:
                     t = norm(s)
-                    if SELF_HANDLED.search(t) or SELF_REFERENCE.search(t) or BODY_TERMS.search(t) or BODY_DOI(t) or BODY_LABEL.search(t) or (is_claim(s) and SELF_SUBJECT.search(t)):
+                    if (REVIEW_WORD.search(t) and k not in REF_KEYS.get(label, set())) or SELF_HANDLED.search(t) or SELF_REFERENCE.search(t) or BODY_TERMS.search(t) or BODY_DOI(t) or BODY_LABEL.search(t) or (is_claim(s) and SELF_SUBJECT.search(t)):
                         missing.append(f"{label}: {s}")
                 elif is_claim(s) or (prose_counts and is_prose(s) and not (label in sidecars and re.match(r"#|sha256:", s))):
                     missing.append(f"{label}: {s}")

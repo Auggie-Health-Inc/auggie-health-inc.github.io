@@ -534,5 +534,8 @@ U.S. ISSN guidance
 An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
 
 # ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
-A published review's own critique (after its first heading) is exempt too, except wording about the journal, a DOI, indexing or a publication decision.
+A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
 A sentence about every article's DOI or review status fails while any article lacks one, even if approved.
+
+# ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
+recent scoping reviews catalog dozens of such systems [1,2].
