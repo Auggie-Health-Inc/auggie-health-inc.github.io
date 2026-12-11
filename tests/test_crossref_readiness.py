@@ -744,7 +744,9 @@ def universal_problems(kind, missing):
             continue
         for fr in frags:
             t = no_links(norm(fr))
-            hits = universal_claims(thing, t, loose_reverse=(kind == "doi"))
+            # No wording lifts a hit here: "Every article receives a DOI when it is published" reads as a
+            # deferral but is a claim about every published article, so whoever approves it tags it.
+            hits = universal_claims(thing, t, loose_reverse=(kind == "doi"), lift=False)
             if kind == "reviewed":
                 # "a peer-reviewed journal", "we publish peer-reviewed articles", but not a goal
                 # ("we need at least 25 ... peer-reviewed articles").
@@ -801,7 +803,7 @@ def no_links(text):
     return re.sub(r"(?<![\w@])(?:\.{0,2}/)?(?:[\w.-]+/)+[\w.-]*(?![\w/])", " ", text)
 
 
-def universal_claims(thing, text, loose_reverse=False):
+def universal_claims(thing, text, loose_reverse=False, lift=True):
     """Clauses that tie `thing` to every article, unless a negation or deferral sits between them or
     later in the same clause ("Articles will receive DOIs", "DOIs are assigned once registered")."""
     hits = []
@@ -812,7 +814,7 @@ def universal_claims(thing, text, loose_reverse=False):
             # Only a time deferral right after the claim ("DOIs are assigned once registered") lifts it;
             # a relative clause ("a DOI that will always resolve", "an editor who is not an author") does not.
             after = re.split(r"[.;,!?·|]", text[m.end():m.end() + 30])[0]
-            if DEFERRAL.search(m.group(0)) or LATER.search(after) or UNIVERSAL_BEFORE.search(before):
+            if lift and (DEFERRAL.search(m.group(0)) or LATER.search(after) or UNIVERSAL_BEFORE.search(before)):
                 continue
             hits.append(m.group(0))
     return hits

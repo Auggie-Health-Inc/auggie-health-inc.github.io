@@ -70,14 +70,14 @@ Editorial & Peer-Review Policy - Augmented Intelligence
 Editorial & Peer-Review Policy
 Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
 An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
-Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
+[not-universal] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
 Reviewers get credit - open review designed as a citable credential
 A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
 The review becomes a citable output on the reviewer's own record, not invisible work.
 once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
 If an article must be retracted or withdrawn, its landing page stays online with a clear notice stating what happened and why, the original remains available marked as retracted or withdrawn, and the article's registered metadata is updated to match.
 A DOI, once registered, is never reused or deleted.
-Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
+[not-universal] Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
 Once review is complete, the reviewer disposition is published alongside the article;
 the reviewer's name and full critique are published only if the reviewer opts in (see below).
 Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
@@ -94,7 +94,7 @@ Reviewers who prefer to remain anonymous may;
 Our publisher is a Crossref member;
 individual DOIs are not yet registered.
 The journal as a citable network
-A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
+[not-universal] A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
 DOI planned
 [not-universal] The journal plans to register DOIs for articles and eligible named open reviews.
 None are registered yet.
