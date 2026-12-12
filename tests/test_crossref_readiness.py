@@ -721,7 +721,13 @@ LEDGER = os.path.join(ROOT, "tests", "approved_claims.txt")
 # fails again as soon as an article lacks a DOI or a review, and [not-universal-doi] or
 # [not-universal-reviewed] for a sentence that only looks like one ("new articles and open reviews").
 # A tag covers its own kind only, so a line that waives the review check is still checked for DOIs.
-TAG_NAMES = ("every-article-doi", "every-article-reviewed", "not-universal-doi", "not-universal-reviewed")
+# Every line that mentions a DOI or review must carry a tag for that kind, so the approver decides
+# whether it is an every-article claim; the wording checks below are only a backstop.
+# [every-review-doi] is for a line that says every published review has a DOI.
+TAG_NAMES = ("every-article-doi", "every-article-reviewed", "every-review-doi", "not-universal-doi", "not-universal-reviewed")
+KIND_WORDS = {"doi": r"(?i)\bDOIs?\b|\bcrossref\b|\bdigital object identifiers?\b|\bpersistent identifiers?\b",
+              "reviewed": r"(?i)review|\breferee|\bvetted\b"}
+KIND_TAGS = {"doi": {"every-article-doi", "every-review-doi", "not-universal-doi"}, "reviewed": {"every-article-reviewed", "not-universal-reviewed"}}
 LEDGER_TAG = re.compile(r"^(?:\[(?:" + "|".join(TAG_NAMES) + r")\]\s*)+")
 
 
@@ -752,9 +758,15 @@ def ledger_tag_problems():
         if re.match(r"\[[\w\s-]*\]", rest):
             out.append(f"tests/approved_claims.txt line {n}: unknown tag {rest.split(']')[0]}]; use one of {', '.join('[' + t + ']' for t in TAG_NAMES)}")
         tags = ledger_tags().get(claim_key(rest), set())
+        if not rest:
+            continue
         for kind in ("doi", "reviewed"):
-            if {"every-article-" + kind, "not-universal-" + kind} <= tags:
-                out.append(f"tests/approved_claims.txt line {n}: tagged both [every-article-{kind}] and [not-universal-{kind}]")
+            if {"every-article-" + kind, "not-universal-" + kind} <= tags or kind == "doi" and {"every-review-doi", "not-universal-doi"} <= tags:
+                out.append(f"tests/approved_claims.txt line {n}: tagged both as an every-article or every-review claim and [not-universal-{kind}]")
+            if re.search(KIND_WORDS[kind], no_links(rest)) and not tags & KIND_TAGS[kind]:
+                out.append(f"tests/approved_claims.txt line {n}: mentions {'a DOI or Crossref' if kind == 'doi' else 'review'}, so tag it "
+                           + ("[every-article-doi] (every article has a DOI), [every-review-doi] (every published review has a DOI) or [not-universal-doi]" if kind == "doi"
+                              else "[every-article-reviewed] (every article has a published review) or [not-universal-reviewed]"))
     return out
 
 
@@ -838,11 +850,18 @@ JOURNAL_SUBJECT = r"(?i)\b(?:augmented intelligence(?!'s)|(?:an?|the|this|our)\s
 REVIEW_LABEL = r"(?i)^\W*(?:open\s+|peer[\s-]?|independent\s+|external\s+)?review(?:ed|ing)?(?:\s+(?:process|model|policy|status))?\s*:"
 
 
+DOI_END = r"(?![\w/-]|\.[\w/-])"  # 10.84068/augint.1 is not inside .10, and may end a sentence
+
+
 def no_links(text):
     """Text with web addresses and the site's own paths taken out: a sitemap entry for
     articles/<slug>/reviews/review-1.html is not a claim that articles were reviewed."""
     text = OWN_LINKS.sub(" ", re.sub(r"(?i)\bhttps?://\S+|\bwww\.\S+", " ", text))
-    return re.sub(r"(?<![\w@])(?:\.{0,2}/)?(?:[\w.-]+/)+[\w.-]*(?![\w/])", " ", text)
+    # A path starts with / or ./ or ends with /; "DOI/permalink" or "reviewed/approved" is two words.
+    text = re.sub(r"(?<![\w@])(?:\.{0,2}/(?:[\w.-]+/)*[\w.-]*|(?:[\w.-]+/)+)(?![\w/])", " ", text)
+    text = text.replace("/", " ")
+    # A point inside a token ("CC BY 4.0", "e.g.") does not end a clause; only a point before a space does.
+    return re.sub(r"\.(?=[^\s.])", "", text)
 
 
 def universal_claims(thing, text, loose_reverse=False, lift=True):
@@ -965,7 +984,7 @@ class TestNoMisrepresentation(unittest.TestCase):
             # (Crossref asks members to link references); everywhere else a page shows only its own.
             span = REF_SPAN.get(label)
             cited = set()
-            strip = lambda t, ds: re.sub("|".join(re.escape(d) + r"(?![\w./-])" for d in ds), " ", t, flags=re.I) if ds else t
+            strip = lambda t, ds: re.sub("|".join(re.escape(d) + DOI_END for d in ds), " ", t, flags=re.I) if ds else t
             if span and label in (rel(a) for a in ARTICLES):
                 raw = read(os.path.join(ROOT, label))
                 refs = " | ".join(markup_fragments(raw[span[0]:span[1]])[0])
@@ -1009,6 +1028,12 @@ class TestNoMisrepresentation(unittest.TestCase):
             for label, text in texts.items():
                 self.assertNotRegex(text, "(?i)" + "|".join(stale), f"{label} still says no DOI is registered")
         done = [a for a in ARTICLES if registered(a) - registered(None)]
+        reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
+                          if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
+        undone = [rel(r) for r in reviews if not registered(r) - registered(None)]
+        if not reviews or undone:
+            claims = [l for l, t in ledger_tags().items() if "every-review-doi" in t]
+            self.assertEqual(claims, [], f"approved as saying every published review has a DOI, but {'no review is published' if not reviews else ', '.join(undone) + ' has none'}")
         if len(done) < len(ARTICLES):
             # Any clause that ties DOIs to every article, in either order, whatever the verb.
             bad = universal_problems("doi", len(ARTICLES) - len(done))
@@ -1020,7 +1045,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                     continue
                 raw = read(f)
                 for d in registered(page) - registered(None):
-                    for m in re.finditer(re.escape(d), raw, re.I):
+                    for m in re.finditer(re.escape(d) + DOI_END, raw, re.I):
                         block = doi_block(f, raw, m.start())
                         # A copied card keeps the first article's DOI line; the DOI must sit with its own article only.
                         self.assertTrue(block and slugs[page] in block, f"{rel(f)} shows {d} outside a card, list item or paragraph that links its article")
@@ -1333,7 +1358,7 @@ class TestPdfMatchesPage(unittest.TestCase):
             own = sorted(registered(page) - registered(None))
             if own:
                 links = rejoin_dois(text) + " " + pdf_hidden_text(pdf).lower()
-                self.assertTrue(any("doi.org/" + d in links.lower() for d in own), f"{rel(pdf)} must show its registered DOI as an https://doi.org link: rebuild it")
+                self.assertTrue(any(re.search(re.escape("doi.org/" + d) + DOI_END, links.lower()) for d in own), f"{rel(pdf)} must show its registered DOI as an https://doi.org link: rebuild it")
                 self.assertNotRegex(text, STALE_DOI_STATUS, f"{rel(pdf)} still says its DOI is pending: rebuild it")
             else:
                 self.assertRegex(text, r"Permalink & citation .{0,200}\bDOI not yet registered", f"{rel(pdf)} must say its DOI is not yet registered")

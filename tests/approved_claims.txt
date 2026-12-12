@@ -6,125 +6,126 @@
 # our own pages). Matching ignores case, spacing and punctuation. Remove lines the site drops.
 
 # README.md
-- **DOIs:** a DOI under our prefix must be registered.
-After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`;
-that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal.
-Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
-Crossref membership is active (publisher DOI prefix 10.84068).
-No journal-title or article DOI has been registered;
+[not-universal-doi] - **DOIs:** a DOI under our prefix must be registered.
+[not-universal-doi] After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`;
+[not-universal-doi] that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal.
+[not-universal-doi] Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
+[not-universal-doi] Crossref membership is active (publisher DOI prefix 10.84068).
+[not-universal-doi] No journal-title or article DOI has been registered;
 no ISSN has been assigned.
-Run the Crossref-readiness checks before every change:
-After an actual registration, verify DOI resolution before publishing its citation metadata or link.
-Keep membership, DOI registration, ISSN assignment and peer-review status separate.
+[not-universal-doi] Run the Crossref-readiness checks before every change:
+[not-universal-doi] After an actual registration, verify DOI resolution before publishing its citation metadata or link.
+[not-universal-doi] [not-universal-reviewed] Keep membership, DOI registration, ISSN assignment and peer-review status separate.
 - **ISSN:** when one is assigned, set `ISSN` in the tests and update every page that says none is assigned yet.
 
-Other publishers' DOIs belong in an article's body or References, not its header or metadata.
+[not-universal-doi] Other publishers' DOIs belong in an article's body or References, not its header or metadata.
 # about.html
 ISSN not yet assigned
-Read Follow Aims & Scope Peer Review Submit
+[not-universal-reviewed] Read Follow Aims & Scope Peer Review Submit
 It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited.
-The assigned publisher DOI prefix is 10.84068.
-The journal and its first article do not yet have registered DOIs.
-See our Aims & Scope, Editorial & Peer-Review Policy, and Author Guidelines.
-DOI registration: not yet completed
+[not-universal-doi] The assigned publisher DOI prefix is 10.84068.
+[not-universal-doi] The journal and its first article do not yet have registered DOIs.
+[not-universal-reviewed] See our Aims & Scope, Editorial & Peer-Review Policy, and Author Guidelines.
+[not-universal-doi] DOI registration: not yet completed
 Preservation: the public Git repository holds the version history of every article, but it is not an independent archive.
 A dedicated long-term archiving service is not yet in place;
-Auggie Health Inc. is a Crossref member.
+[not-universal-doi] Auggie Health Inc. is a Crossref member.
 
 # aims-and-scope.html
-Open review is opt-in and credited - a reviewer's named critique can be published alongside the article and, if eligible, registered with its own DOI, so their judgment becomes part of their own scholarly record.
-Under our review policy, an expert reviewer's few high-level critiques shape the work and AI handles the mechanical rest.
-Good critique builds the reviewer's brand, not just the author's.
+[not-universal-doi] [not-universal-reviewed] Open review is opt-in and credited - a reviewer's named critique can be published alongside the article and, if eligible, registered with its own DOI, so their judgment becomes part of their own scholarly record.
+[not-universal-reviewed] Under our review policy, an expert reviewer's few high-level critiques shape the work and AI handles the mechanical rest.
+[not-universal-reviewed] Good critique builds the reviewer's brand, not just the author's.
 
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
 Augmented Intelligence ISSN not yet assigned Open access
-https://doi.org/10.2196/79091 [2] Li D, Lutfi SL.
-https://doi.org/10.1038/ s41746-025-01670-7 [5] Park JS, O'Brien JC, Cai CJ, Morris MR, Liang P, Bernstein MS.
-https://doi.org/10.1145/3586183.3606763 [6] Rothkopf R, Zeng HT, Santolucito M.
-Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI not yet registered.
-Use the permalink above to cite this article until its DOI is registered.
-Review status: Not yet peer reviewed.
-https://doi.org/10.2196/79091
-https://doi.org/10.2196/79039
-https://doi.org/10.1038/s43856-025-01021-3
-https://doi.org/10.1038/s41746-025-01670-7
-https://doi.org/10.1145/3586183.3606763
+[not-universal-doi] https://doi.org/10.2196/79091 [2] Li D, Lutfi SL.
+[not-universal-doi] https://doi.org/10.1038/ s41746-025-01670-7 [5] Park JS, O'Brien JC, Cai CJ, Morris MR, Liang P, Bernstein MS.
+[not-universal-doi] https://doi.org/10.1145/3586183.3606763 [6] Rothkopf R, Zeng HT, Santolucito M.
+[not-universal-doi] Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI not yet registered.
+[not-universal-doi] Use the permalink above to cite this article until its DOI is registered.
+[not-universal-reviewed] Review status: Not yet peer reviewed.
+[not-universal-doi] https://doi.org/10.2196/79091
+[not-universal-doi] https://doi.org/10.2196/79039
+[not-universal-doi] https://doi.org/10.1038/s43856-025-01021-3
+[not-universal-doi] https://doi.org/10.1038/s41746-025-01670-7
+[not-universal-doi] https://doi.org/10.1145/3586183.3606763
 
 # articles/deterministic-clinical-simulation-llm-narration/index.html
-DOI not yet registered.
-a href=https://doi.org/10.2196/79091
-a href=https://doi.org/10.2196/79039
-a href=https://doi.org/10.1038/s43856-025-01021-3
-a href=https://doi.org/10.1038/s41746-025-01670-7
-a href=https://doi.org/10.1145/3586183.3606763
+[not-universal-doi] DOI not yet registered.
+[not-universal-doi] a href=https://doi.org/10.2196/79091
+[not-universal-doi] a href=https://doi.org/10.2196/79039
+[not-universal-doi] a href=https://doi.org/10.1038/s43856-025-01021-3
+[not-universal-doi] a href=https://doi.org/10.1038/s41746-025-01670-7
+[not-universal-doi] a href=https://doi.org/10.1145/3586183.3606763
 
 # assets/og-card-2026-12.txt
 The work becomes a citable network.
 
 # author-guidelines.html
-Authors provide full names, affiliations, and (recommended) ORCID iDs, so that DOI and indexing metadata are complete and correct.
-Where an article makes an empirical or computational claim, the supporting data and code are deposited (e.g. Zenodo) with a DOI, and the article links to it.
+[not-universal-doi] Authors provide full names, affiliations, and (recommended) ORCID iDs, so that DOI and indexing metadata are complete and correct.
+[not-universal-doi] Where an article makes an empirical or computational claim, the supporting data and code are deposited (e.g. Zenodo) with a DOI, and the article links to it.
 
 # editorial-policy.html
-Editorial & Peer-Review Policy - Augmented Intelligence
-Editorial & Peer-Review Policy
+[not-universal-reviewed] Editorial & Peer-Review Policy - Augmented Intelligence
+[not-universal-reviewed] Editorial & Peer-Review Policy
 [not-universal-reviewed] Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
 [not-universal-reviewed] An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
 [not-universal-reviewed] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
-Reviewers get credit - open review designed as a citable credential
-A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
-The review becomes a citable output on the reviewer's own record, not invisible work.
-once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
+[not-universal-reviewed] Reviewers get credit - open review designed as a citable credential
+[not-universal-doi] [not-universal-reviewed] A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
+[not-universal-reviewed] The review becomes a citable output on the reviewer's own record, not invisible work.
+[not-universal-doi] once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
 If an article must be retracted or withdrawn, its landing page stays online with a clear notice stating what happened and why, the original remains available marked as retracted or withdrawn, and the article's registered metadata is updated to match.
-A DOI, once registered, is never reused or deleted.
+[not-universal-doi] A DOI, once registered, is never reused or deleted.
 [not-universal-reviewed] Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
-Once review is complete, the reviewer disposition is published alongside the article;
-the reviewer's name and full critique are published only if the reviewer opts in (see below).
-Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
-A reviewer's job is the high-level critiques only an expert can make - the two or three points that actually change the work.
+[not-universal-reviewed] Once review is complete, the reviewer disposition is published alongside the article;
+[not-universal-reviewed] the reviewer's name and full critique are published only if the reviewer opts in (see below).
+[not-universal-reviewed] Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
+[not-universal-reviewed] A reviewer's job is the high-level critiques only an expert can make - the two or three points that actually change the work.
 [not-universal-reviewed] This is the workflow we intend to run: an expert reviewer spends a few minutes, adds a handful of guiding points, gets a draft most of the way there, then does a final pass in their own voice.
-The way we earn it is to make reviewing worth the reviewer's time by making it visible and creditable, not anonymous unpaid labor.
-Reviewer of record.
-Named recognition on the article, so a reviewer's judgment becomes part of their public scholarly brand.
-Over time, a reviewer's published critiques form a visible body of work that builds their standing.
-We are honest about the mechanism: a strong, public critique advances the reviewer's own brand as much as the author's, and that alignment is deliberate - it is meant to attract the high-quality peer feedback this model depends on.
-Reviewers who prefer to remain anonymous may;
+[not-universal-reviewed] The way we earn it is to make reviewing worth the reviewer's time by making it visible and creditable, not anonymous unpaid labor.
+[not-universal-reviewed] Reviewer of record.
+[not-universal-reviewed] Named recognition on the article, so a reviewer's judgment becomes part of their public scholarly brand.
+[not-universal-reviewed] Over time, a reviewer's published critiques form a visible body of work that builds their standing.
+[not-universal-reviewed] We are honest about the mechanism: a strong, public critique advances the reviewer's own brand as much as the author's, and that alignment is deliberate - it is meant to attract the high-quality peer feedback this model depends on.
+[not-universal-reviewed] Reviewers who prefer to remain anonymous may;
 
 # index.html
-Our publisher is a Crossref member;
-individual DOIs are not yet registered.
+[not-universal-doi] Our publisher is a Crossref member;
+[not-universal-doi] individual DOIs are not yet registered.
 The journal as a citable network
 [not-universal-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
-DOI planned
+[not-universal-doi] DOI planned
 [not-universal-doi] [not-universal-reviewed] The journal plans to register DOIs for articles and eligible named open reviews.
 None are registered yet.
-Not yet peer reviewed
+[not-universal-reviewed] Not yet peer reviewed
 [not-universal-reviewed] We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
-Crossref membership active
-Crossref assigned our publisher the DOI prefix 10.84068.
-This is not an article DOI.
+[not-universal-doi] Crossref membership active
+[not-universal-doi] Crossref assigned our publisher the DOI prefix 10.84068.
+[not-universal-doi] This is not an article DOI.
 Use the article permalink until registration is complete.
-Review designed to be citable
-Opt-in open peer review: a reviewer's named critique can be published alongside the article, and may receive its own DOI after registration.
+[not-universal-reviewed] Review designed to be citable
+[not-universal-doi] [not-universal-reviewed] Opt-in open peer review: a reviewer's named critique can be published alongside the article, and may receive its own DOI after registration.
 Membership is invite-and-accept - a name appears here only after that person agrees to serve.
 Editorial Board member
-Read the editorial & peer-review policy →
-DOI registration planned
-Opt-in open peer review, designed to be citable.
-A sharp public review builds the reviewer's own record.
-Reviewer of record Seat open
+[not-universal-reviewed] Read the editorial & peer-review policy →
+[not-universal-doi] DOI registration planned
+[not-universal-reviewed] Opt-in open peer review, designed to be citable.
+[not-universal-reviewed] A sharp public review builds the reviewer's own record.
+[not-universal-reviewed] Reviewer of record Seat open
 
 # llms.txt
-The journal and first article do not yet have registered DOIs.
-- [Editorial & Peer-Review Policy](https://auggie-health-inc.github.io/editorial-policy.html)
+[not-universal-doi] The journal and first article do not yet have registered DOIs.
+[not-universal-reviewed] - [Editorial & Peer-Review Policy](https://auggie-health-inc.github.io/editorial-policy.html)
 # Masthead, repository, disclosure and stylesheet lines (round 10 terms)
 Editorial Board: Parul Jindal, MD
 Editorial Board Parul Jindal, MD
 Editorial Board Seat open
 editorial board seats are open.
 Source and version history: every page and article is kept in a public repository.
-Changes since first publication (2026-11-15): two statements were removed because neither was true: that the article was archived at Zenodo, and that a reference description and the determinism test had been released.
-Reference details (authors, venues and DOI links) were completed, and status lines for the DOI, ISSN and review were added.
+Corrections since first publication (2026-11-15): two statements were removed because neither had a public link: that the article was archived at Zenodo, and that a reference description and the determinism test could be reused.
+[not-universal-doi] The first version said that the ISSN was pending and that the DOI was pending registration with Crossref;
+[not-universal-doi] [not-universal-reviewed] those lines and the review line were corrected to give their current status, and reference details (authors, venues and DOI links) were completed.
 The author is affiliated with Auggie Health Inc., which develops a clinical simulation platform built on the architecture described.
 /* editorial board */ .people-grid
 /* body-content safeguards: never force horizontal page scroll */ main.article :is(p,li,h1,h2,h3,td,th)
@@ -145,7 +146,7 @@ Use a new file name for a new share image so social sites don't keep showing the
 Publish a PNG with a sidecar instead.
 - **Scope:** the checks catch an honest edit that overstates the journal.
 They are not a defense against someone who sets out to hide a claim;
-anyone who can do that can also edit the tests, so review every change to `tests/`.
+[not-universal-reviewed] anyone who can do that can also edit the tests, so review every change to `tests/`.
 
 # about.html
 About - Augmented Intelligence
@@ -185,9 +186,9 @@ Article types: Research
 Verdict/Analysis
 Case Report
 How we work: we are openly AI-assisted.
-A human is always in the loop, a named human is accountable for every article, and each article states its review status.
+[not-universal-reviewed] A human is always in the loop, a named human is accountable for every article, and each article states its review status.
 Each article discloses how it was handled.
-Why review for us: the scarcest thing in research is sharp expert critique, so we make reviewing worth it.
+[not-universal-reviewed] Why review for us: the scarcest thing in research is sharp expert critique, so we make reviewing worth it.
 Open access: every article is published open access under a Creative Commons Attribution (CC BY 4.0) licence;
 authors retain copyright.
 
@@ -210,7 +211,7 @@ Canonical truth is hidden and disclosed in stages;
 the learner and the narrator see only what the simulator chooses to reveal.
 The model cannot write a clinical fact into the record it should not, because it has no write path to canonical state;
 it can still mis-narrate, but it cannot corrupt the truth the learner is graded against or the audit log.
-Determinism makes runs reproducible and reviewable.
+[not-universal-reviewed] Determinism makes runs reproducible and reviewable.
 The pattern is a design discipline others can adopt and test, positioned against the dominant LLM-holds-state approach.
 We do not claim a learning-outcome result here;
 this is an architecture report, not an efficacy trial.
@@ -264,8 +265,8 @@ Cite as
 Augmented Intelligence, 1.
 © 2026 the author(s).
 AI-assistance disclosure: Prepared with large-language-model drafting and editing assistance, including the literature survey, which the author verified.
-This founder-authored article is published ahead of review and will be handled under the journal's independent-handling rule;
-the review record will be added to this page when complete.
+[not-universal-reviewed] This founder-authored article is published ahead of review and will be handled under the journal's independent-handling rule;
+[not-universal-reviewed] the review record will be added to this page when complete.
 Source and version history: public repository.
 meta name=description content=An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
 link href=https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html
@@ -322,10 +323,10 @@ By submitting, authors agree to this licence and retain copyright.
 The journal charges no submission or publication fees (see About).
 Submission intake is not yet open;
 the submission address will be published on this page before the first call for papers.
-Flow once open: acknowledgment → review → decision → publication.
+[not-universal-reviewed] Flow once open: acknowledgment → review → decision → publication.
 Founder-authored submissions follow the independent-handling rule in the editorial policy.
 Novelty scoping (required)
-Do a literature review and claim only what is genuinely new on your side.
+[not-universal-reviewed] Do a literature review and claim only what is genuinely new on your side.
 Cite the prior work, name what others have done, and scope your contribution to the part that is yours.
 It is fine to publish work whose building blocks exist elsewhere, as long as it moves the open domain forward (a measured, reproducible result is a contribution even when the primitives are known).
 Overclaiming is a reason for revision.
@@ -339,18 +340,18 @@ implementation: contact: "how to reach the authors for implementation" repo: "ht
 
 # editorial-policy.html
 No article has completed this process yet;
-each article page states its own review status.
-Review model
-An editor who is not an author will sign every review decision.
-Review status is always stated.
-Every article page states its review status.
-If an article page shows no review record, no review has taken place yet.
+[not-universal-reviewed] each article page states its own review status.
+[not-universal-reviewed] Review model
+[not-universal-reviewed] An editor who is not an author will sign every review decision.
+[not-universal-reviewed] Review status is always stated.
+[not-universal-reviewed] Every article page states its review status.
+[not-universal-reviewed] If an article page shows no review record, no review has taken place yet.
 Conflict of interest - the founder rule
-The authoring party has no role in the review decision, and that handling is stated on the article.
+[not-universal-reviewed] The authoring party has no role in the review decision, and that handling is stated on the article.
 This exists to counter the natural discount a reader applies to a journal publishing its founder's work.
 Every article carries a mandatory statement describing what AI tools did and who is accountable for the content.
 Transparency about method is a condition of publication, not an optional footnote.
-How review actually works - and our honesty about AI
+[not-universal-reviewed] How review actually works - and our honesty about AI
 We do not hide that this is an AI-assisted operation;
 the transparency is the point.
 A human is always in the loop, and a named human is accountable for every article.
@@ -358,7 +359,7 @@ The mechanical rest (formatting, consistency checks, first-pass tightening) is h
 This is not a lower bar.
 It concentrates human judgment where it is scarce and valuable, and it is stated openly so readers can weigh it.
 The hardest thing to get in research is sharp, expert critique.
-Opt-in open review.
+[not-universal-reviewed] Opt-in open review.
 A reputation surface.
 the credit path is opt-in.
 Corrections, retractions and withdrawals
@@ -383,7 +384,7 @@ Augmented Intelligence publishes rigorous, concise work on how artificial intell
 Open access, with human oversight.
 The founding editor seat is filled;
 Founding Editor
-Open review
+[not-universal-reviewed] Open review
 Board seat
 Vol 1, Article 1
 Read the article → Download PDF
@@ -391,11 +392,11 @@ Follow the journal
 Email address
 The model
 Prestige comes from the reference.
-The engine behind the reviews is honest incentive, out in the open.
+[not-universal-reviewed] The engine behind the reviews is honest incentive, out in the open.
 Every article is openly licensed under CC BY 4.0 - free to read, free to cite, open to search and AI crawlers.
 A human always in the loop
-A named human is accountable for every article, and each article states its review status.
-Under our review policy, experts will make the few high-level judgments only they can make, and AI will handle the mechanical work.
+[not-universal-reviewed] A named human is accountable for every article, and each article states its review status.
+[not-universal-reviewed] Under our review policy, experts will make the few high-level judgments only they can make, and AI will handle the mechanical work.
 The people, and the network they form.
 The board is forming.
 Judge the journal by who stands behind it.
@@ -404,7 +405,7 @@ Land the critiques only an expert can make.
 The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS
 Editorial standards
 Human always in the loop
-Review status stated on every article
+[not-universal-reviewed] Review status stated on every article
 Cite prior art, claim real novelty
 Open to search & AI crawlers
 Omaha, Nebraska, USA
@@ -418,7 +419,7 @@ Open access (CC BY 4.0).
 meta property=og:url content=https://auggie-health-inc.github.io/
 meta name=twitter:title content=Augmented Intelligence
 meta name=twitter:description content=A journal for human + AI collaboration.
-Open access, opt-in open review.
+[not-universal-reviewed] Open access, opt-in open review.
 @context: https://schema.org, @type: WebSite, name: Augmented Intelligence, url: https://auggie-health-inc.github.io/, inLanguage: en, about: Human and AI collaboration in medicine, clinical operations and research
 Intell., inLanguage: en, license: https://creativecommons.org/licenses/by/4.0/
 link href=https://fonts.googleapis.com
@@ -461,7 +462,7 @@ They need `pdftotext`, `pdfinfo` (poppler), `tesseract` and Pillow (for example 
 # PDF links after the web-link fix (round 11)
 
 # index.html reviewer card, hedged (round 11)
-Named, credited review, designed to be citable.
+[not-universal-reviewed] Named, credited review, designed to be citable.
 
 # Round 11b: JSON-LD lines now show the role (author, editor, publisher), checked true on 2026-12-10
 author: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
@@ -478,30 +479,30 @@ editor: @type: Person, name: Parul Jindal, @id: https://orcid.org/0009-0002-2308
 Augmented Intelligence Auggie Health Inc. CC BY 4.0
 
 # Round 11b: README updates, checked true on 2026-12-10
-After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
+[not-universal-doi] [not-universal-reviewed] After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
 - **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, image text, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored).
 - **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member;
 board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it.
-Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
+[not-universal-reviewed] Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
 Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists.
 
 # ---- Merged from main (Pulkit's PRs #4 to #6: indexing goals, Buttondown signup, DOI workflow), 2026-12-11 ----
-DOI registration workflow
+[not-universal-doi] DOI registration workflow
 Prepare the metadata and verify each canonical landing page.
-Until the journal has an ISSN, use a distinct journal-title DOI in addition to the article DOI and include that journal-title DOI in article deposits.
-See [Crossref's ISSN and title DOI guidance](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/issn-isbn/).
+[not-universal-doi] Until the journal has an ISSN, use a distinct journal-title DOI in addition to the article DOI and include that journal-title DOI in article deposits.
+[not-universal-doi] See [Crossref's ISSN and title DOI guidance](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/issn-isbn/).
 Register through the publisher’s secure process.
-Wait for successful processing and verify that every DOI resolves to its intended canonical landing page.
+[not-universal-doi] Wait for successful processing and verify that every DOI resolves to its intended canonical landing page.
 A receipt for an uploaded file or an active membership is not proof of registration.
-Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF.
-Re-run both Crossref and Scholar readiness checks.
-Registration does not change review status, ISSN status, or inclusion in an index.
-Keep Crossref account roles, credential setup, and billing details out of this public repository.
-Not yet peer reviewed Abstract Background.
+[not-universal-doi] Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF.
+[not-universal-doi] Re-run both Crossref and Scholar readiness checks.
+[not-universal-reviewed] Registration does not change review status, ISSN status, or inclusion in an index.
+[not-universal-doi] Keep Crossref account roles, credential setup, and billing details out of this public repository.
+[not-universal-reviewed] Not yet peer reviewed Abstract Background.
 Title: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
 .indexing-grid
 .index-state
-Read Follow Indexing goals Aims & Scope Peer Review Submit
+[not-universal-reviewed] Read Follow Indexing goals Aims & Scope Peer Review Submit
 Journal roadmap
 Indexing goals
 Google Scholar Readiness, not confirmed
@@ -533,11 +534,11 @@ Our first milestone is a U.S. ISSN after publishing an issue with at least five 
 U.S. ISSN guidance
 
 # ---- Round 12: README wording, 2026-12-11 ----
-[not-universal-reviewed] An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
+[not-universal-doi] [not-universal-reviewed] An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
 
 # ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
-[not-universal-reviewed] A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
-[not-universal-doi] [not-universal-reviewed] A sentence that reads as being about every article's DOI or review fails unless its line is tagged for each kind it is flagged for: [every-article-doi] or [every-article-reviewed] if it is such a claim (it then fails while any article lacks one), or [not-universal-doi] or [not-universal-reviewed] if it only looks like one.
+[not-universal-doi] [not-universal-reviewed] A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
+[not-universal-doi] [not-universal-reviewed] Every line that mentions a DOI, Crossref or review is tagged for each of those kinds by whoever approves it: [every-article-doi] or [every-article-reviewed] if it says every article has one (it then fails while any article lacks one), [every-review-doi] if it says every published review has a DOI (it fails until each linked review has a registered DOI), or [not-universal-doi] or [not-universal-reviewed] if it does not.
 
 # ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
-recent scoping reviews catalog dozens of such systems [1,2].
+[not-universal-reviewed] recent scoping reviews catalog dozens of such systems [1,2].
