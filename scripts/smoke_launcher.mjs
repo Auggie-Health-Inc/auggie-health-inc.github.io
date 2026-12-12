@@ -6,9 +6,10 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
-const labels = ['Buddy', 'Healer', 'Journal', 'Labs', 'Oddsball'];
+const labels = ['Buddy', 'Epiphany', 'Healer', 'Journal', 'Labs', 'Oddsball'];
 const urls = [
   'https://auggiehealth.us/',
+  'https://apps.apple.com/us/app/auggie-epiphany/id6743134418',
   'https://healer.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
   'https://labs.auggiehealth.info/',
@@ -43,10 +44,11 @@ try {
       assert.deepEqual(await panel.getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
       assert.deepEqual(await panel.locator('a strong').allTextContents(), labels);
       const icons = panel.locator('a > svg.auggie-app-icon');
-      assert.equal(await icons.count(), 5);
+      assert.equal(await icons.count(), labels.length);
       const markup = await icons.evaluateAll(xs => xs.map(x => x.innerHTML));
-      assert.equal(new Set(markup).size, 5);
-      assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(5).fill(['true', 'false']));
+      assert.equal(new Set(markup).size, labels.length);
+      assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(labels.length).fill(['true', 'false']));
+      assert.equal(await panel.locator('a').nth(1).locator('.auggie-app-description').textContent(), 'Study notes for iOS');
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
       await page.keyboard.press(browserName === 'webkit' ? 'ArrowDown' : 'Tab');
