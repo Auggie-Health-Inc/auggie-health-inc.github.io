@@ -45,9 +45,10 @@ header.site .mast-row:has(.mast-actions) {
 }
 .auggie-apps-panel a {
   display: grid;
-  justify-content: start;
-  min-height: 44px;
-  align-content: center;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
   padding: .45rem .6rem;
   color: var(--ink);
   text-decoration: none;
@@ -56,7 +57,16 @@ header.site .mast-row:has(.mast-actions) {
 }
 .auggie-apps-panel a:hover,
 .auggie-apps-panel a[aria-current] { background: var(--paper); }
-.auggie-apps-panel a span { color: var(--ink-soft); font: .9rem/1.25 var(--serif); }
+.auggie-app-icon {
+  width: 2rem;
+  height: 2rem;
+  padding: .33rem;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--accent);
+}
+.auggie-app-copy { display: grid; }
+.auggie-app-description { color: var(--ink-soft); font: .9rem/1.25 var(--serif); }
 @media (max-width: 560px) {
   header.site .mast-row:has(.mast-actions) { gap: .25rem .65rem; }
   .mast-actions { display: contents; }

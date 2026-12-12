@@ -6,12 +6,13 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
+const labels = ['Buddy', 'Healer', 'Journal', 'Labs', 'Oddsball'];
 const urls = [
-  'https://labs.auggiehealth.info/',
+  'https://auggiehealth.us/',
   'https://healer.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
+  'https://labs.auggiehealth.info/',
   'https://oddsball.club/',
-  'https://auggiehealth.us/',
 ];
 const browser = await playwright[browserName].launch({
   headless: true,
@@ -40,6 +41,12 @@ try {
       await page.keyboard.press('Enter');
       assert.equal(await panel.isVisible(), true);
       assert.deepEqual(await panel.getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
+      assert.deepEqual(await panel.locator('a strong').allTextContents(), labels);
+      const icons = panel.locator('a > svg.auggie-app-icon');
+      assert.equal(await icons.count(), 5);
+      const markup = await icons.evaluateAll(xs => xs.map(x => x.innerHTML));
+      assert.equal(new Set(markup).size, 5);
+      assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(5).fill(['true', 'false']));
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
       await page.keyboard.press(browserName === 'webkit' ? 'ArrowDown' : 'Tab');
