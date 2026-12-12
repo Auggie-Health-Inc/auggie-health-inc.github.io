@@ -43,7 +43,7 @@ for page in sorted(glob.glob(os.path.join(ROOT, "articles", "*", "index.html")))
         continue
     out = os.path.join(ROOT, pdf_url[len(SITE) + 1:])
     tmp = out + ".tmp"
-    weasyprint.HTML(filename=page, base_url=page, url_fetcher=RepoFetcher(), media_type="print").write_pdf(tmp)
+    weasyprint.HTML(filename=page, base_url=SITE + "/" + os.path.relpath(page, ROOT).replace(os.sep, "/"), url_fetcher=RepoFetcher(), media_type="print").write_pdf(tmp)
     w = pypdf.PdfWriter(clone_from=tmp)
     w.add_metadata({"/Title": meta(html, "citation_title"),
                     "/Author": "; ".join(re.findall(r'<meta name="citation_author" content="([^"]*)"', html))})
