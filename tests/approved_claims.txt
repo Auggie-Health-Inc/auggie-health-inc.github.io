@@ -70,14 +70,14 @@ Editorial & Peer-Review Policy - Augmented Intelligence
 Editorial & Peer-Review Policy
 Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
 An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
-[not-universal] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
+[not-universal-reviewed] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
 Reviewers get credit - open review designed as a citable credential
 A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
 The review becomes a citable output on the reviewer's own record, not invisible work.
 once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
 If an article must be retracted or withdrawn, its landing page stays online with a clear notice stating what happened and why, the original remains available marked as retracted or withdrawn, and the article's registered metadata is updated to match.
 A DOI, once registered, is never reused or deleted.
-[not-universal] Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
+[not-universal-reviewed] Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
 Once review is complete, the reviewer disposition is published alongside the article;
 the reviewer's name and full critique are published only if the reviewer opts in (see below).
 Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
@@ -94,9 +94,9 @@ Reviewers who prefer to remain anonymous may;
 Our publisher is a Crossref member;
 individual DOIs are not yet registered.
 The journal as a citable network
-[not-universal] A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
+[not-universal-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
 DOI planned
-[not-universal] The journal plans to register DOIs for articles and eligible named open reviews.
+[not-universal-doi] [not-universal-reviewed] The journal plans to register DOIs for articles and eligible named open reviews.
 None are registered yet.
 Not yet peer reviewed
 We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
@@ -177,7 +177,7 @@ Aims & Scope - Augmented Intelligence
 Aims & Scope
 Augmented Intelligence publishes concise, rigorous work on human+AI collaboration - applied studies, methods, verdicts, and case reports where artificial intelligence augments, rather than replaces, professional judgment.
 We emphasize medicine, clinical operations, and research and professional workflows.
-[not-universal] We favor short, bite-sized, reproducible contributions over long-form reviews.
+[not-universal-reviewed] We favor short, bite-sized, reproducible contributions over long-form reviews.
 Every article discloses its AI-assisted methods transparently, and names the human who is accountable for the content.
 Article types: Research
 Verdict/Analysis
@@ -511,7 +511,7 @@ For the PubMed Central route, we need at least 25 primary, peer-reviewed article
 NLM generally expects a two-year publisher track record in the life sciences.
 Acceptance is not automatic.
 PubMed Central application criteria
-[not-universal] Follow new articles and open reviews.
+[not-universal-reviewed] Follow new articles and open reviews.
 Sign up for email updates through Buttondown, or add the journal feed to your reader.
 Buttondown handles signups.
 If the form doesn’t open, sign up on Buttondown.
@@ -535,7 +535,7 @@ An article's research text (up to Acknowledgments or Declarations) and reference
 
 # ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
 A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
-[not-universal] A sentence that reads as being about every article's DOI or review fails unless its line is tagged: [every-article-doi] or [every-article-reviewed] if it is such a claim (it then fails while any article lacks one), or [not-universal] if it only looks like one.
+[not-universal-doi] [not-universal-reviewed] A sentence that reads as being about every article's DOI or review fails unless its line is tagged for each kind it is flagged for: [every-article-doi] or [every-article-reviewed] if it is such a claim (it then fails while any article lacks one), or [not-universal-doi] or [not-universal-reviewed] if it only looks like one.
 
 # ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
 recent scoping reviews catalog dozens of such systems [1,2].

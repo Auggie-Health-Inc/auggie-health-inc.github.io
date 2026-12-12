@@ -606,7 +606,7 @@ SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(w
 # honest uses (a systematic review, the institutional review board) cost one approval each.
 REVIEW_WORD = re.compile(r"(?i)\b(review(s|ed|ing|ers?)?|critiqu\w*|drafts?)\b")
 # "DOI" in body text, once DOI links and DOI numbers (data citations, references) are taken out.
-BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b", re.sub(r"(?i)(https?://\s*)?(dx\.)?doi\.org/\S+|\bdoi\s*:?\s*10\.\d{4,9}/\S+|\b10\.\d{4,9}/\S+", "", t))
+BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b|\bdigital object identifiers?\b", re.sub(r"(?i)(https?://\s*)?(dx\.)?doi\.org/\S+|\bdoi\s*:?\s*10\.\d{4,9}/\S+|\b10\.\d{4,9}/\S+", "", t))
 # A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
 # CLAIM_TERMS word ("reviewed", "listed in Scopus", "archived in Portico") is about how the work was
 # handled, not about the research, so it needs approval.
@@ -643,6 +643,7 @@ def pdf_body_start(text, page):
 
 
 REF_KEYS = {}   # label: keys of fragments that are in an article's reference list
+REF_SPAN = {}   # label: (start, end) of an article's reference list, in its raw HTML or its PDF's joined text
 
 
 def article_body_fragments():
@@ -664,6 +665,7 @@ def article_body_fragments():
         own = raw[:h2[1]] + (raw[stop.start():refs.start()] if stop and refs else "") + (raw[refs.end():] if refs else "")
         body += refs.group(0) if refs else ""
         REF_KEYS[rel(f)] = {claim_key(x) for x in markup_fragments(refs.group(0))[0]} if refs else set()
+        REF_SPAN[rel(f)] = refs.span() if refs else None
         out[rel(f)] = {claim_key(x) for x in markup_fragments(body)[0]} - {claim_key(x) for x in markup_fragments(own)[0]}
     for f in FILES:
         if REVIEW_PAGE.match(rel(f).replace(os.sep, "/")):
@@ -701,6 +703,7 @@ def article_body_fragments():
             keys = [claim_key(x) for x in frags]
             repeated = {k for k in keys if keys.count(k) > 1}   # running headers and footers
             REF_KEYS[label] = {claim_key(x) for x in text[r:].split(" | ")} if r > d else set()
+            REF_SPAN[label] = (r, len(text)) if r > d else None
             out[label] = {claim_key(x) for x in body.split(" | ")} - {claim_key(x) for x in own.split(" | ")} - repeated - html_own.get(page, set())
     return out
 
@@ -712,12 +715,14 @@ def claim_key(fragment):
 LEDGER = os.path.join(ROOT, "tests", "approved_claims.txt")
 
 
-# A ledger line may carry one tag in front. Sentences that read as being about every article
-# (universal_claims) must be tagged by the person who approves them: [every-article-doi] or
-# [every-article-reviewed] for a true every-article claim, which then fails again as soon as an
-# article lacks a DOI or a review, and [not-universal] for a sentence that only looks like one
-# ("Each article has a stable, citable permalink", "new articles and open reviews").
-LEDGER_TAG = re.compile(r"^\[(every-article-doi|every-article-reviewed|not-universal)\]\s*")
+# A ledger line may carry tags in front. Sentences that read as being about every article
+# (universal_claims) must be tagged by the person who approves them, once for each kind the check
+# flags: [every-article-doi] or [every-article-reviewed] for a true every-article claim, which then
+# fails again as soon as an article lacks a DOI or a review, and [not-universal-doi] or
+# [not-universal-reviewed] for a sentence that only looks like one ("new articles and open reviews").
+# A tag covers its own kind only, so a line that waives the review check is still checked for DOIs.
+TAG_NAMES = ("every-article-doi", "every-article-reviewed", "not-universal-doi", "not-universal-reviewed")
+LEDGER_TAG = re.compile(r"^(?:\[(?:" + "|".join(TAG_NAMES) + r")\]\s*)+")
 
 
 def approved_claims():
@@ -726,11 +731,29 @@ def approved_claims():
 
 
 def ledger_tags():
+    """{claim_key: set of tags}"""
     out = {}
     for l in read(LEDGER).splitlines():
         m = LEDGER_TAG.match(l.strip())
         if m:
-            out[claim_key(LEDGER_TAG.sub("", l.strip()))] = m.group(1)
+            out[claim_key(LEDGER_TAG.sub("", l.strip()))] = set(re.findall(r"\[([\w-]+)\]", m.group(0)))
+    return out
+
+
+def ledger_tag_problems():
+    """Lines whose tags are unknown or contradict each other."""
+    out = []
+    for n, l in enumerate(read(LEDGER).splitlines(), 1):
+        l = l.strip()
+        if l.startswith("#"):
+            continue
+        rest = LEDGER_TAG.sub("", l)
+        if re.match(r"\[[\w\s-]*\]", rest):
+            out.append(f"tests/approved_claims.txt line {n}: unknown tag {rest.split(']')[0]}]; use one of {', '.join('[' + t + ']' for t in TAG_NAMES)}")
+        tags = set(re.findall(r"\[([\w-]+)\]", l[:len(l) - len(rest)]))
+        for kind in ("doi", "reviewed"):
+            if {"every-article-" + kind, "not-universal-" + kind} <= tags:
+                out.append(f"tests/approved_claims.txt line {n}: tagged both [every-article-{kind}] and [not-universal-{kind}]")
     return out
 
 
@@ -754,12 +777,12 @@ def universal_problems(kind, missing):
                 hits += [m.group(0) for m in re.finditer(r"(?i)\b(?:peer[\s-]?reviewed|refereed)\b,?\s+(?:(?:[\w-]+,?\s+){0,3}(?:journal|publication|venue|outlet|title)|(?:[\w-]+\s+){0,2}(?:articles|research|papers|work|studies|science|publication|venue|outlet|title|contributions|content|evidence|scholarship)\b)", t)
                          if not re.search(r"(?i)\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|may|would|eligible|need\w*|at least|require\w*|goal|aim\w*|\d+)\b",
                                           re.split(r"[.;!?·|]", t[max(0, m.start() - 60):m.start()])[-1])]
-            tag = tags.get(claim_key(fr))
-            if tag == "every-article-" + kind:
+            tag = tags.get(claim_key(fr), set())
+            if "every-article-" + kind in tag:
                 out.append(f"{label}: {fr!r} is approved as saying every article has {'a DOI' if kind == 'doi' else 'a published review'}, but {missing} do not")
-            elif hits and tag != "not-universal":
+            elif hits and "not-universal-" + kind not in tag:
                 out.append(f"{label}: {fr!r} reads as saying every article has {'a DOI' if kind == 'doi' else 'a published review'} ({hits[0]!r}), but {missing} do not. "
-                           f"If it does say that, it must wait; if it does not, tag its line in tests/approved_claims.txt with [not-universal]")
+                           f"If it does say that, it must wait; if it does not, add [not-universal-{kind}] to its line in tests/approved_claims.txt")
     return out
 
 
@@ -794,7 +817,10 @@ UNIVERSAL_BEFORE = re.compile(r"\b(not|no|never|until|unless|once|before|yet to|
 # What a universal clause can tie to every article. "review status" and "review record" are what
 # every article states, not a claim that it was reviewed.
 UNIVERSAL_DOI = r"\b(?:DOIs?(?!\s+(?:status|not yet))|digital object identifiers?|crossref|deposit\w*|registered|registration|persistent identifiers?|identifiers?|citable)\b"
-UNIVERSAL_REVIEW = r"\b(?:peer[\s-]?review\w*|review(?:s|ed)?(?!\s+(?:status|record))|refere\w*|vetted|vetting|reviewers?)\b"
+# Review in any wording: "assessed by an independent expert", "scrutinized", "checked by a clinician".
+UNIVERSAL_REVIEW = (r"\b(?:peer[\s-]?review\w*|review(?:s|ed)?(?!\s+(?:status|record))|refere\w*|vett\w*|reviewers?|assess\w*|critiqu\w*|"
+                    r"evaluat\w*|scrutini[sz]\w*|apprais\w*|examined|inspected|checked|validated|verified|judged|"
+                    r"(?:expert|external|independent|specialist|outside)\s+(?:feedback|input|scrutiny|eyes|opinion|evaluation|assessment|critique|sign[\s-]?off))\b")
 
 
 def no_links(text):
@@ -914,15 +940,38 @@ class TestNoMisrepresentation(unittest.TestCase):
         # Third-party DOIs (references, data deposits) are other publishers' and may appear.
         everywhere = set().union(registered(None), *[registered(os.path.join(ROOT, p)) for p in REGISTERED_ARTICLE_DOIS])
         ours = re.escape(CROSSREF_PREFIX) + r"/[^\s<>\"'|]+"
+        dois = lambda t: {m.group(0).rstrip(".,;:)]\"'").lower() for m in re.finditer(ours, t, re.I)}
+        article_body_fragments()   # fills REF_SPAN
+        pdf_refs = {}
         for label, page, frags in corpus():
             text = " | ".join(frags)
             allowed = registered(page) if page and rel(page).startswith("articles" + os.sep) else everywhere
-            found = {m.group(0).rstrip(".,;:)]\"'").lower() for m in re.finditer(ours, text, re.I)}
+            # An article's reference list may cite another of our registered articles by DOI
+            # (Crossref asks members to link references); everywhere else a page shows only its own.
+            span = REF_SPAN.get(label)
+            cited = set()
+            strip = lambda t, ds: re.sub("|".join(re.escape(d) + r"(?![\w./-])" for d in ds), " ", t, flags=re.I) if ds else t
+            if span and label in (rel(a) for a in ARTICLES):
+                raw = read(os.path.join(ROOT, label))
+                refs = " | ".join(markup_fragments(raw[span[0]:span[1]])[0])
+                cited = dois(refs) & everywhere
+                text = " | ".join(markup_fragments(raw[:span[0]] + raw[span[1]:])[0]) + " | " + strip(refs, cited)
+            elif span:
+                cited = dois(text[span[0]:]) & everywhere
+                pdf_refs[label] = cited
+                text = text[:span[0]] + strip(text[span[0]:], cited)
+            elif page and label.endswith(" (metadata and links)"):
+                # A PDF's link targets: a cited article's DOI may be a link only if its reference list shows it.
+                text = strip(text, pdf_refs.get(label[:-len(" (metadata and links)")], set()))
+            found = dois(text)
             self.assertEqual(found - allowed, set(), f"{label} shows a DOI under our prefix that is not registered for it: {sorted(found - allowed)}")
             if page in ARTICLES and not (registered(page) - registered(None)):
                 if REGISTERED_JOURNAL_DOI:
                     text = re.sub(re.escape(REGISTERED_JOURNAL_DOI), " ", text, flags=re.I)
                 self.assertNotIn(CROSSREF_PREFIX, text, f"{label}: an article with no registered DOI must not show our prefix at all")
+
+    def test_ledger_tags_are_known(self):
+        self.assertEqual(ledger_tag_problems(), [], "\n".join(ledger_tag_problems()))
 
     def test_doi_metadata_only_when_registered(self):
         keys = r"(citation_doi|bepress_citation_doi|prism\.doi|dc\.identifier|dcterms\.identifier|og:doi)"
