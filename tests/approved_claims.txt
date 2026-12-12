@@ -33,7 +33,7 @@ A dedicated long-term archiving service is not yet in place;
 
 # aims-and-scope.html
 [not-universal-doi] [not-universal-reviewed] Open review is opt-in and credited - a reviewer's named critique can be published alongside the article and, if eligible, registered with its own DOI, so their judgment becomes part of their own scholarly record.
-[not-universal-reviewed] Under our review policy, an expert reviewer's few high-level critiques shape the work and AI handles the mechanical rest.
+[not-universal-reviewed] Under our review policy, an expert reviewer's few high-level critiques will shape the work and AI handles the mechanical rest.
 [not-universal-reviewed] Good critique builds the reviewer's brand, not just the author's.
 
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf

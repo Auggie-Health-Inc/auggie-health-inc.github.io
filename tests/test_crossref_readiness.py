@@ -747,6 +747,13 @@ def ledger_tags():
     return out
 
 
+def kind_text(text):
+    """Text for the kind-word test: a host such as doi.org or search.crossref.org, bare or in a web
+    address, counts as its words ("doi org"), so "Every article has a doi.org link" needs a tag."""
+    text = re.sub(r"(?i)\b(?:https?://)?((?:[\w-]+\.)+(?:org|com|net|io|info|us)\b)\S*", lambda m: " " + m.group(1).replace(".", " ") + " ", text)
+    return no_links(text)
+
+
 def ledger_tag_problems():
     """Lines whose tags are unknown or contradict each other."""
     out = []
@@ -763,7 +770,7 @@ def ledger_tag_problems():
         for kind in ("doi", "reviewed"):
             if {"every-article-" + kind, "not-universal-" + kind} <= tags or kind == "doi" and {"every-review-doi", "not-universal-doi"} <= tags:
                 out.append(f"tests/approved_claims.txt line {n}: tagged both as an every-article or every-review claim and [not-universal-{kind}]")
-            if re.search(KIND_WORDS[kind], no_links(rest)) and not tags & KIND_TAGS[kind]:
+            if re.search(KIND_WORDS[kind], kind_text(rest)) and not tags & KIND_TAGS[kind]:
                 out.append(f"tests/approved_claims.txt line {n}: mentions {'a DOI or Crossref' if kind == 'doi' else 'review'}, so tag it "
                            + ("[every-article-doi] (every article has a DOI), [every-review-doi] (every published review has a DOI) or [not-universal-doi]" if kind == "doi"
                               else "[every-article-reviewed] (every article has a published review) or [not-universal-reviewed]"))
@@ -1030,7 +1037,8 @@ class TestNoMisrepresentation(unittest.TestCase):
         done = [a for a in ARTICLES if registered(a) - registered(None)]
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
-        undone = [rel(r) for r in reviews if not registered(r) - registered(None)]
+        article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
+        undone = [rel(r) for r in reviews if not registered(r) - article_dois]
         if not reviews or undone:
             claims = [l for l, t in ledger_tags().items() if "every-review-doi" in t]
             self.assertEqual(claims, [], f"approved as saying every published review has a DOI, but {'no review is published' if not reviews else ', '.join(undone) + ' has none'}")
@@ -1482,8 +1490,14 @@ class TestPublisherIdentity(unittest.TestCase):
     def test_no_unconfirmed_credentials(self):
         # Only facts the owner gave: names, degrees, ORCIDs, roles. No specialties or job titles.
         for f in HTML_FILES:
-            self.assertNotRegex(read(f), r"(?i)neurolog", f"{rel(f)} states a specialty the owner has not confirmed")
+            raw = read(f)
+            if rel(f).replace(os.sep, "/").startswith("articles/"):
+                # An article or review may be about neurology or cite "JAMA Neurology"; its header
+                # (byline, masthead, status lines, up to the first section heading) and metadata may not.
+                raw = re.split(r"(?i)<h2\b", raw, maxsplit=1)[0]
+            self.assertNotRegex(raw, r"(?i)neurolog", f"{rel(f)} states a specialty the owner has not confirmed")
             for block in parse(f).jsonld:
+                self.assertNotRegex(json.dumps(block), r"(?i)neurolog", f"{rel(f)} JSON-LD states a specialty the owner has not confirmed")
                 self.assertNotIn("jobTitle", block, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
 
     def test_feed_author_matches_article(self):
