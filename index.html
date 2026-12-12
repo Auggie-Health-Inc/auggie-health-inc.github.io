@@ -50,15 +50,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/auggie-apps.css">
+<script src="/assets/auggie-apps.js" defer></script>
 </head>
 <body>
 <div class="topline"></div>
 <header class="site">
   <div class="mast-row">
     <a href="/" class="brand">Augmented Intelligence</a>
-    <div class="mast-meta">
-      ISSN not yet assigned<br>
-      Open access · CC BY 4.0
+    <div class="mast-actions">
+      <div class="mast-meta">
+        ISSN not yet assigned<br>
+        Open access · CC BY 4.0
+      </div>
+      <details class="auggie-apps">
+        <summary aria-label="Auggie apps" title="Auggie apps">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/>
+            <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+            <circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/>
+          </svg>
+        </summary>
+        <nav class="auggie-apps-panel" aria-label="Auggie apps">
+          <p>Auggie apps</p>
+          <a href="https://labs.auggiehealth.info/"><strong>Labs</strong><span>Explore and run studies</span></a>
+          <a href="https://healer.auggiehealth.info/"><strong>Healer</strong><span>Explore clinical tools</span></a>
+          <a href="https://auggie-health-inc.github.io/" aria-current="true"><strong>Journal</strong><span>Read Augmented Intelligence</span></a>
+          <a href="https://oddsball.club/"><strong>Oddsball</strong><span>Explore evidence and odds</span></a>
+          <a href="https://auggiehealth.us/"><strong>Auggie Buddy</strong><span>Study with your own notes</span></a>
+        </nav>
+      </details>
     </div>
   </div>
   <nav class="pages">

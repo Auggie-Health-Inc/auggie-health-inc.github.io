@@ -20,3 +20,9 @@ After an actual registration, verify DOI resolution before publishing its citati
 3. Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF. Re-run both Crossref and Scholar readiness checks. Registration does not change review status, ISSN status, or inclusion in an index.
 
 Keep Crossref account roles, credential setup, and billing details out of this public repository.
+
+## Auggie apps launcher release smoke
+
+On a candidate checkout, serve the root with `python3 -m http.server 18862 --bind 127.0.0.1`, then run `node scripts/smoke_launcher.mjs` using an installed Playwright. `PLAYWRIGHT_MODULE` can point to an existing installation and `CHROMIUM_PATH` to an installed Chromium/Chrome. The smoke checks desktop and two phone widths, the five journal navigation surfaces, approved product URLs, the circular 44 px trigger, focus and tap behavior, and a no-JavaScript fallback.
+
+After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-health-inc.github.io/` and `SCREENSHOT_DIR=<private output folder>`. Record the successful Pages revision and capture the actual production page with the launcher open at 1440 px and 390 px. Browser screenshots from the local candidate are previews, not evidence of deployment. Do not regenerate article PDFs or change research content as part of a launcher-only release.
