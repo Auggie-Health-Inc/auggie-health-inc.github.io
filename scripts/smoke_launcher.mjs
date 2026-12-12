@@ -42,7 +42,7 @@ try {
       assert.deepEqual(await panel.getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName === 'webkit' ? 'ArrowDown' : 'Tab');
       assert.equal(await page.evaluate(() => document.activeElement.href), urls[0]);
       await page.keyboard.press('Escape');
       assert.equal(await panel.isVisible(), false);
