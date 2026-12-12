@@ -588,7 +588,7 @@ def is_prose(fragment):
 # In an article body, a sentence about the journal or about how this article was handled is the
 # journal's wording and needs approval; research prose (methods, data deposits, ethics board,
 # databases searched, reference titles) does not.
-SELF_REFERENCE = re.compile(r"(?i)\b(this|our|the) (journal|article|paper|manuscript|submission|publication|preprint)\b|augmented intelligence|\bbefore publication\b|\bpublished (here|in this)\b|\b(handling )?editors?\b|\breview (status|record)\b")
+SELF_REFERENCE = re.compile(r"(?i)\b(this|our|the) (journal|article|paper|manuscript|submission|publication|preprint)\b|\b(this|our) (document|page|text|write-?up|description|overview)\b|augmented intelligence|\bbefore publication\b|\bpublished (here|in this)\b|\b(handling )?editors?\b|\breview (status|record)\b")
 BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact factor|\bindexed in\b|\brefere(es?|ed|eing)\b|editorial board|"
                         r"accepted for publication|\bacceptance\b|\baccepted (on )?(\d|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d)|expert[\s-]?(reviewed|checked|vetted|validated|approved)|"
                         r"independent(ly)? review|external(ly)? review|\breviewers?\b|\breferees?\b|\bvalidated by\b|"
@@ -599,7 +599,7 @@ BODY_TERMS = re.compile(r"(?i)\bcrossref\b|\bissn\b|peer[\s-]?review|impact fact
                         r"\bduring (the )?review\b|\b(approved|cleared) for publication\b|\b(prior to|ahead of) publication\b|\bindexed (by|on)\b|"
                         r"\bbefore (it|this \w+) (was|is|were) (posted|published|released)\b|\bbefore (it )?appear\w* (online|here)\b")
 # "This work was externally assessed", "our report was critiqued": a handling verb about this piece of work.
-SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|analysis|manuscript|submission|preprint|version|piece|verdict|note|brief|essay|editorial|letter|issue|volume|series|venue|contribution)\b"
+SELF_HANDLED = re.compile(r"(?i)\b(this|our|the present)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|analysis|manuscript|submission|preprint|version|piece|verdict|note|brief|essay|editorial|letter|issue|volume|series|venue|contribution|document|page|text|write-?up|description|overview)\b"
                           r"[^.;|]{0,60}\b(review\w*|assess\w*|critiqu\w*|vetted|scrutini[sz]\w*|appeared (online|here)|posted)\b")
 # Any mention of review, critique or a draft in research text (not the reference list) needs a ledger
 # line: "Two neurologists reviewed the draft" reads as a review claim however it is worded, and the
@@ -610,7 +610,7 @@ BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b|\bdigital object identifiers?\b",
 # A sentence whose subject is this piece of work ("this commentary", "our report") and that uses a
 # CLAIM_TERMS word ("reviewed", "listed in Scopus", "archived in Portico") is about how the work was
 # handled, not about the research, so it needs approval.
-SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version|verdict|note|brief|essay|editorial|issue|volume|series|venue|contribution)\b")
+SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version|verdict|note|brief|essay|editorial|issue|volume|series|venue|contribution|document|page|text|write-?up|description|overview)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
 BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?(\s+(\d+|[a-z]))?|(first|second|third|fourth|fifth|lead|external|independent)\s+reviewer|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
@@ -1452,6 +1452,42 @@ class TestArticleMetadata(unittest.TestCase):
             self.assertEqual(local_target(canon.group(1), f), os.path.normpath(f))
 
 
+SPECIALTY = re.compile(r"(?i)neurolog")
+# Block-level tags; text between two of them is one block (a <br> or <span> does not split one).
+BLOCK_TAG = re.compile(r"(?is)<(?:/?(?:p|li|h[1-6]|div|dd|dt|td|th|tr|figcaption|address|section|header|footer|article|nav|main|aside|ul|ol|dl|table|blockquote|figure|body|title)\b[^>]*|!--.*?--)>")
+
+
+def is_masthead_person(text):
+    folded = text.casefold()
+    return any(n.casefold() in folded or n.split()[-1].casefold() in folded for n in MASTHEAD)
+
+
+def person_blocks(raw):
+    """Visible blocks that name a masthead person, plus the next block when it is a short line
+    (a role or title line under the name); a longer next block is prose, such as a lede."""
+    raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+    blocks = [" ".join(unescape(re.sub(r"<[^>]+>", " ", b)).split()) for b in BLOCK_TAG.split(raw)]
+    blocks = [b for b in blocks if b]
+    out = []
+    for i, b in enumerate(blocks):
+        if is_masthead_person(b):
+            out.append(b)
+            if i + 1 < len(blocks) and len(blocks[i + 1].split()) <= 6:
+                out.append(blocks[i + 1])
+    return out
+
+
+def jsonld_people(node):
+    if isinstance(node, dict):
+        if node.get("@type") == "Person" or (isinstance(node.get("@type"), list) and "Person" in node["@type"]):
+            yield node
+        for v in node.values():
+            yield from jsonld_people(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from jsonld_people(v)
+
+
 class TestPublisherIdentity(unittest.TestCase):
     """Crossref and the ISSN Center check who publishes and how to reach them."""
 
@@ -1488,16 +1524,21 @@ class TestPublisherIdentity(unittest.TestCase):
                 self.assertNotRegex(text, r"(?i)\b(is|are|became|now) (a )?(Crossref member|member of Crossref)|membership (is )?(approved|accepted|granted|active)", f"{rel(f)} claims Crossref membership before approval")
 
     def test_no_unconfirmed_credentials(self):
-        # Only facts the owner gave: names, degrees, ORCIDs, roles. No specialties or job titles.
+        # Only facts the owner gave about the people on the masthead: names, degrees, ORCIDs, roles.
+        # No specialty or job title for them. An article may be about neurology, cite "JAMA
+        # Neurology" or list a co-author's own department; the check is on the people, not topics.
         for f in HTML_FILES:
             raw = read(f)
-            if rel(f).replace(os.sep, "/").startswith("articles/"):
-                # An article or review may be about neurology or cite "JAMA Neurology"; its header
-                # (byline, masthead, status lines, up to the first section heading) and metadata may not.
-                raw = re.split(r"(?i)<h2\b", raw, maxsplit=1)[0]
-            self.assertNotRegex(raw, r"(?i)neurolog", f"{rel(f)} states a specialty the owner has not confirmed")
+            for block in person_blocks(raw):
+                self.assertNotRegex(block, SPECIALTY, f"{rel(f)} states a specialty the owner has not confirmed: {block[:120]!r}")
+            for name, inst in re.findall(r'(?is)<meta\s+name="citation_author"\s+content="([^"]*)"\s*/?>\s*<meta\s+name="citation_author_institution"\s+content="([^"]*)"', raw):
+                if is_masthead_person(unescape(name)):
+                    self.assertNotRegex(inst, SPECIALTY, f"{rel(f)} gives {name} a specialty the owner has not confirmed")
             for block in parse(f).jsonld:
-                self.assertNotRegex(json.dumps(block), r"(?i)neurolog", f"{rel(f)} JSON-LD states a specialty the owner has not confirmed")
+                for person in jsonld_people(json.loads(block) if isinstance(block, str) else block):
+                    self.assertNotIn("jobTitle", person, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
+                    if is_masthead_person(str(person.get("name", ""))):
+                        self.assertNotRegex(json.dumps(person), SPECIALTY, f"{rel(f)} JSON-LD states a specialty the owner has not confirmed")
                 self.assertNotIn("jobTitle", block, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
 
     def test_feed_author_matches_article(self):
