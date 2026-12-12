@@ -736,7 +736,8 @@ def ledger_tags():
     for l in read(LEDGER).splitlines():
         m = LEDGER_TAG.match(l.strip())
         if m:
-            out[claim_key(LEDGER_TAG.sub("", l.strip()))] = set(re.findall(r"\[([\w-]+)\]", m.group(0)))
+            # The same wording on two lines keeps the tags of both, so a later copy cannot drop a tag.
+            out.setdefault(claim_key(LEDGER_TAG.sub("", l.strip())), set()).update(re.findall(r"\[([\w-]+)\]", m.group(0)))
     return out
 
 
@@ -750,7 +751,7 @@ def ledger_tag_problems():
         rest = LEDGER_TAG.sub("", l)
         if re.match(r"\[[\w\s-]*\]", rest):
             out.append(f"tests/approved_claims.txt line {n}: unknown tag {rest.split(']')[0]}]; use one of {', '.join('[' + t + ']' for t in TAG_NAMES)}")
-        tags = set(re.findall(r"\[([\w-]+)\]", l[:len(l) - len(rest)]))
+        tags = ledger_tags().get(claim_key(rest), set())
         for kind in ("doi", "reviewed"):
             if {"every-article-" + kind, "not-universal-" + kind} <= tags:
                 out.append(f"tests/approved_claims.txt line {n}: tagged both [every-article-{kind}] and [not-universal-{kind}]")
@@ -777,6 +778,14 @@ def universal_problems(kind, missing):
                 hits += [m.group(0) for m in re.finditer(r"(?i)\b(?:peer[\s-]?reviewed|refereed)\b,?\s+(?:(?:[\w-]+,?\s+){0,3}(?:journal|publication|venue|outlet|title)|(?:[\w-]+\s+){0,2}(?:articles|research|papers|work|studies|science|publication|venue|outlet|title|contributions|content|evidence|scholarship)\b)", t)
                          if not re.search(r"(?i)\b(not|no|never|until|unless|once|before|yet to|without|planned|will|if|may|would|eligible|need\w*|at least|require\w*|goal|aim\w*|\d+)\b",
                                           re.split(r"[.;!?·|]", t[max(0, m.start() - 60):m.start()])[-1])]
+            if kind == "reviewed":
+                for sent in re.split(r"(?<=[.;!?])\s+|\s+[|·]\s+", t):
+                    if re.search(REVIEW_LABEL, sent) and not re.search(r"(?i):\W*(?:not yet|none|pending|planned|no\b)", sent):
+                        hits.append(sent)
+                    else:
+                        m = re.search(JOURNAL_SUBJECT + r"[^.;!?]{0,100}?" + UNIVERSAL_REVIEW, sent, re.I)
+                        if m:
+                            hits.append(m.group(0))
             tag = tags.get(claim_key(fr), set())
             if "every-article-" + kind in tag:
                 out.append(f"{label}: {fr!r} is approved as saying every article has {'a DOI' if kind == 'doi' else 'a published review'}, but {missing} do not")
@@ -820,7 +829,13 @@ UNIVERSAL_DOI = r"\b(?:DOIs?(?!\s+(?:status|not yet))|digital object identifiers
 # Review in any wording: "assessed by an independent expert", "scrutinized", "checked by a clinician".
 UNIVERSAL_REVIEW = (r"\b(?:peer[\s-]?review\w*|review(?:s|ed)?(?!\s+(?:status|record))|refere\w*|vett\w*|reviewers?|assess\w*|critiqu\w*|"
                     r"evaluat\w*|scrutini[sz]\w*|apprais\w*|examined|inspected|checked|validated|verified|judged|"
-                    r"(?:expert|external|independent|specialist|outside)\s+(?:feedback|input|scrutiny|eyes|opinion|evaluation|assessment|critique|sign[\s-]?off))\b")
+                    r"(?:expert|external|independent|specialist|outside)\s+(?:feedback|input|scrutiny|eyes|opinion|evaluation|assessment|critique|sign[\s-]?off)|"
+                    r"approved\s+by|sign(?:s|ed|ing)?[\s-]+off|read\s+by)\b")
+# The journal as the subject of a review claim ("Augmented Intelligence is peer reviewed", "We publish
+# after independent peer review", "Work published here is refereed"), or a "Peer review:" label: these
+# speak for every article as much as "all articles" does.
+JOURNAL_SUBJECT = r"(?i)\b(?:augmented intelligence(?!'s)|(?:an?|the|this|our)\s+(?:[\w-]+\s+){0,2}?journal(?!'s)|we\s+(?:only\s+)?(?:publish|accept|release|print|run|use|apply|practi[cs]e)\w*|(?:work|research|everything|anything|papers?|articles?|content)\s+(?:that\s+)?(?:we\s+)?(?:publish|published|appearing|appears))\b"
+REVIEW_LABEL = r"(?i)^\W*(?:open\s+|peer[\s-]?|independent\s+|external\s+)?review(?:ed|ing)?(?:\s+(?:process|model|policy|status))?\s*:"
 
 
 def no_links(text):

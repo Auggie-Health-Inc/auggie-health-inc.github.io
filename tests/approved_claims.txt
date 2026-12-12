@@ -8,7 +8,7 @@
 # README.md
 - **DOIs:** a DOI under our prefix must be registered.
 After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`;
-that page and its PDF may show only their own DOIs, plus other publishers' DOIs.
+that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal.
 Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
 Crossref membership is active (publisher DOI prefix 10.84068).
 No journal-title or article DOI has been registered;
@@ -68,8 +68,8 @@ Where an article makes an empirical or computational claim, the supporting data 
 # editorial-policy.html
 Editorial & Peer-Review Policy - Augmented Intelligence
 Editorial & Peer-Review Policy
-Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
-An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
+[not-universal-reviewed] Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
+[not-universal-reviewed] An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
 [not-universal-reviewed] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
 Reviewers get credit - open review designed as a citable credential
 A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
@@ -82,7 +82,7 @@ Once review is complete, the reviewer disposition is published alongside the art
 the reviewer's name and full critique are published only if the reviewer opts in (see below).
 Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
 A reviewer's job is the high-level critiques only an expert can make - the two or three points that actually change the work.
-This is the workflow we intend to run: an expert reviewer spends a few minutes, adds a handful of guiding points, gets a draft most of the way there, then does a final pass in their own voice.
+[not-universal-reviewed] This is the workflow we intend to run: an expert reviewer spends a few minutes, adds a handful of guiding points, gets a draft most of the way there, then does a final pass in their own voice.
 The way we earn it is to make reviewing worth the reviewer's time by making it visible and creditable, not anonymous unpaid labor.
 Reviewer of record.
 Named recognition on the article, so a reviewer's judgment becomes part of their public scholarly brand.
@@ -99,7 +99,7 @@ DOI planned
 [not-universal-doi] [not-universal-reviewed] The journal plans to register DOIs for articles and eligible named open reviews.
 None are registered yet.
 Not yet peer reviewed
-We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
+[not-universal-reviewed] We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
 Crossref membership active
 Crossref assigned our publisher the DOI prefix 10.84068.
 This is not an article DOI.
@@ -123,6 +123,8 @@ Editorial Board Parul Jindal, MD
 Editorial Board Seat open
 editorial board seats are open.
 Source and version history: every page and article is kept in a public repository.
+Changes since first publication (2026-11-15): two statements were removed because neither was true: that the article was archived at Zenodo, and that a reference description and the determinism test had been released.
+Reference details (authors, venues and DOI links) were completed, and status lines for the DOI, ISSN and review were added.
 The author is affiliated with Auggie Health Inc., which develops a clinical simulation platform built on the architecture described.
 /* editorial board */ .people-grid
 /* body-content safeguards: never force horizontal page scroll */ main.article :is(p,li,h1,h2,h3,td,th)
@@ -507,7 +509,7 @@ We’re starting with the inaugural paper: a public article page, a visible abst
 Google Scholar decides whether and when it includes the paper.
 Google Scholar inclusion guidelines
 PubMed Longer-term goal
-For the PubMed Central route, we need at least 25 primary, peer-reviewed articles in final form;
+[not-universal-reviewed] For the PubMed Central route, we need at least 25 primary, peer-reviewed articles in final form;
 NLM generally expects a two-year publisher track record in the life sciences.
 Acceptance is not automatic.
 PubMed Central application criteria
@@ -531,10 +533,10 @@ Our first milestone is a U.S. ISSN after publishing an issue with at least five 
 U.S. ISSN guidance
 
 # ---- Round 12: README wording, 2026-12-11 ----
-An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
+[not-universal-reviewed] An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
 
 # ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
-A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
+[not-universal-reviewed] A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
 [not-universal-doi] [not-universal-reviewed] A sentence that reads as being about every article's DOI or review fails unless its line is tagged for each kind it is flagged for: [every-article-doi] or [every-article-reviewed] if it is such a claim (it then fails while any article lacks one), or [not-universal-doi] or [not-universal-reviewed] if it only looks like one.
 
 # ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
