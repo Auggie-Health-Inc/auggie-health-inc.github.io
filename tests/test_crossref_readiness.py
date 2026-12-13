@@ -617,7 +617,7 @@ BODY_DOI = lambda t: re.search(r"(?i)\bDOIs?\b|\bdigital object identifiers?\b",
 SELF_SUBJECT = re.compile(r"(?i)\b(this|our|these|the present|the)\s+(?:[\w-]+\s+){0,2}?(work|study|report|article|paper|commentary|case|analysis|review|manuscript|submission|research|piece|findings|results|preprint|journal|publication|letter|perspective|version|verdict|note|brief|essay|editorial|issue|volume|series|venue|contribution|document|page|text|write-?up|description|overview)\b")
 # A body line that opens with a metadata label ("Identifier", "DOI:", "Reviewer: ...") speaks for the
 # journal, not for the research, so it needs approval like the article header does.
-BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?(\s+(\d+|[a-z]))?|(first|second|third|fourth|fifth|lead|external|independent)\s+reviewer|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
+BODY_LABEL = re.compile(r"(?i)^\W*((article )?(identifiers?|doi|reviewers?(\s+(\d+|[a-z]))?|(first|second|third|fourth|fifth|lead|external|independent)\s+reviewer|reviewed by|referees?|handling editor|editor|issn|citation|cite as|e-?location|article number|received|accepted|published|indexing|indexed( in)?|abstracted and indexed( in)?|archiving|archived( in)?|article history)\b\s*(:|$)|(reviewed|refereed|vetted|accepted|handled|edited|approved|checked) by\b)")
 # A published review's own critique (after its first heading) is the reviewer's prose. Only wording
 # about the journal, a DOI, indexing, publication decisions or a metadata label needs approval there.
 REVIEW_PAGE = re.compile(r"^articles/[^/]+/reviews/[^/]+\.html$")
@@ -1067,16 +1067,32 @@ class TestNoMisrepresentation(unittest.TestCase):
             mine = [a for a, s in slugs.items() if key.startswith(s)]
             self.assertTrue(mine, f"REGISTERED_ARTICLE_DOIS key {key} is not a page inside an article folder")
             owners[key] = mine[0]
+        def links_article(f, block, slug):
+            # The block names the article's folder, or (on a page inside it) links it by a relative path.
+            if slug in block:
+                return True
+            here = os.path.dirname(rel(f))
+            for h in re.findall(r"""href\s*=\s*["']([^"'#?]*)""", block):
+                if h and not re.match(r"(?i)[a-z][\w+.-]*:|/", h):
+                    target = os.path.normpath(os.path.join(here, h)).replace(os.sep, "/")
+                    if target.rstrip("/") + "/" == slug or target == slug + "index.html":
+                        return True
+            return False
         for key, page in owners.items():
             for f in FILES:
-                if f in ARTICLES or not f.endswith((".html", ".xml", ".txt", ".md")) or rel(f).replace(os.sep, "/").startswith(slugs[page]):
+                relf = rel(f).replace(os.sep, "/")
+                if f in ARTICLES or not f.endswith((".html", ".xml", ".txt", ".md")) or relf == key:
+                    continue
+                # Inside the article's own folder only a review page is read, so a review page copied from the
+                # article cannot show the article's DOI as if it were its own.
+                if relf.startswith(slugs[page]) and not REVIEW_PAGE.match(relf):
                     continue
                 raw = read(f)
                 for d in registered(os.path.join(ROOT, key)) - registered(None):
                     for m in re.finditer(re.escape(d) + DOI_END, raw, re.I):
                         block = doi_block(f, raw, m.start())
                         # A copied card keeps the first article's DOI line; the DOI must sit with its own article only.
-                        self.assertTrue(block and slugs[page] in block, f"{rel(f)} shows {d} outside a card, list item or paragraph that links its article")
+                        self.assertTrue(block and links_article(f, block, slugs[page]), f"{rel(f)} shows {d} outside a card, list item or paragraph that links its article")
                         others = [s for a, s in slugs.items() if a != page and s in block]
                         self.assertEqual(others, [], f"{rel(f)} shows {d} in the same block as another article: {others}")
         for a in done:
@@ -1336,7 +1352,10 @@ class TestNoMisrepresentation(unittest.TestCase):
             self.assertRegex(got.get("Roe", ""), r"review", line)
             self.assertRegex(got.get("Jindal", ""), r"editor|handled", line)
             self.assertIn("jindal", board)
-        for line in ["Reviewer and handling editor: Jane Roe", "Jane Roe joined the editorial board"]:
+        for line in ["Reviewer and handling editor: Jane Roe", "Jane Roe joined the editorial board",
+                     "Handling editor and reviewer: Jane Roe", "Editorial board member and reviewer Jane Roe",
+                     "Jane Roe (reviewer and editorial board member)", "Our reviewer Jane Roe is now handling editor for this article",
+                     "Jane Roe (editor), Parul Jindal (reviewer)"]:
             self.assertTrue(any(not re.search(r"review", role) for m, role in role_names(line)), line)
         # Placeholders for anonymous reviewers are not people.
         for line in ["Reviewer 1: Anonymous Reviewer", "Reviewed by Jane Roe and an Anonymous Referee"]:
@@ -1615,33 +1634,50 @@ ORG_WORD = re.compile(r"(?i)^(committee|council|association|society|college|univ
 def role_names(clause):
     """Capitalised names that sit next to a role word, each with the role it holds: 'Handling
     editor: Jane Roe', 'board now includes Jane Roe', 'Jane Roe, associate editor', 'Editorial
-    board: A and B'. A name takes its nearest role word ('handled by A and reviewed by B' makes B a
-    reviewer); a list after 'role:' belongs to that role however long it runs. A name more than six
-    words from every role word is not read as holding a role, and a phrase with an organisation word
-    in it ('Committee on Publication Ethics') is not a person. Yields (match, role) pairs."""
-    spans = [(m.start(), m.end(), m.group(0).casefold()) for m in ROLE_WORDS.finditer(clause)]
+    board: A and B'. Role words joined by 'and', 'or', '/' or ',' ('Handling editor and reviewer:',
+    '(reviewer and editorial board member)') count together, and the strictest of them holds. A name
+    takes the nearest role group before it and, unless that group belongs to the next name ('under
+    handling editor B'), the nearest after it, so 'handled by A and reviewed by B' makes B a
+    reviewer while 'reviewer X is now handling editor' makes X an editor. A list after 'role:'
+    belongs to that role however long it runs. A name more than six words from every role word is
+    not read as holding a role, and a phrase with an organisation word in it ('Committee on
+    Publication Ethics') is not a person. Yields (match, role) pairs; a role naming an editor or
+    the board wins over a reviewer role."""
+    groups = []
+    for m in ROLE_WORDS.finditer(clause):
+        if groups and re.fullmatch(r"(?i)[\s,/&]*(?:(?:and|or|&|also|as well as|plus|members?)[\s,/&]+)*", clause[groups[-1][1]:m.start()]):
+            groups[-1][1] = m.end()
+            groups[-1][2].append(m.group(0).casefold())
+        else:
+            groups.append([m.start(), m.end(), [m.group(0).casefold()]])
+    strictest = lambda roles: next((r for r in roles if not re.search(r"review|referee", r)), roles[0])
+    names = []
     for m in PERSON_NAME.finditer(clause):
         words = m.group(0).split()
         if all(w.casefold().strip(".") in NOT_A_NAME for w in words):
             continue
         if any(ORG_WORD.match(w.strip(".,")) for w in words):
             continue
-        best = None
-        before = [sp for sp in spans if sp[1] <= m.start()]
-        after = [sp for sp in spans if m.end() <= sp[0]]
+        names.append(m)
+    for m in names:
+        held = []
+        before = [g for g in groups if g[1] <= m.start()]
+        after = [g for g in groups if m.end() <= g[0]]
         if before:
-            a, b, role = before[-1]
+            a, b, roles = before[-1]
             gap = clause[b:m.start()]
-            dist = 0 if ":" in gap else len(gap.split())
-            if dist <= 6:
-                best = (dist, 0, role)
+            # "(reviewer), Jane Roe": a role closed in brackets belongs to the name before it.
+            if ":" in gap or (len(gap.split()) <= 6 and ")" not in gap):
+                held += roles
         if after:
-            a, b, role = after[0]
-            dist = len(clause[m.end():a].split())
-            if dist <= 6 and (best is None or dist < best[0]):
-                best = (dist, 1, role)
-        if best:
-            yield m, best[2]
+            a, b, roles = after[0]
+            gap = clause[m.end():a]
+            nxt = [n for n in names if n.start() >= b]
+            owned = nxt and re.fullmatch(r"(?i)\s*(:|by)?\s*", clause[b:nxt[0].start()])
+            if len(gap.split()) <= 6 and not owned:
+                held += roles
+        if held:
+            yield m, strictest(held)
 
 # Capitalised words that are not names: roles, the journal, the publisher, places, headings.
 NOT_A_NAME = set("""a an the our this of and or for in on to at by with is are be will open seat seats
