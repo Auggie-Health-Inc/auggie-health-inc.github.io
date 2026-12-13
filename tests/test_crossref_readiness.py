@@ -1053,7 +1053,7 @@ class TestNoMisrepresentation(unittest.TestCase):
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
         undone = [rel(r) for r in reviews if not registered(r) - article_dois]
         if not reviews or undone:
-            claims = [l.strip() for l in open(LEDGER, encoding="utf-8") if LEDGER_TAG.match(l) and "[every-review-doi]" in LEDGER_TAG.match(l).group(0)]
+            claims = [l.strip() for l in open(LEDGER, encoding="utf-8") if LEDGER_TAG.match(l.strip()) and "[every-review-doi]" in LEDGER_TAG.match(l.strip()).group(0)]
             self.assertEqual(claims, [], f"approved as saying every published review has a DOI, but {'no review is published' if not reviews else ', '.join(undone) + ' has none'}")
         if len(done) < len(ARTICLES):
             # Any clause that ties DOIs to every article, in either order, whatever the verb.
