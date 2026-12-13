@@ -985,12 +985,18 @@ class TestNoMisrepresentation(unittest.TestCase):
         # Third-party DOIs (references, data deposits) are other publishers' and may appear.
         everywhere = set().union(registered(None), *[registered(os.path.join(ROOT, p)) for p in REGISTERED_ARTICLE_DOIS])
         ours = re.escape(CROSSREF_PREFIX) + r"/[^\s<>\"'|]+"
-        dois = lambda t: {m.group(0).rstrip(".,;:)]\"'").lower() for m in re.finditer(ours, t, re.I)}
+        dois = lambda t: {m.group(0).rstrip(".,;:)]}\"'").lower() for m in re.finditer(ours, t, re.I)}
         article_body_fragments()   # fills REF_SPAN
         pdf_refs = {}
         for label, page, frags in corpus():
             text = " | ".join(frags)
             allowed = registered(page) if page and rel(page).startswith("articles" + os.sep) else everywhere
+            folder = re.match(r"articles/[^/]+/", label.replace(os.sep, "/"))
+            if not page and folder:
+                # Any other file in an article's folder (a citation .ris/.bib/.json, a review page) belongs to
+                # that article: it may show only the DOIs registered for pages in that folder, so a copied
+                # citation file cannot carry the first article's DOI into a new one.
+                allowed = set().union(registered(None), *[registered(os.path.join(ROOT, k)) for k in REGISTERED_ARTICLE_DOIS if k.startswith(folder.group(0))])
             # An article's reference list may cite another of our registered articles by DOI
             # (Crossref asks members to link references); everywhere else a page shows only its own.
             span = REF_SPAN.get(label)
@@ -1046,7 +1052,7 @@ class TestNoMisrepresentation(unittest.TestCase):
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
         undone = [rel(r) for r in reviews if not registered(r) - article_dois]
         if not reviews or undone:
-            claims = [l for l, t in ledger_tags().items() if "every-review-doi" in t]
+            claims = [l.strip() for l in open(LEDGER, encoding="utf-8") if LEDGER_TAG.match(l) and "[every-review-doi]" in LEDGER_TAG.match(l).group(0)]
             self.assertEqual(claims, [], f"approved as saying every published review has a DOI, but {'no review is published' if not reviews else ', '.join(undone) + ' has none'}")
         if len(done) < len(ARTICLES):
             # Any clause that ties DOIs to every article, in either order, whatever the verb.
@@ -1285,8 +1291,12 @@ class TestNoMisrepresentation(unittest.TestCase):
         # in the same clause as an editor or board role, in any file, must be in MASTHEAD; one named
         # as a reviewer or referee must be in MASTHEAD or CONTRIBUTORS. Reference lists ("Roe J,
         # editor") are left out.
+        # In an article's research text (HTML or PDF) or a review's critique, the author may name
+        # outside people in their own roles ("Holden Thorp, editor-in-chief of Science, wrote ..."),
+        # so there only a clause about this journal or this piece of work is read.
         board = {n.split()[-1].casefold() for n in MASTHEAD}
         anyone = board | {n.split()[-1].casefold() for n in CONTRIBUTORS}
+        body = article_body_fragments()
         for label, _, frags in corpus():
             if label.endswith("(OCR)") or label.endswith(".css"):
                 continue
@@ -1294,15 +1304,27 @@ class TestNoMisrepresentation(unittest.TestCase):
             for s in frags:
                 if claim_key(s) in refs:
                     continue
+                authors = claim_key(s) in body.get(label, set())
                 for clause in re.split(r"[.;|\u00a6\n]\s|[;|\u00a6\n]", norm(s)):
                     roles = {m.group(0).casefold() for m in ROLE_WORDS.finditer(clause)}
-                    if not roles:
+                    if not roles or (authors and not BODY_ROLE_SELF.search(clause)):
                         continue
                     allowed = board if any(not re.search(r"review|referee", r) for r in roles) else anyone
                     for m in role_names(clause):
                         surname = m.group(0).split()[-1].casefold()
                         self.assertIn(surname, allowed, f"{label} names {m.group(0)!r} in a role ({', '.join(sorted(roles))}); "
                                       f"add them to {'MASTHEAD' if allowed is board else 'MASTHEAD or CONTRIBUTORS'} only with their written agreement")
+
+    def test_role_check_reads_research_text_only_about_this_work(self):
+        honest = ["Annette Flanagin, an executive editor at JAMA, has argued that authors stay accountable [3].",
+                  "A survey by Mohammad Hosseini found that many peer reviewers already use chatbots.",
+                  "Holden Thorp, editor-in-chief of Science, wrote that tools cannot be authors."]
+        false = ["Our handling editor, Jane Roe, accepted this article.", "This article was reviewed by Jane Roe.",
+                 "Reviewer 2: Jane Roe", "Jane Roe joined the editorial board of Augmented Intelligence."]
+        for h in honest:
+            self.assertFalse(any(BODY_ROLE_SELF.search(c) and list(role_names(c)) for c in re.split(r"[.;]\s", h)), h)
+        for h in false:
+            self.assertTrue(any(BODY_ROLE_SELF.search(c) and ROLE_WORDS.search(c) and list(role_names(c)) for c in re.split(r"[.;]\s", h)), h)
 
     def test_other_publishers_dois_only_in_references(self):
         # A third-party DOI in metadata, JSON-LD or an article's header (title, byline, abstract)
@@ -1320,7 +1342,7 @@ class TestNoMisrepresentation(unittest.TestCase):
             if cut >= 0:
                 tail = raw[cut:]
                 self.assertNotRegex(tail, r"<script", f"{rel(f)} has a script in its body")
-                refs |= {m.group(0).rstrip(".,;:)]").lower() for m in other.finditer(tail)}
+                refs |= {m.group(0).rstrip(".,;:)]}").lower() for m in other.finditer(tail)}
         for label, page, frags in corpus():
             if label.endswith(".html") or label.endswith(".htm"):
                 continue
@@ -1331,7 +1353,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                 head = text if cut < 0 else text[:cut]
                 self.assertEqual([m.group(0) for m in other.finditer(head)], [], f"{label} shows another publisher's DOI in its header or metadata")
                 continue
-            found = {m.group(0).rstrip(".,;:)]").lower() for m in other.finditer(text)}
+            found = {m.group(0).rstrip(".,;:)]}").lower() for m in other.finditer(text)}
             allowed = refs if page in ARTICLES and label.endswith("(metadata and links)") else set()
             self.assertEqual(sorted(found - allowed), [], f"{label} shows another publisher's DOI outside a reference list")
 
@@ -1533,7 +1555,8 @@ def specialty_claims(raw):
         for i, b in enumerate(blocks):
             hits = list(pat.finditer(b))
             for m in hits:
-                tail = re.split(r"(?i)\s+(?:and|&)\s+|[;\u00b7|\u00a6\u2022]|\.(?:\s|$)", b[m.end():])[0]
+                # A citation right after the name ("Singhal [1] ...", "Singhal (2026) ...") ends the clause.
+                tail = re.split(r"(?i)\s+(?:and|&)\s+|[;\u00b7|\u00a6\u2022]|\.(?:\s|$)|\s*\[\d|\s*\((?:19|20)\d\d", b[m.end():])[0]
                 head = " ".join(re.split(r"[;\u00b7|\u00a6\u2022:]|\.(?:\s|$)", b[:m.start()])[-1].split()[-3:])
                 out.append(name + tail)
                 if re.search(r"(?i)neurologist", head):
@@ -1556,9 +1579,15 @@ def jsonld_people(node):
             yield from jsonld_people(v)
 
 
-ROLE_WORDS = re.compile(r"(?i)\b(editors?([\s-]in[\s-]chief)?|editorial (board|team)|board members?|reviewers?|referees?)\b")
+ROLE_WORDS = re.compile(r"(?i)\b(editors?([\s-]in[\s-]chief)?|editorial (board|team)|board members?|reviewers?|referees?|(peer[\s-])?reviewed by|refereed by|edited by|handled by)\b")
 # Two or three capitalised words in a row, the usual shape of a person's name ("Jane Roe", "Jane Q. Roe").
 PERSON_NAME = re.compile(r"\b[A-Z][a-z'\u2019-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z'\u2019-]+)+\b")
+# In research text or a critique, a role clause about this journal or this piece of work.
+BODY_ROLE_SELF = re.compile(r"(?i)\b(this|our|the present) (journal|article|paper|manuscript|submission|work|study|report|preprint|piece)\b|"
+                            r"augmented intelligence|\bhandling editors?\b|\beditorial board\b|\bboard members?\b|"
+                            r"\b(our|this journal's|the journal's) (editors?|reviewers?|referees?)\b|"
+                            r"^\W*(\w+\s+)?(reviewer|referee|editor)s?\s*\d*\s*:|\b(reviewed|refereed|edited|handled|vetted|approved) by\b")
+
 # A word that marks a capitalised phrase as an organisation, event or document, not a person.
 ORG_WORD = re.compile(r"(?i)^(committee|council|association|society|college|university|department|school|institute|"
                       r"cent(er|re)|hospital|clinic|foundation|office|press|publishing|publications?|ethics|framework|"
@@ -1666,7 +1695,9 @@ class TestPublisherIdentity(unittest.TestCase):
                   '<p>Singhal P, Jindal P. Neurology teaching with simulators. JAMA Neurol. 2026;83:1-9.</p>',
                   '<p>[9] Jindal P, Singhal P. Simulated stroke codes. JAMA Neurology. 2026.</p>',
                   '<p class="authors">Pulkit Singhal, DO, MS\u00b9, Jane Roe, MD\u00b2</p><p>\u00b2 Department of Neurology, UNMC</p>',
-                  '<li><a href="/b">Neurological examination findings in simulated patients</a> <span class="byline">Parul Jindal \u00b7 2026-12-20</span></li>']
+                  '<li><a href="/b">Neurological examination findings in simulated patients</a> <span class="byline">Parul Jindal \u00b7 2026-12-20</span></li>',
+                  '<p>We extend the event-sourced design of Singhal [1] to neurology board review.</p>',
+                  '<p>In earlier work, Singhal (2026) described a neurological examination simulator.</p>']
         false = ['<p>Pulkit Singhal, DO, MS, neurologist</p>', '<p>Pulkit Singhal, DO, MS (Neurology)</p>',
                  '<p>Neurologist Pulkit Singhal</p>', '<p class="authors">Pulkit Singhal, DO, MS</p><p>Neurology attending</p>',
                  '<p>Dr. Singhal, a neurologist, edits the journal.</p>', '<p>Parul Jindal, Department of Neurology</p>',
