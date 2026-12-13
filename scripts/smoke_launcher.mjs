@@ -6,13 +6,14 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
-const labels = ['Buddy', 'Epiphany', 'Healer', 'Journal', 'Labs', 'Oddsball'];
+const labels = ['Buddy', 'Epiphany', 'Healer', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
 const urls = [
   'https://auggiehealth.us/',
   'https://apps.apple.com/us/app/auggie-epiphany/id6743134418',
   'https://healer.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
   'https://labs.auggiehealth.info/',
+  'https://lumen-anatomy.pulkit986436.chatgpt.site/',
   'https://oddsball.club/',
 ];
 const browser = await playwright[browserName].launch({
@@ -49,6 +50,7 @@ try {
       assert.equal(new Set(markup).size, labels.length);
       assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(labels.length).fill(['true', 'false']));
       assert.equal(await panel.locator('a').nth(1).locator('.auggie-app-description').textContent(), 'Study notes for iOS');
+      assert.equal(await panel.getByRole('link', { name: 'Lumen 3D anatomy' }).count(), 1);
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
       await page.keyboard.press(browserName === 'webkit' ? 'ArrowDown' : 'Tab');
