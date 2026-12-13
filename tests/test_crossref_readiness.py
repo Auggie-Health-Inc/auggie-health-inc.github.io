@@ -1029,12 +1029,14 @@ class TestNoMisrepresentation(unittest.TestCase):
     def test_doi_status_statements_match_registration(self):
         stated = r"\bDOIs?\b[^.;|]{0,15}\bnot yet registered\b|\bnot yet have registered DOIs\b|\bNo journal-title or article DOI has been registered\b"
         texts = corpus_text()
-        if not REGISTERED_ARTICLE_DOIS and not REGISTERED_JOURNAL_DOI:
+        # A review's DOI (keyed under articles/<slug>/reviews/...) is not an article DOI.
+        has_article_doi = any(registered(a) - registered(None) for a in ARTICLES)
+        if not has_article_doi and not REGISTERED_JOURNAL_DOI:
             for name in ["about.html", "index.html", "llms.txt", "README.md"] + [rel(a) for a in ARTICLES]:
                 self.assertRegex(texts[name], "(?i)" + stated, f"{name} must say DOIs are not yet registered")
         else:
             stale = [r"\bNo journal-title or article DOI has been registered\b", r"\bnot yet have registered DOIs\b"]
-            if REGISTERED_ARTICLE_DOIS:  # with only the journal DOI registered, these stay true
+            if has_article_doi:  # with only the journal DOI registered, these stay true
                 stale += [r"\bindividual DOIs are not yet registered\b", r"\bNone are registered yet\b"]
             for label, text in texts.items():
                 self.assertNotRegex(text, "(?i)" + "|".join(stale), f"{label} still says no DOI is registered")
@@ -1051,12 +1053,19 @@ class TestNoMisrepresentation(unittest.TestCase):
             bad = universal_problems("doi", len(ARTICLES) - len(done))
             self.assertEqual(bad, [], "\n".join(bad))
         slugs = {a: "articles/" + os.path.basename(os.path.dirname(a)) + "/" for a in ARTICLES}
-        for page in done:
+        # Every registered DOI, an article's or a review's (keyed under articles/<slug>/reviews/...),
+        # must sit with its own article: a copied card must not carry another article's DOI or review DOI.
+        owners = {}
+        for key in REGISTERED_ARTICLE_DOIS:
+            mine = [a for a, s in slugs.items() if key.startswith(s)]
+            self.assertTrue(mine, f"REGISTERED_ARTICLE_DOIS key {key} is not a page inside an article folder")
+            owners[key] = mine[0]
+        for key, page in owners.items():
             for f in FILES:
                 if f in ARTICLES or not f.endswith((".html", ".xml", ".txt", ".md")) or rel(f).replace(os.sep, "/").startswith(slugs[page]):
                     continue
                 raw = read(f)
-                for d in registered(page) - registered(None):
+                for d in registered(os.path.join(ROOT, key)) - registered(None):
                     for m in re.finditer(re.escape(d) + DOI_END, raw, re.I):
                         block = doi_block(f, raw, m.start())
                         # A copied card keeps the first article's DOI line; the DOI must sit with its own article only.
@@ -1270,6 +1279,30 @@ class TestNoMisrepresentation(unittest.TestCase):
                 for m in person.finditer(norm(s)):
                     name = (m.group(1) or m.group(2)).split()[-1].strip(".").casefold()
                     self.assertIn(name, last, f"{label} names {m.group(0)!r}, who is in neither MASTHEAD nor CONTRIBUTORS (add them only with their written agreement)")
+
+    def test_people_named_in_a_role_are_on_the_masthead(self):
+        # "Handling editor: Jane Roe", "Our editorial board now includes Jane Roe": a person named
+        # in the same clause as an editor or board role, in any file, must be in MASTHEAD; one named
+        # as a reviewer or referee must be in MASTHEAD or CONTRIBUTORS. Reference lists ("Roe J,
+        # editor") are left out.
+        board = {n.split()[-1].casefold() for n in MASTHEAD}
+        anyone = board | {n.split()[-1].casefold() for n in CONTRIBUTORS}
+        for label, _, frags in corpus():
+            if label.endswith("(OCR)") or label.endswith(".css"):
+                continue
+            refs = REF_KEYS.get(label, set())
+            for s in frags:
+                if claim_key(s) in refs:
+                    continue
+                for clause in re.split(r"[.;|\u00a6\n]\s|[;|\u00a6\n]", norm(s)):
+                    roles = {m.group(0).casefold() for m in ROLE_WORDS.finditer(clause)}
+                    if not roles:
+                        continue
+                    allowed = board if any(not re.search(r"review|referee", r) for r in roles) else anyone
+                    for m in role_names(clause):
+                        surname = m.group(0).split()[-1].casefold()
+                        self.assertIn(surname, allowed, f"{label} names {m.group(0)!r} in a role ({', '.join(sorted(roles))}); "
+                                      f"add them to {'MASTHEAD' if allowed is board else 'MASTHEAD or CONTRIBUTORS'} only with their written agreement")
 
     def test_other_publishers_dois_only_in_references(self):
         # A third-party DOI in metadata, JSON-LD or an article's header (title, byline, abstract)
@@ -1523,6 +1556,50 @@ def jsonld_people(node):
             yield from jsonld_people(v)
 
 
+ROLE_WORDS = re.compile(r"(?i)\b(editors?([\s-]in[\s-]chief)?|editorial (board|team)|board members?|reviewers?|referees?)\b")
+# Two or three capitalised words in a row, the usual shape of a person's name ("Jane Roe", "Jane Q. Roe").
+PERSON_NAME = re.compile(r"\b[A-Z][a-z'\u2019-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z'\u2019-]+)+\b")
+# A word that marks a capitalised phrase as an organisation, event or document, not a person.
+ORG_WORD = re.compile(r"(?i)^(committee|council|association|society|college|university|department|school|institute|"
+                      r"cent(er|re)|hospital|clinic|foundation|office|press|publishing|publications?|ethics|framework|"
+                      r"week|check|letter|guidelines?|recommendations?|policy|policies|form|template|statement|"
+                      r"system|service|services|program(me)?|project|group|network|initiative|consortium|federation|"
+                      r"agency|ministry|commission|library|archive|index|database|registry|platform|portal|"
+                      r"medicine|medical|science|sciences|research|review|reviews|editors?|journals?|board|team)$")
+
+def role_names(clause):
+    """Capitalised names that sit next to a role word: 'Handling editor: Jane Roe', 'board now
+    includes Jane Roe', 'Jane Roe, associate editor', 'Editorial board: A and B'. A name more
+    than six words from every role word is not read as holding that role, and a phrase with an
+    organisation word in it ('Committee on Publication Ethics') is not a person."""
+    spans = [m.span() for m in ROLE_WORDS.finditer(clause)]
+    for m in PERSON_NAME.finditer(clause):
+        words = m.group(0).split()
+        if all(w.casefold().strip(".") in NOT_A_NAME for w in words):
+            continue
+        if any(ORG_WORD.match(w.strip(".,")) for w in words):
+            continue
+        near = False
+        for a, b in spans:
+            if b <= m.start():
+                gap = clause[b:m.start()]
+                # a list after "role:" belongs to the role however long it runs
+                near = near or ":" in gap or len(gap.split()) <= 6
+            elif m.end() <= a:
+                near = near or len(clause[m.end():a].split()) <= 6
+        if near:
+            yield m
+
+# Capitalised words that are not names: roles, the journal, the publisher, places, headings.
+NOT_A_NAME = set("""a an the our this of and or for in on to at by with is are be will open seat seats
+editor editors editorial board member members founding handling associate managing section guest deputy chief
+reviewer reviewers referee referees review reviews peer named credited independent external
+augmented intelligence auggie health inc journal article articles volume issue inaugural contents about
+policy policies guidelines author authors aims scope submission submissions open access crossref orcid
+google scholar pubmed omaha nebraska usa united states delaware creative commons attribution international
+not yet none no vacant pending invited invitation conflict interest interests declarations funding""".split())
+
+
 class TestPublisherIdentity(unittest.TestCase):
     """Crossref and the ISSN Center check who publishes and how to reach them."""
 
@@ -1575,6 +1652,12 @@ class TestPublisherIdentity(unittest.TestCase):
                     if is_masthead_person(str(person.get("name", ""))) and person.get("name") not in MASTHEAD_SPECIALTIES:
                         self.assertNotRegex(json.dumps(person), SPECIALTY, f"{rel(f)} JSON-LD states a specialty the owner has not confirmed")
                 self.assertNotIn("jobTitle", block, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
+        # The same check on every other file (llms.txt, README.md, feed.xml, the PDF's text), one block per line.
+        for label, _, frags in corpus():
+            if label.endswith(".html") or label.endswith(".css"):
+                continue
+            for claim in specialty_claims("".join(f"<p>{html.escape(x)}</p>" for x in frags)):
+                self.assertNotRegex(claim, SPECIALTY, f"{label} states a specialty the owner has not confirmed (add it to MASTHEAD_SPECIALTIES only once they confirm it): {claim[:120]!r}")
 
     def test_specialty_check_reads_each_persons_own_clause(self):
         honest = ['<pre class="cite">Singhal, P. (2026). A neurological examination simulator. Augmented Intelligence, 1.</pre>',

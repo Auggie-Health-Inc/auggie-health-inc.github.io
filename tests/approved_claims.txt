@@ -1,6 +1,6 @@
 # Approved wording: every phrase the journal publishes about itself, and every sentence anywhere
-# about DOIs, Crossref, ISSN, indexing, archiving, membership, endorsements or peer review,
-# checked as true on the date of its PR. tests/test_crossref_readiness.py fails on any such
+# about DOIs, Crossref, ISSN, indexing, archiving, membership, endorsements or peer review
+# (an article's own research text is exempt), checked as true on the date of its PR. tests/test_crossref_readiness.py fails on any such
 # phrase that is not listed here, so new or reworded wording needs a person to confirm it.
 # Add a line only after checking the fact (Crossref, the ISSN Center or the indexer itself, not
 # our own pages). Matching ignores case, spacing and punctuation. Remove lines the site drops.
@@ -10,6 +10,7 @@
 [not-universal-doi] After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`;
 [not-universal-doi] that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal.
 [not-universal-doi] Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
+[not-universal-doi] Any page may show the journal's own DOI.
 [not-universal-doi] Crossref membership is active (publisher DOI prefix 10.84068).
 [not-universal-doi] No journal-title or article DOI has been registered;
 no ISSN has been assigned.
