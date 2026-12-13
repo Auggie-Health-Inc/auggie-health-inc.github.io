@@ -992,9 +992,10 @@ class TestNoMisrepresentation(unittest.TestCase):
             text = " | ".join(frags)
             allowed = registered(page) if page and rel(page).startswith("articles" + os.sep) else everywhere
             folder = re.match(r"articles/[^/]+/", label.replace(os.sep, "/"))
-            if not page and folder:
+            if folder and (not page or "/reviews/" in label.replace(os.sep, "/")):
                 # Any other file in an article's folder (a citation .ris/.bib/.json, a review page) belongs to
-                # that article: it may show only the DOIs registered for pages in that folder, so a copied
+                # that article (a review page may show the DOI of the article it reviews): it may show only the
+                # DOIs registered for pages in that folder, so a copied
                 # citation file cannot carry the first article's DOI into a new one.
                 allowed = set().union(registered(None), *[registered(os.path.join(ROOT, k)) for k in REGISTERED_ARTICLE_DOIS if k.startswith(folder.group(0))])
             # An article's reference list may cite another of our registered articles by DOI
@@ -1305,14 +1306,14 @@ class TestNoMisrepresentation(unittest.TestCase):
                 if claim_key(s) in refs:
                     continue
                 authors = claim_key(s) in body.get(label, set())
-                for clause in re.split(r"[.;|\u00a6\n]\s|[;|\u00a6\n]", norm(s)):
+                for clause in re.split(r"[.;|\u00a6\u00b7\n]\s|[;|\u00a6\u00b7\n]", norm(s)):
                     roles = {m.group(0).casefold() for m in ROLE_WORDS.finditer(clause)}
                     if not roles or (authors and not BODY_ROLE_SELF.search(clause)):
                         continue
-                    allowed = board if any(not re.search(r"review|referee", r) for r in roles) else anyone
-                    for m in role_names(clause):
+                    for m, role in role_names(clause):
+                        allowed = anyone if re.search(r"review|referee", role) else board
                         surname = m.group(0).split()[-1].casefold()
-                        self.assertIn(surname, allowed, f"{label} names {m.group(0)!r} in a role ({', '.join(sorted(roles))}); "
+                        self.assertIn(surname, allowed, f"{label} names {m.group(0)!r} as {role}; "
                                       f"add them to {'MASTHEAD' if allowed is board else 'MASTHEAD or CONTRIBUTORS'} only with their written agreement")
 
     def test_role_check_reads_research_text_only_about_this_work(self):
@@ -1325,6 +1326,21 @@ class TestNoMisrepresentation(unittest.TestCase):
             self.assertFalse(any(BODY_ROLE_SELF.search(c) and list(role_names(c)) for c in re.split(r"[.;]\s", h)), h)
         for h in false:
             self.assertTrue(any(BODY_ROLE_SELF.search(c) and ROLE_WORDS.search(c) and list(role_names(c)) for c in re.split(r"[.;]\s", h)), h)
+        # Naming a reviewer and a handling editor together: each name takes its own role.
+        board = {n.split()[-1].casefold() for n in MASTHEAD}
+        for line in ["Reviewer: Jane Roe, MD \u00b7 Handling editor: Parul Jindal, MD",
+                     "Handled by Parul Jindal, MD, and reviewed by Jane Roe, MD",
+                     "Peer reviewed by Jane Roe, MD, under handling editor Parul Jindal, MD",
+                     "Jane Roe, MD (reviewer) \u00b7 Parul Jindal, MD (handling editor)"]:
+            got = {m.group(0).split()[-1]: role for c in re.split(r"\s\u00b7\s", line) for m, role in role_names(c)}
+            self.assertRegex(got.get("Roe", ""), r"review", line)
+            self.assertRegex(got.get("Jindal", ""), r"editor|handled", line)
+            self.assertIn("jindal", board)
+        for line in ["Reviewer and handling editor: Jane Roe", "Jane Roe joined the editorial board"]:
+            self.assertTrue(any(not re.search(r"review", role) for m, role in role_names(line)), line)
+        # Placeholders for anonymous reviewers are not people.
+        for line in ["Reviewer 1: Anonymous Reviewer", "Reviewed by Jane Roe and an Anonymous Referee"]:
+            self.assertNotIn("Anonymous", " ".join(m.group(0) for m, _ in role_names(line)), line)
 
     def test_other_publishers_dois_only_in_references(self):
         # A third-party DOI in metadata, JSON-LD or an article's header (title, byline, abstract)
@@ -1597,27 +1613,35 @@ ORG_WORD = re.compile(r"(?i)^(committee|council|association|society|college|univ
                       r"medicine|medical|science|sciences|research|review|reviews|editors?|journals?|board|team)$")
 
 def role_names(clause):
-    """Capitalised names that sit next to a role word: 'Handling editor: Jane Roe', 'board now
-    includes Jane Roe', 'Jane Roe, associate editor', 'Editorial board: A and B'. A name more
-    than six words from every role word is not read as holding that role, and a phrase with an
-    organisation word in it ('Committee on Publication Ethics') is not a person."""
-    spans = [m.span() for m in ROLE_WORDS.finditer(clause)]
+    """Capitalised names that sit next to a role word, each with the role it holds: 'Handling
+    editor: Jane Roe', 'board now includes Jane Roe', 'Jane Roe, associate editor', 'Editorial
+    board: A and B'. A name takes its nearest role word ('handled by A and reviewed by B' makes B a
+    reviewer); a list after 'role:' belongs to that role however long it runs. A name more than six
+    words from every role word is not read as holding a role, and a phrase with an organisation word
+    in it ('Committee on Publication Ethics') is not a person. Yields (match, role) pairs."""
+    spans = [(m.start(), m.end(), m.group(0).casefold()) for m in ROLE_WORDS.finditer(clause)]
     for m in PERSON_NAME.finditer(clause):
         words = m.group(0).split()
         if all(w.casefold().strip(".") in NOT_A_NAME for w in words):
             continue
         if any(ORG_WORD.match(w.strip(".,")) for w in words):
             continue
-        near = False
-        for a, b in spans:
-            if b <= m.start():
-                gap = clause[b:m.start()]
-                # a list after "role:" belongs to the role however long it runs
-                near = near or ":" in gap or len(gap.split()) <= 6
-            elif m.end() <= a:
-                near = near or len(clause[m.end():a].split()) <= 6
-        if near:
-            yield m
+        best = None
+        before = [sp for sp in spans if sp[1] <= m.start()]
+        after = [sp for sp in spans if m.end() <= sp[0]]
+        if before:
+            a, b, role = before[-1]
+            gap = clause[b:m.start()]
+            dist = 0 if ":" in gap else len(gap.split())
+            if dist <= 6:
+                best = (dist, 0, role)
+        if after:
+            a, b, role = after[0]
+            dist = len(clause[m.end():a].split())
+            if dist <= 6 and (best is None or dist < best[0]):
+                best = (dist, 1, role)
+        if best:
+            yield m, best[2]
 
 # Capitalised words that are not names: roles, the journal, the publisher, places, headings.
 NOT_A_NAME = set("""a an the our this of and or for in on to at by with is are be will open seat seats
@@ -1626,7 +1650,7 @@ reviewer reviewers referee referees review reviews peer named credited independe
 augmented intelligence auggie health inc journal article articles volume issue inaugural contents about
 policy policies guidelines author authors aims scope submission submissions open access crossref orcid
 google scholar pubmed omaha nebraska usa united states delaware creative commons attribution international
-not yet none no vacant pending invited invitation conflict interest interests declarations funding""".split())
+not yet none no vacant pending invited anonymous invitation conflict interest interests declarations funding""".split())
 
 
 class TestPublisherIdentity(unittest.TestCase):
