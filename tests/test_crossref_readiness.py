@@ -38,6 +38,9 @@ MASTHEAD = {"Pulkit Singhal": "0009-0009-4335-6035", "Parul Jindal": "0009-0002-
 # They may appear in bylines, review pages and as JSON-LD author/reviewedBy on articles,
 # but never on a board or editor card or as a JSON-LD editor.
 CONTRIBUTORS = {}
+# A specialty or job field the owner confirmed for a MASTHEAD person, in their words, e.g.
+# {"Pulkit Singhal": "neurology"}. Until a person is listed here, nothing on the site may give them one.
+MASTHEAD_SPECIALTIES = {}
 # JSON-LD roles that say someone handled or vouches for the journal; MASTHEAD people only.
 EDITOR_ROLES = {"editor", "accountablePerson", "publisher", "sponsor", "funder", "copyrightHolder", "provider"}
 # Hosts the site may load fonts from; any other remote image, script, frame or stylesheet fails,
@@ -519,13 +522,14 @@ STALE_DOI_STATUS = r"(?i)\bDOI\s+(not yet registered|planned|pending)\b|\bregist
 
 
 def rejoin_dois(text):
-    """A DOI that a PDF wrapped across lines comes back with a space in it; put each DOI we know
-    of (registered, or a link target in the PDF) back together."""
+    """A DOI that a PDF wrapped across lines comes back with a space in it, or, when the wrap fell
+    on one of its hyphens, without that hyphen; put each DOI we know of (registered, or a link
+    target in the PDF) back together."""
     known = set(registered(None))
     for v in REGISTERED_ARTICLE_DOIS.values():
         known |= {d.lower() for d in ([v] if isinstance(v, str) else v)}
     for d in sorted(known, key=len, reverse=True):
-        text = re.sub(r"\s?".join(map(re.escape, d)), d, text, flags=re.I)
+        text = re.sub(r"\s?".join(re.escape(c) + ("?" if c == "-" else "") for c in d), d, text, flags=re.I)
     return text
 
 
@@ -1375,6 +1379,21 @@ class TestPdfMatchesPage(unittest.TestCase):
 class TestDoiDisplay(unittest.TestCase):
     """Crossref display guidelines: full https://doi.org/ links, no doi: prefix."""
 
+    def test_rejoin_dois_undoes_pdf_wraps(self):
+        # pdftotext drops the hyphen when a line ends in one, so a registered DOI wrapped at its own
+        # hyphen must still be recognised; a longer DOI must not be shortened into it.
+        global REGISTERED_ARTICLE_DOIS
+        saved = REGISTERED_ARTICLE_DOIS
+        try:
+            d = "10.84068/augint.deterministic-clinical-simulation"
+            REGISTERED_ARTICLE_DOIS = {"articles/x/index.html": d}
+            for wrapped in ("10.84068/augint.deterministic-clinicalsimulation", "10.84068/augint.deterministic-clinical- simulation",
+                            "10.84068/augint.deter ministic-clinical-simulation"):
+                self.assertEqual(rejoin_dois("see " + wrapped + " ."), "see " + d + " .")
+            self.assertIn(d + "2", rejoin_dois("see " + d + "2 ."))
+        finally:
+            REGISTERED_ARTICLE_DOIS = saved
+
     def test_pdf_links_are_web_links(self):
         # A link built from the author's disk (file:///...) is dead for every reader.
         for _, pdf in article_pdfs():
@@ -1462,18 +1481,34 @@ def is_masthead_person(text):
     return any(n.casefold() in folded or n.split()[-1].casefold() in folded for n in MASTHEAD)
 
 
-def person_blocks(raw):
-    """Visible blocks that name a masthead person, plus the next block when it is a short line
-    (a role or title line under the name); a longer next block is prose, such as a lede."""
+def specialty_claims(raw):
+    """Text that describes a masthead person without a confirmed specialty: the words right after
+    their name up to the end of that clause (", DO, MS, neurologist", "(neurology)"), the three
+    words right before it ("Neurologist Pulkit Singhal"), and the next block when the name's own
+    block is a bare name with degrees (a role line under a card or byline). A title, a citation or
+    a co-author's affiliation in the same block is another clause and is not read."""
     raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+    raw = re.sub(r"(?i)<br\b[^>]*>", " \u00a6 ", raw)
     blocks = [" ".join(unescape(re.sub(r"<[^>]+>", " ", b)).split()) for b in BLOCK_TAG.split(raw)]
     blocks = [b for b in blocks if b]
     out = []
-    for i, b in enumerate(blocks):
-        if is_masthead_person(b):
-            out.append(b)
-            if i + 1 < len(blocks) and len(blocks[i + 1].split()) <= 6:
-                out.append(blocks[i + 1])
+    for name in MASTHEAD:
+        if name in MASTHEAD_SPECIALTIES:
+            continue
+        forms = [name, name.split()[-1]]
+        pat = re.compile(r"(?i)\b(" + "|".join(map(re.escape, forms)) + r")\b")
+        for i, b in enumerate(blocks):
+            hits = list(pat.finditer(b))
+            for m in hits:
+                tail = re.split(r"(?i)\s+(?:and|&)\s+|[;\u00b7|\u00a6\u2022]|\.(?:\s|$)", b[m.end():])[0]
+                head = " ".join(re.split(r"[;\u00b7|\u00a6\u2022:]|\.(?:\s|$)", b[:m.start()])[-1].split()[-3:])
+                out.append(name + tail)
+                if re.search(r"(?i)neurologist", head):
+                    out.append(head + " " + name)
+            if hits:
+                bare = re.sub(r"(?i)\b(" + "|".join(map(re.escape, forms)) + r")\b|\b(DO|MD|MS|MSc|PhD|MPH|MBBS|ORCID)\b|[\d\-,.\s\u00b9\u00b2\u00b3\u2070-\u2079\u00a6]", "", b)
+                if not bare and i + 1 < len(blocks) and len(blocks[i + 1].split()) <= 6:
+                    out.append(blocks[i + 1])
     return out
 
 
@@ -1529,17 +1564,34 @@ class TestPublisherIdentity(unittest.TestCase):
         # Neurology" or list a co-author's own department; the check is on the people, not topics.
         for f in HTML_FILES:
             raw = read(f)
-            for block in person_blocks(raw):
-                self.assertNotRegex(block, SPECIALTY, f"{rel(f)} states a specialty the owner has not confirmed: {block[:120]!r}")
+            for claim in specialty_claims(raw):
+                self.assertNotRegex(claim, SPECIALTY, f"{rel(f)} states a specialty the owner has not confirmed (add it to MASTHEAD_SPECIALTIES only once they confirm it): {claim[:120]!r}")
             for name, inst in re.findall(r'(?is)<meta\s+name="citation_author"\s+content="([^"]*)"\s*/?>\s*<meta\s+name="citation_author_institution"\s+content="([^"]*)"', raw):
-                if is_masthead_person(unescape(name)):
+                if is_masthead_person(unescape(name)) and not any(n.split()[-1] in name for n in MASTHEAD_SPECIALTIES):
                     self.assertNotRegex(inst, SPECIALTY, f"{rel(f)} gives {name} a specialty the owner has not confirmed")
             for block in parse(f).jsonld:
                 for person in jsonld_people(json.loads(block) if isinstance(block, str) else block):
                     self.assertNotIn("jobTitle", person, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
-                    if is_masthead_person(str(person.get("name", ""))):
+                    if is_masthead_person(str(person.get("name", ""))) and person.get("name") not in MASTHEAD_SPECIALTIES:
                         self.assertNotRegex(json.dumps(person), SPECIALTY, f"{rel(f)} JSON-LD states a specialty the owner has not confirmed")
                 self.assertNotIn("jobTitle", block, f"{rel(f)} JSON-LD states a job title the owner has not confirmed")
+
+    def test_specialty_check_reads_each_persons_own_clause(self):
+        honest = ['<pre class="cite">Singhal, P. (2026). A neurological examination simulator. Augmented Intelligence, 1.</pre>',
+                  '<li><a href="/a">Teaching the neurological exam</a> <span class="byline">Pulkit Singhal, DO, MS \u00b7 2026-11-15</span></li>',
+                  '<p class="authors">Pulkit Singhal, DO, MS\u00b9 and Jane Roe, MD\u00b2<br><span>\u00b9 Auggie Health Inc. \u00b2 Department of Neurology, Example University</span></p>',
+                  '<p>Singhal P, Jindal P. Neurology teaching with simulators. JAMA Neurol. 2026;83:1-9.</p>',
+                  '<p>[9] Jindal P, Singhal P. Simulated stroke codes. JAMA Neurology. 2026.</p>',
+                  '<p class="authors">Pulkit Singhal, DO, MS\u00b9, Jane Roe, MD\u00b2</p><p>\u00b2 Department of Neurology, UNMC</p>',
+                  '<li><a href="/b">Neurological examination findings in simulated patients</a> <span class="byline">Parul Jindal \u00b7 2026-12-20</span></li>']
+        false = ['<p>Pulkit Singhal, DO, MS, neurologist</p>', '<p>Pulkit Singhal, DO, MS (Neurology)</p>',
+                 '<p>Neurologist Pulkit Singhal</p>', '<p class="authors">Pulkit Singhal, DO, MS</p><p>Neurology attending</p>',
+                 '<p>Dr. Singhal, a neurologist, edits the journal.</p>', '<p>Parul Jindal, Department of Neurology</p>',
+                 '<p>Pulkit Singhal is a board-certified neurologist.</p>']
+        for h in honest:
+            self.assertEqual([c for c in specialty_claims(h) if SPECIALTY.search(c)], [], h)
+        for h in false:
+            self.assertTrue(any(SPECIALTY.search(c) for c in specialty_claims(h)), h)
 
     def test_feed_author_matches_article(self):
         feed = read(os.path.join(ROOT, "feed.xml"))

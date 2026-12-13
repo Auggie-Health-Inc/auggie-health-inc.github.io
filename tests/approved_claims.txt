@@ -485,6 +485,7 @@ Augmented Intelligence Auggie Health Inc. CC BY 4.0
 board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it.
 [not-universal-reviewed] Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
 Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists.
+Give a masthead person a specialty (in a byline, role line, card or JSON-LD) only after adding it to `MASTHEAD_SPECIALTIES` once they confirm it.
 
 # ---- Merged from main (Pulkit's PRs #4 to #6: indexing goals, Buttondown signup, DOI workflow), 2026-12-11 ----
 [not-universal-doi] DOI registration workflow
