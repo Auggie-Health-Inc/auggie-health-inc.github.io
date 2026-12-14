@@ -12,7 +12,6 @@
 [not-universal-doi] Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
 [not-universal-doi] Any page may show the journal's own DOI.
 [not-universal-doi] Crossref membership is active (publisher DOI prefix 10.84068).
-[not-universal-doi] No journal-title or article DOI has been registered;
 no ISSN has been assigned.
 [not-universal-doi] Run the Crossref-readiness checks before every change:
 [not-universal-doi] After an actual registration, verify DOI resolution before publishing its citation metadata or link.
@@ -25,9 +24,7 @@ ISSN not yet assigned
 [not-universal-reviewed] Read Follow Aims & Scope Peer Review Submit
 It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited.
 [not-universal-doi] The assigned publisher DOI prefix is 10.84068.
-[not-universal-doi] The journal and its first article do not yet have registered DOIs.
 [not-universal-reviewed] See our Aims & Scope, Editorial & Peer-Review Policy, and Author Guidelines.
-[not-universal-doi] DOI registration: not yet completed
 Preservation: the public Git repository holds the version history of every article, but it is not an independent archive.
 A dedicated long-term archiving service is not yet in place;
 [not-universal-doi] Auggie Health Inc. is a Crossref member.
@@ -42,8 +39,6 @@ Augmented Intelligence ISSN not yet assigned Open access
 [not-universal-doi] https://doi.org/10.2196/79091 [2] Li D, Lutfi SL.
 [not-universal-doi] https://doi.org/10.1038/ s41746-025-01670-7 [5] Park JS, O'Brien JC, Cai CJ, Morris MR, Liang P, Bernstein MS.
 [not-universal-doi] https://doi.org/10.1145/3586183.3606763 [6] Rothkopf R, Zeng HT, Santolucito M.
-[not-universal-doi] Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI not yet registered.
-[not-universal-doi] Use the permalink above to cite this article until its DOI is registered.
 [not-universal-reviewed] Review status: Not yet peer reviewed.
 [not-universal-doi] https://doi.org/10.2196/79091
 [not-universal-doi] https://doi.org/10.2196/79039
@@ -52,7 +47,6 @@ Augmented Intelligence ISSN not yet assigned Open access
 [not-universal-doi] https://doi.org/10.1145/3586183.3606763
 
 # articles/deterministic-clinical-simulation-llm-narration/index.html
-[not-universal-doi] DOI not yet registered.
 [not-universal-doi] a href=https://doi.org/10.2196/79091
 [not-universal-doi] a href=https://doi.org/10.2196/79039
 [not-universal-doi] a href=https://doi.org/10.1038/s43856-025-01021-3
@@ -93,30 +87,22 @@ If an article must be retracted or withdrawn, its landing page stays online with
 
 # index.html
 [not-universal-doi] Our publisher is a Crossref member;
-[not-universal-doi] individual DOIs are not yet registered.
 The journal as a citable network
-[not-universal-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable.
 [not-universal-doi] DOI planned
-[not-universal-doi] [not-universal-reviewed] The journal plans to register DOIs for articles and eligible named open reviews.
-None are registered yet.
 [not-universal-reviewed] Not yet peer reviewed
 [not-universal-reviewed] We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
 [not-universal-doi] Crossref membership active
 [not-universal-doi] Crossref assigned our publisher the DOI prefix 10.84068.
-[not-universal-doi] This is not an article DOI.
-Use the article permalink until registration is complete.
 [not-universal-reviewed] Review designed to be citable
 [not-universal-doi] [not-universal-reviewed] Opt-in open peer review: a reviewer's named critique can be published alongside the article, and may receive its own DOI after registration.
 Membership is invite-and-accept - a name appears here only after that person agrees to serve.
 Editorial Board member
 [not-universal-reviewed] Read the editorial & peer-review policy →
-[not-universal-doi] DOI registration planned
 [not-universal-reviewed] Opt-in open peer review, designed to be citable.
 [not-universal-reviewed] A sharp public review builds the reviewer's own record.
 [not-universal-reviewed] Reviewer of record Seat open
 
 # llms.txt
-[not-universal-doi] The journal and first article do not yet have registered DOIs.
 [not-universal-reviewed] - [Editorial & Peer-Review Policy](https://auggie-health-inc.github.io/editorial-policy.html)
 # Masthead, repository, disclosure and stylesheet lines (round 10 terms)
 Editorial Board: Parul Jindal, MD
@@ -194,7 +180,6 @@ Open access: every article is published open access under a Creative Commons Att
 authors retain copyright.
 
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
-CC BY 4.0 RESEARCH ARTICLE The simulator owns truth, the model only narrates: an eventsourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS Augmented Intelligence, Vol.
 Large language models (LLMs) are being rapidly adopted as virtual patients and conversational tutors in clinical education.
 In the common design, the model itself holds the patient's state and improvises the clinical facts of the case.
 Because LLMs hallucinate, this places fabricated clinical facts directly into the authoritative record a learner reasons against - a safety and validity problem that prompt engineering alone cannot close.
@@ -307,7 +292,6 @@ meta name=DC.publisher content=Auggie Health Inc.
 meta name=DC.rights content=https://creativecommons.org/licenses/by/4.0/
 meta name=DC.type content=text
 script type=application/ld+json
-@context: https://schema.org, @type: ScholarlyArticle, headline: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, name: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, datePublished: 2026-11-15, inLanguage: en, license: https://creativecommons.org/licenses/by/4.0/, url: https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html, keywords: large language models, clinical simulation, medical education, event sourcing, hallucination, virtual patients, AI safety
 
 # author-guidelines.html
 Author Guidelines - Augmented Intelligence
@@ -432,8 +416,6 @@ text style=fill:#8a8372
 input type=email name=email inputmode=email autocomplete=email placeholder=you@example.com
 button type=submit
 p style=margin-top:1.4rem
-time datetime=2026-12-10
-a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/
 
 # llms.txt
 Published by Auggie Health Inc.
@@ -469,7 +451,6 @@ They need `pdftotext`, `pdfinfo` (poppler), `tesseract` and Pillow (for example 
 author: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
 affiliation: @type: Organization, name: Auggie Health Inc., Omaha, Nebraska, USA
 publisher: @type: Organization, name: Auggie Health Inc.
-isPartOf: @type: Periodical, name: Augmented Intelligence
 location: @type: Place, name: Omaha, Nebraska, USA
 mainEntity: @type: Periodical, name: Augmented Intelligence, alternateName: Augment.
 editor: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
@@ -522,8 +503,6 @@ Buttondown handles signups.
 If the form doesn’t open, sign up on Buttondown.
 Prefer a feed reader?
 Follow the journal feed.
-Site version 1.0.3
-Last published Dec 10, 2026
 section aria-labelledby=indexing-heading
 a href=https://scholar.google.com/intl/en/scholar/inclusion.html
 a href=https://www.loc.gov/issn/faq/
@@ -544,3 +523,118 @@ U.S. ISSN guidance
 
 # ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
 [not-universal-reviewed] recent scoping reviews catalog dozens of such systems [1,2].
+
+
+# Merged from main on Dec 14, 2026: journal DOI 10.84068/augintell and article DOI 10.84068/augintell.2026.001
+# are registered (Crossref records created 2026-12-14, checked at api.crossref.org); app launcher and
+# release badge wording is the owner's own, from his merged PRs #7-#13.
+# README.md
+[not-universal-doi] The [journal DOI](https://doi.org/10.84068/augintell) and the [inaugural article](articles/deterministic-clinical-simulation-llm-narration/index.html)'s [DOI](https://doi.org/10.84068/augintell.2026.001) are registered.
+Auggie apps launcher release smoke
+On a candidate checkout, serve the root with `python3 -m http.server 18862 --bind 127.0.0.1`, then run `node scripts/smoke_launcher.mjs` using an installed Playwright.
+`PLAYWRIGHT_MODULE` can point to an existing installation and `CHROMIUM_PATH` to an installed Chromium/Chrome.
+The smoke checks desktop and two phone widths, the five journal navigation surfaces, approved product URLs, the circular 44 px trigger, focus and tap behavior, and a no-JavaScript fallback.
+After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-health-inc.github.io/` and `SCREENSHOT_DIR=<private output folder>`.
+Record the successful Pages revision and capture the actual production page with the launcher open at 1440 px and 390 px.
+[not-universal-reviewed] Browser screenshots from the local candidate are previews, not evidence of deployment.
+Do not regenerate article PDFs or change research content as part of a launcher-only release.
+# about.html
+Auggie apps
+BuddyStudy with your own notes
+EpiphanyStudy notes for iOS
+HealerExplore clinical tools
+HomeHousehold sign-in
+JournalRead Augmented Intelligence
+LabsExplore and run studies
+Lumen3D anatomy
+OddsballExplore evidence and odds
+Previous verified pub Dec 14, 2026, 01:54 UTC
+[not-universal-doi] The journal and its first article now have registered DOIs.
+[not-universal-doi] Journal DOI: https://doi.org/10.84068/augintell
+summary aria-label=Auggie apps title=Auggie apps
+svg aria-hidden=true
+nav aria-label=Auggie apps
+a href=https://auggiehealth.us/
+svg aria-hidden=true focusable=false stroke-linecap=round stroke-linejoin=round
+a href=https://apps.apple.com/us/app/auggie-epiphany/id6743134418
+a href=https://healer.auggiehealth.info/
+a href=https://home.auggiehealth.info/
+a href=https://auggie-health-inc.github.io/ aria-current=true
+a href=https://labs.auggiehealth.info/
+a href=https://lumen-anatomy.pulkit986436.chatgpt.site/
+a href=https://oddsball.club/
+a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/ aria-label=Version 1.0.9 changelog
+time datetime=2026-12-14T01:54:29Z title=2026-12-14T01:54:29Z
+[not-universal-doi] a href=https://doi.org/10.84068/augintell
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
+CC BY 4.0 v1.0.9
+Previous verified pub Dec 14, 2026, 01:54 UTC RESEARCH ARTICLE The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS Augmented Intelligence, Vol.
+[not-universal-doi] Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI https://doi.org/10.84068/augintell.2026.001 CITE AS Singhal, P.
+https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/
+[not-universal-doi] https://doi.org/10.84068/augintell.2026.001
+# articles/deterministic-clinical-simulation-llm-narration/index.html
+[not-universal-doi] DOI https://doi.org/10.84068/augintell.2026.001
+meta name=citation_doi content=10.84068/augintell.2026.001
+[not-universal-doi] meta name=DC.identifier content=https://doi.org/10.84068/augintell.2026.001
+[not-universal-doi] @context: https://schema.org, @type: ScholarlyArticle, headline: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, name: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, datePublished: 2026-11-15, inLanguage: en, identifier: https://doi.org/10.84068/augintell.2026.001, license: https://creativecommons.org/licenses/by/4.0/, url: https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html, keywords: large language models, clinical simulation, medical education, event sourcing, hallucination, virtual patients, AI safety
+[not-universal-doi] isPartOf: @type: Periodical, name: Augmented Intelligence, identifier: https://doi.org/10.84068/augintell
+[not-universal-doi] a href=https://doi.org/10.84068/augintell.2026.001
+# assets/auggie-apps.css
+z-index: 15
+# assets/auggie-apps.js
+use strict
+.auggie-apps-panel a
+# assets/journal-release.js
+just now
+Last-Modified
+/deployments/ /statuses
+Match the served Pages generation, not an unrelated newer deployment.
+Last pub
+Keep the precisely dated prior verified publication instead of guessing.
+# auggie-apps.v1.json
+version: 1, columns: 3, app_capacity: 9
+apps: id: buddy, label: Buddy, icon: chat, url: https://auggiehealth.us/, audience: public
+apps: id: epiphany, label: Epiphany, icon: notebook, url: https://apps.apple.com/us/app/auggie-epiphany/id6743134418, audience: public
+apps: id: healer, label: Healer, icon: heart-pulse, url: https://healer.auggiehealth.info/, audience: public
+apps: id: home, label: Home, icon: house, url: https://home.auggiehealth.info/, audience: public
+apps: id: journal, label: Journal, icon: book-open, url: https://auggie-health-inc.github.io/, audience: public
+apps: id: labs, label: Labs, icon: flask, url: https://labs.auggiehealth.info/, audience: public
+apps: id: lumen, label: Lumen, icon: cube, url: https://lumen-anatomy.pulkit986436.chatgpt.site/, audience: public
+apps: id: oddsball, label: Oddsball, icon: dice, url: https://oddsball.club/, audience: public
+# index.html
+[not-universal-doi] Journal DOI.
+[every-article-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles with registered DOIs, and named open reviews designed to be citable.
+[not-universal-doi] DOI registered
+[not-universal-doi] The journal and first article have registered DOIs.
+[not-universal-doi] [not-universal-reviewed] Eligible named open reviews may receive their own DOIs later.
+[not-universal-doi] Article DOI
+[not-universal-doi] Use the registered article DOI when citing the inaugural article.
+[not-universal-doi] Journal and inaugural article DOIs registered
+# scripts/smoke_launcher.mjs
+Playwright smoke for the candidate or the live Journal.
+summary[aria-label="Auggie apps"]
+a > svg.auggie-app-icon
+Study notes for iOS
+/journal-launcher- .png
+Passed launcher smoke at px (5 routes)
+Passed native no-JavaScript toggle with manifest-matched local links
+# scripts/smoke_release.mjs
+1 minute ago
+3 minutes ago
+59 minutes ago
+1 hour ago
+1 day ago
+2 days ago
+6 days ago
+1 week ago
+1 year ago
+2 years ago
+Mon, 14 Dec 2026 01:56:55 GMT
+Access-Control-Allow-Origin
+Version changelog
+[not-universal-doi] main a[href="https://doi.org/10.84068/augintell"]
+[not-universal-doi] Journal DOI not visible
+[not-universal-doi] Article DOI not visible
+Previous verified pub
+.journal-release time
+: 18 route/width checks plus relative-age boundaries

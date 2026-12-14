@@ -5,17 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About — Augmented Intelligence</title>
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/auggie-apps.css">
+<script src="/assets/auggie-apps.js" defer></script>
+<script src="/assets/journal-release.js" defer></script>
 </head>
 <body>
 <div class="topline"></div>
 <header class="site">
   <div class="mast-row">
     <a href="/" class="brand">Augmented Intelligence</a>
-    <div class="mast-meta">
-      ISSN not yet assigned<br>
-      Open access · CC BY 4.0
+    <div class="mast-actions">
+      <div class="mast-meta">
+        ISSN not yet assigned<br>
+        Open access · CC BY 4.0
+      </div>
+      <details class="auggie-apps">
+        <summary aria-label="Auggie apps" title="Auggie apps">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/>
+            <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+            <circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/>
+          </svg>
+        </summary>
+        <nav class="auggie-apps-panel" aria-label="Auggie apps">
+          <p>Auggie apps</p>
+          <a href="https://auggiehealth.us/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h-4l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><path d="M20 8a2 2 0 0 1 1 1.7V16a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg>
+            <span class="auggie-app-copy"><strong>Buddy</strong><span class="auggie-app-description">Study with your own notes</span></span>
+          </a>
+          <a href="https://apps.apple.com/us/app/auggie-epiphany/id6743134418">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6M8 4v16M15.5 3l1.3 3.2L20 7.5l-3.2 1.3-1.3 3.2-1.3-3.2L11 7.5l3.2-1.3 1.3-3.2Z"/></svg>
+            <span class="auggie-app-copy"><strong>Epiphany</strong><span class="auggie-app-description">Study notes for iOS</span></span>
+          </a>
+          <a href="https://healer.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0L12 8l-2-2.2a4.8 4.8 0 0 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/><path d="M7 12h2.5l1.4-2.5 2 5 1.5-2.5H17"/></svg>
+            <span class="auggie-app-copy"><strong>Healer</strong><span class="auggie-app-description">Explore clinical tools</span></span>
+          </a>
+          <a href="https://home.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg>
+            <span class="auggie-app-copy"><strong>Home</strong><span class="auggie-app-description">Household sign-in</span></span>
+          </a>
+          <a href="https://auggie-health-inc.github.io/" aria-current="true">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a7 7 0 0 0-5-2H3v14h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4V4h-4a7 7 0 0 0-5 2Zm0 0v14"/></svg>
+            <span class="auggie-app-copy"><strong>Journal</strong><span class="auggie-app-description">Read Augmented Intelligence</span></span>
+          </a>
+          <a href="https://labs.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v6l-5 8.5A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-3.5L14 9V3M8 15h8"/><circle cx="11" cy="17.8" r=".5" fill="currentColor"/></svg>
+            <span class="auggie-app-copy"><strong>Labs</strong><span class="auggie-app-description">Explore and run studies</span></span>
+          </a>
+          <a href="https://lumen-anatomy.pulkit986436.chatgpt.site/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+            <span class="auggie-app-copy"><strong>Lumen</strong><span class="auggie-app-description">3D anatomy</span></span>
+          </a>
+          <a href="https://oddsball.club/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01m7 0h.01M12 12h.01m-3.52 3.5h.01m7 0h.01" stroke-width="2.7"/></svg>
+            <span class="auggie-app-copy"><strong>Oddsball</strong><span class="auggie-app-description">Explore evidence and odds</span></span>
+          </a>
+        </nav>
+      </details>
     </div>
   </div>
+  <p class="journal-release"><a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/" aria-label="Version 1.0.9 changelog">v1.0.9</a> · <span class="journal-release-time"><span>Previous verified pub </span><time datetime="2026-12-14T01:54:29Z" title="2026-12-14T01:54:29Z">Dec 14, 2026, 01:54 UTC</time></span></p>
   <nav class="pages">
     <a href="/#read">Read</a>
     <a href="/#follow">Follow</a>
@@ -26,13 +76,13 @@
 </header>
 <main class="page">
   <h1 id="about">About</h1>
-<p><em>Augmented Intelligence</em> is an open-access scholarly journal published by <strong>Auggie Health Inc.</strong> (Omaha, Nebraska). It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited. Auggie Health Inc. is a Crossref member. The assigned publisher DOI prefix is 10.84068. The journal and its first article do not yet have registered DOIs.</p>
+<p><em>Augmented Intelligence</em> is an open-access scholarly journal published by <strong>Auggie Health Inc.</strong> (Omaha, Nebraska). It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited. Auggie Health Inc. is a Crossref member. The assigned publisher DOI prefix is 10.84068. The journal and its first article now have registered DOIs.</p>
 <p>Our premise is in the name: the strongest work now comes from humans and machines working together, with a human accountable for every claim and the AI assistance disclosed in the open. See our <a href="/aims-and-scope.html">Aims &amp; Scope</a>, <a href="/editorial-policy.html">Editorial &amp; Peer-Review Policy</a>, and <a href="/author-guidelines.html">Author Guidelines</a>.</p>
 <h2 id="masthead">Masthead</h2>
 <p><strong>Publisher:</strong> Auggie Health Inc. (a Delaware corporation), Omaha, Nebraska, USA</p>
 <p><strong>Founding Editor:</strong> Pulkit Singhal, DO, MS · <a href="https://orcid.org/0009-0009-4335-6035">ORCID 0009-0009-4335-6035</a></p>
 <p><strong>Editorial Board:</strong> Parul Jindal, MD · <a href="https://orcid.org/0009-0002-2308-0456">ORCID 0009-0002-2308-0456</a>. Further seats are open; a name appears only after that person agrees to serve.</p>
-<p><strong>ISSN:</strong> not yet assigned · <strong>DOI registration:</strong> not yet completed · <strong>Licence:</strong> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, authors retain copyright.</p>
+<p><strong>ISSN:</strong> not yet assigned · <strong>Journal DOI:</strong> <a href="https://doi.org/10.84068/augintell">https://doi.org/10.84068/augintell</a> · <strong>Licence:</strong> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, authors retain copyright.</p>
 <p><strong>Contact:</strong> email the editor at <a href="mailto:pulkit@auggiehealth.us">pulkit@auggiehealth.us</a>, or raise questions, corrections and complaints on the journal's <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues">public issue tracker</a>.</p>
 <p><strong>Fees:</strong> none at present. The journal currently charges authors no submission or publication fees, and readers pay nothing to read or reuse articles. Any change will be announced on this page before it applies.</p>
 <p><strong>Source and version history:</strong> every page and article is kept in a <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io">public repository</a>.</p>

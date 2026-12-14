@@ -50,17 +50,67 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/auggie-apps.css">
+<script src="/assets/auggie-apps.js" defer></script>
+<script src="/assets/journal-release.js" defer></script>
 </head>
 <body>
 <div class="topline"></div>
 <header class="site">
   <div class="mast-row">
     <a href="/" class="brand">Augmented Intelligence</a>
-    <div class="mast-meta">
-      ISSN not yet assigned<br>
-      Open access · CC BY 4.0
+    <div class="mast-actions">
+      <div class="mast-meta">
+        ISSN not yet assigned<br>
+        Open access · CC BY 4.0
+      </div>
+      <details class="auggie-apps">
+        <summary aria-label="Auggie apps" title="Auggie apps">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/>
+            <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+            <circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/>
+          </svg>
+        </summary>
+        <nav class="auggie-apps-panel" aria-label="Auggie apps">
+          <p>Auggie apps</p>
+          <a href="https://auggiehealth.us/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h-4l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><path d="M20 8a2 2 0 0 1 1 1.7V16a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg>
+            <span class="auggie-app-copy"><strong>Buddy</strong><span class="auggie-app-description">Study with your own notes</span></span>
+          </a>
+          <a href="https://apps.apple.com/us/app/auggie-epiphany/id6743134418">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6M8 4v16M15.5 3l1.3 3.2L20 7.5l-3.2 1.3-1.3 3.2-1.3-3.2L11 7.5l3.2-1.3 1.3-3.2Z"/></svg>
+            <span class="auggie-app-copy"><strong>Epiphany</strong><span class="auggie-app-description">Study notes for iOS</span></span>
+          </a>
+          <a href="https://healer.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0L12 8l-2-2.2a4.8 4.8 0 0 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/><path d="M7 12h2.5l1.4-2.5 2 5 1.5-2.5H17"/></svg>
+            <span class="auggie-app-copy"><strong>Healer</strong><span class="auggie-app-description">Explore clinical tools</span></span>
+          </a>
+          <a href="https://home.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg>
+            <span class="auggie-app-copy"><strong>Home</strong><span class="auggie-app-description">Household sign-in</span></span>
+          </a>
+          <a href="https://auggie-health-inc.github.io/" aria-current="true">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a7 7 0 0 0-5-2H3v14h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4V4h-4a7 7 0 0 0-5 2Zm0 0v14"/></svg>
+            <span class="auggie-app-copy"><strong>Journal</strong><span class="auggie-app-description">Read Augmented Intelligence</span></span>
+          </a>
+          <a href="https://labs.auggiehealth.info/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v6l-5 8.5A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-3.5L14 9V3M8 15h8"/><circle cx="11" cy="17.8" r=".5" fill="currentColor"/></svg>
+            <span class="auggie-app-copy"><strong>Labs</strong><span class="auggie-app-description">Explore and run studies</span></span>
+          </a>
+          <a href="https://lumen-anatomy.pulkit986436.chatgpt.site/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+            <span class="auggie-app-copy"><strong>Lumen</strong><span class="auggie-app-description">3D anatomy</span></span>
+          </a>
+          <a href="https://oddsball.club/">
+            <svg class="auggie-app-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01m7 0h.01M12 12h.01m-3.52 3.5h.01m7 0h.01" stroke-width="2.7"/></svg>
+            <span class="auggie-app-copy"><strong>Oddsball</strong><span class="auggie-app-description">Explore evidence and odds</span></span>
+          </a>
+        </nav>
+      </details>
     </div>
   </div>
+  <p class="journal-release"><a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/" aria-label="Version 1.0.9 changelog">v1.0.9</a> · <span class="journal-release-time"><span>Previous verified pub </span><time datetime="2026-12-14T01:54:29Z" title="2026-12-14T01:54:29Z">Dec 14, 2026, 01:54 UTC</time></span></p>
   <nav class="pages">
     <a href="#read" class="active" aria-current="page">Read</a>
     <a href="#follow">Follow</a>
@@ -79,12 +129,12 @@
     <div class="hero-copy">
       <p class="eyebrow">A journal for human + AI collaboration</p>
       <h1>The work becomes a <em>citable network</em>.</h1>
-      <p class="lede">Augmented Intelligence publishes rigorous, concise work on how artificial intelligence augments professional judgment in medicine, clinical operations and research. Open access, with human oversight. Our publisher is a Crossref member; individual DOIs are not yet registered.</p>
+      <p class="lede">Augmented Intelligence publishes rigorous, concise work on how artificial intelligence augments professional judgment in medicine, clinical operations and research. Open access, with human oversight. Our publisher is a Crossref member. <a href="https://doi.org/10.84068/augintell">Journal DOI</a>.</p>
     </div>
     <figure class="figure">
       <svg viewBox="0 0 600 450" role="img" aria-labelledby="gt gd" preserveAspectRatio="xMidYMid meet">
         <title id="gt">The journal as a citable network</title>
-        <desc id="gd">A central journal node connects authors, editors, readers, articles planned for DOI registration, and named open reviews designed to be citable. The founding editor seat is filled; editorial board seats are open.</desc>
+        <desc id="gd">A central journal node connects authors, editors, readers, articles with registered DOIs, and named open reviews designed to be citable. The founding editor seat is filled; editorial board seats are open.</desc>
         <g>
           <path class="net-edge" d="M300,225 L300,62"/>
           <path class="net-edge" d="M300,225 L150,66"/>
@@ -119,7 +169,7 @@
         <text class="net-label" x="26" y="354">Author</text>
 
         <circle class="net-node" cx="506" cy="142" r="10"/>
-        <text class="net-label" x="506" y="122" text-anchor="middle">Article · DOI planned</text>
+        <text class="net-label" x="506" y="122" text-anchor="middle">Article · DOI registered</text>
 
         <circle class="net-accent" cx="532" cy="296" r="10"/>
         <text class="net-label key" x="532" y="322" text-anchor="middle">Open review · DOI planned</text>
@@ -130,7 +180,7 @@
         <circle class="net-node open" cx="196" cy="414" r="10"/>
         <text class="net-label" x="196" y="440" text-anchor="middle" style="fill:#8a8372">Board seat · open</text>
       </svg>
-      <figcaption>The journal plans to register DOIs for articles and eligible named open reviews. None are registered yet.</figcaption>
+      <figcaption>The journal and first article have registered DOIs. Eligible named open reviews may receive their own DOIs later.</figcaption>
     </figure>
   </section>
 
@@ -141,7 +191,7 @@
     <h2 class="lead-title"><a href="/articles/deterministic-clinical-simulation-llm-narration/index.html">The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation</a></h2>
     <p class="lead-authors">Pulkit Singhal, DO, MS</p>
     <p class="lead-dek">An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates — keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.</p>
-    <p class="lead-meta">Published 2026-11-15 · Not yet peer reviewed · DOI not yet registered</p>
+    <p class="lead-meta">Published 2026-11-15 · Not yet peer reviewed · <a href="https://doi.org/10.84068/augintell.2026.001">Article DOI</a></p>
     <div class="cta-row">
       <a class="btn btn-primary" href="/articles/deterministic-clinical-simulation-llm-narration/index.html">Read the article →</a>
       <a class="btn btn-ghost" href="/articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf">Download PDF</a>
@@ -194,7 +244,7 @@
       <div class="feature">
         <span class="fnum">01</span>
         <h3>Crossref membership active</h3>
-        <p>Every article is openly licensed under CC BY 4.0 — free to read, free to cite, open to search and AI crawlers. Crossref assigned our publisher the DOI prefix <strong>10.84068</strong>. This is not an article DOI. Use the article permalink until registration is complete.</p>
+        <p>Every article is openly licensed under CC BY 4.0 — free to read, free to cite, open to search and AI crawlers. Crossref assigned our publisher the DOI prefix <strong>10.84068</strong>. Use the <a href="https://doi.org/10.84068/augintell.2026.001">registered article DOI</a> when citing the <a href="/articles/deterministic-clinical-simulation-llm-narration/index.html">inaugural article</a>.</p>
       </div>
       <div class="feature">
         <span class="fnum">02</span>
@@ -261,7 +311,7 @@
     <p class="eyebrow">Editorial standards</p>
     <ul class="standards">
       <li>Open access · CC BY 4.0</li>
-      <li>Crossref membership active · DOI registration planned</li>
+      <li>Journal and inaugural article DOIs registered</li>
       <li>Human always in the loop</li>
       <li>Review status stated on every article</li>
       <li>Cite prior art, claim real novelty</li>
@@ -272,7 +322,6 @@
   <footer class="site-footer">
     <div>Auggie Health Inc. · Omaha, Nebraska, USA<br>
       Open access under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. · <a href="https://auggie-health-inc.github.io/feed.xml">RSS</a></div>
-    <div>Site version 1.0.3 · Last published <time datetime="2026-12-10">Dec 10, 2026</time> · <a href="https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/">Changelog</a></div>
     <nav class="fnav">
       <a href="/about.html">About</a>
       <a href="/aims-and-scope.html">Aims &amp; Scope</a>

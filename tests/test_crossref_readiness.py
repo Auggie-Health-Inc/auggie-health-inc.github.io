@@ -27,9 +27,11 @@ CROSSREF_PREFIX = "10.84068"
 # Our DOIs, added only after the deposit is accepted and the DOI resolves, keyed by the page that
 # shows them; that page and its PDF may show only these, plus third-party DOIs:
 # {"articles/<slug>/index.html": ["10.84068/<suffix>", "10.84068/<suffix>.review1"]}
-REGISTERED_ARTICLE_DOIS = {}
+JOURNAL_DOI = "10.84068/augintell"
+INAUGURAL_PATH = "articles/deterministic-clinical-simulation-llm-narration/index.html"
+REGISTERED_ARTICLE_DOIS = {INAUGURAL_PATH: "10.84068/augintell.2026.001"}
 # The journal's own title-level DOI, once registered; any page may show it.
-REGISTERED_JOURNAL_DOI = None  # e.g. "10.84068/augint"
+REGISTERED_JOURNAL_DOI = JOURNAL_DOI
 ISSN = None  # e.g. "1234-5678" once assigned
 # People shown as editors or board members, each added only after they agreed in writing to serve,
 # with their ORCID iD. A board card, a JSON-LD editor or an ORCID for anyone else fails.
@@ -185,6 +187,24 @@ def fragments(t, lines=False):
             s = s.strip()
             if s:
                 yield s
+
+
+def js_fragments(src):
+    """Text a script can put on a page: its string literals and comments. A literal that is a single
+    lower-case token (a selector, MIME type, option name) is code, not wording, unless it is a claim term."""
+    out = []
+    for m in re.finditer(r"//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", src, re.S):
+        t = m.group(0)
+        if t.startswith(("//", "/*")):
+            t = re.sub(r"^\s*(//|/\*+|\*/?)", " ", t.strip("/*"), flags=re.M)
+        else:
+            t = re.sub(r"\$\{[^}]*\}", " ", t[1:-1])
+        t = t.strip()
+        if not re.search(r"[A-Za-z]", t):
+            continue
+        if re.search(r"\s", t) or re.match(r"[A-Z][a-z]", t) or is_claim(t):
+            out.extend(fragments(t))
+    return out
 
 
 def json_people(o, role=None):
@@ -493,6 +513,8 @@ def corpus():
             out.append((rel(f), None, [s for p in json_pieces(json.loads(read(f))) for s in fragments(p)]))
         elif ext == ".css":
             out.append((rel(f), None, [s for p in re.split(r"[;{}]", read(f)) for s in fragments(p)]))
+        elif ext in (".js", ".mjs"):
+            out.append((rel(f), None, js_fragments(read(f))))
         elif ext == ".pdf":
             page = pdf_page.get(f)
             for t in ("pdftotext", "pdfinfo"):
@@ -1444,6 +1466,39 @@ class TestClaimsLedger(unittest.TestCase):
         stale = sorted(line for key, line in approved_claims().items() if key not in used)
         if stale:
             self.fail("approved lines no longer on the site; remove them from tests/approved_claims.txt:\n  " + "\n  ".join(stale))
+
+
+class TestRegisteredInauguralDois(unittest.TestCase):
+    def test_registered_doi_surfaces_match(self):
+        path = os.path.join(ROOT, INAUGURAL_PATH)
+        article_url = f"{SITE}/{INAUGURAL_PATH}"
+        article_doi = REGISTERED_ARTICLE_DOIS[INAUGURAL_PATH]
+        doi_url = f"https://doi.org/{article_doi}"
+        journal_doi_url = f"https://doi.org/{JOURNAL_DOI}"
+        article = parse(path)
+        self.assertEqual([c for n, c in article.meta if n == "citation_doi"], [article_doi])
+        self.assertEqual([c for n, c in article.meta if n == "DC.identifier"], [doi_url])
+        article_ld = next(json.loads(block) for block in article.jsonld
+                          if json.loads(block).get("@type") == "ScholarlyArticle")
+        self.assertEqual(article_ld["identifier"], doi_url)
+        self.assertEqual(article_ld["isPartOf"]["identifier"], journal_doi_url)
+        self.assertEqual(article_ld["url"], article_url)
+        self.assertIn(doi_url, article.hrefs)
+        self.assertIn(article_url, article.hrefs)
+        self.assertIn(doi_url, re.search(r'<pre class="cite">(.*?)</pre>', read(path), re.S)[1])
+        for file in ("index.html", "about.html"):
+            self.assertIn(journal_doi_url, parse(os.path.join(ROOT, file)).hrefs)
+        self.assertIn(doi_url, parse(os.path.join(ROOT, "index.html")).hrefs)
+        for file in ("index.html", "about.html", "llms.txt", "README.md", INAUGURAL_PATH):
+            self.assertNotRegex(visible_text(os.path.join(ROOT, file)), re.compile(
+                r"do not yet have registered DOIs|DOI not yet registered|none are registered yet|DOI registration: not yet completed", re.I))
+
+    def test_atom_preserves_canonical_entry_identity(self):
+        feed = ET.parse(os.path.join(ROOT, "feed.xml")).getroot()
+        entries = feed.findall("{http://www.w3.org/2005/Atom}entry")
+        ids = [entry.findtext("{http://www.w3.org/2005/Atom}id") for entry in entries]
+        self.assertEqual(ids.count(f"{SITE}/{INAUGURAL_PATH}"), 1)
+        self.assertFalse(any("doi.org" in value for value in ids))
 
 
 class TestPdfMatchesPage(unittest.TestCase):

@@ -1,5 +1,5 @@
 # augmented-intelligence
-Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). No journal-title or article DOI has been registered; no ISSN has been assigned.
+Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). The [journal DOI](https://doi.org/10.84068/augintell) and the [inaugural article](articles/deterministic-clinical-simulation-llm-narration/index.html)'s [DOI](https://doi.org/10.84068/augintell.2026.001) are registered. No ISSN has been assigned.
 
 ## Checks
 Run the Crossref-readiness checks before every change:
@@ -30,3 +30,9 @@ The checks read every published file: page source and visible text, every attrib
 3. Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF. Re-run both Crossref and Scholar readiness checks. Registration does not change review status, ISSN status, or inclusion in an index.
 
 Keep Crossref account roles, credential setup, and billing details out of this public repository.
+
+## Auggie apps launcher release smoke
+
+On a candidate checkout, serve the root with `python3 -m http.server 18862 --bind 127.0.0.1`, then run `node scripts/smoke_launcher.mjs` using an installed Playwright. `PLAYWRIGHT_MODULE` can point to an existing installation and `CHROMIUM_PATH` to an installed Chromium/Chrome. The smoke checks desktop and two phone widths, the five journal navigation surfaces, approved product URLs, the circular 44 px trigger, focus and tap behavior, and a no-JavaScript fallback.
+
+After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-health-inc.github.io/` and `SCREENSHOT_DIR=<private output folder>`. Record the successful Pages revision and capture the actual production page with the launcher open at 1440 px and 390 px. Browser screenshots from the local candidate are previews, not evidence of deployment. Do not regenerate article PDFs or change research content as part of a launcher-only release.
