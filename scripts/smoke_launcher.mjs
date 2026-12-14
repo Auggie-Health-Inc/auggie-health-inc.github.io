@@ -6,16 +6,33 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
-const labels = ['Buddy', 'Epiphany', 'Healer', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
+const labels = ['Buddy', 'Epiphany', 'Healer', 'Home', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
 const urls = [
   'https://auggiehealth.us/',
   'https://apps.apple.com/us/app/auggie-epiphany/id6743134418',
   'https://healer.auggiehealth.info/',
+  'https://home.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
   'https://labs.auggiehealth.info/',
   'https://lumen-anatomy.pulkit986436.chatgpt.site/',
   'https://oddsball.club/',
 ];
+const manifestResponse = await fetch(new URL('/auggie-apps.v1.json', base), {
+  headers: { Origin: "https://home.auggiehealth.info" },
+});
+assert.equal(manifestResponse.status, 200);
+assert.match(manifestResponse.headers.get('content-type'), /^application\/json\b/i);
+if (base.protocol === 'https:') {
+  assert.equal(manifestResponse.headers.get('access-control-allow-origin'), '*');
+}
+const manifest = await manifestResponse.json();
+assert.deepEqual(manifest, { version: 1, columns: 3, app_capacity: 9, apps:
+  labels.map((label, i) => ({
+    id: label.toLowerCase(), label,
+    icon: ['chat', 'notebook', 'heart-pulse', 'house', 'book-open', 'flask', 'cube', 'dice'][i],
+    url: urls[i], audience: 'public',
+  })),
+});
 const browser = await playwright[browserName].launch({
   headless: true,
   ...(process.env.CHROMIUM_PATH && browserName === 'chromium'
@@ -85,7 +102,8 @@ try {
   await page.goto(base.href);
   await page.locator('summary[aria-label="Auggie apps"]').click();
   assert.equal(await page.getByRole('navigation', { name: 'Auggie apps' }).isVisible(), true);
-  console.log('Passed native no-JavaScript toggle');
+  assert.deepEqual(await page.getByRole('navigation', { name: 'Auggie apps' }).getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
+  console.log('Passed native no-JavaScript toggle with manifest-matched local links');
 } finally {
   await browser.close();
 }
