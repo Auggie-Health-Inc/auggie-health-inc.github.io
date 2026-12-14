@@ -62,11 +62,12 @@ class TestScholarReadiness(unittest.TestCase):
             self.assertIsNotNone(page)
             sizes={node.attrib["id"]:int(node.attrib["size"]) for node in page.findall("fontspec")}
             first=[("".join(node.itertext()),sizes[node.attrib["font"]]) for node in page.findall("text")]
-            # The title may wrap, so its opening words must sit in the largest text on page one.
+            # The title may wrap over several lines, so its opening words are matched against the largest text on page one, joined.
+            biggest=max(size for _,size in first)
+            joined=" ".join(" ".join(txt for txt,size in first if size==biggest).split())
             opening=" ".join(meta["citation_title"].split()[:4])
-            title_first=[size for txt,size in first if opening in " ".join(txt.split())]
-            self.assertTrue(title_first,"Cannot extract title from first page")
-            self.assertEqual(max(title_first),max(size for _,size in first),"Article title should be the largest text on page one")
+            self.assertTrue(opening in joined or opening in joined.replace("- ","-"),
+                            f"{file}: the title's opening words {opening!r} are not the largest text on page one (found {joined[:80]!r})")
             author=meta["citation_author"]
             surname=author.split(",")[0].strip() if "," in author else author.split()[-1]
             self.assertTrue(any(surname in txt for txt,_ in first),f"{file}: page one must name the author {author}")

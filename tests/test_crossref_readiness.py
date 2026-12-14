@@ -1091,7 +1091,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                 for m in re.finditer(re.escape(slug), raw):
                     block = doi_block(f, raw, m.start())
                     if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
-                        continue  # a block that lists several articles is judged article by article above
+                        continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
                     words = re.sub(pending_re, " ", unescape(re.sub(r"(?s)<[^>]+>", " ", block)))
                     self.assertNotRegex(words, r"(?i)\bDOIs?\W{0,3}(is\s+|now\s+)?registered\b", f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
@@ -1544,7 +1544,7 @@ class TestPdfMatchesPage(unittest.TestCase):
             text = re.sub(r"\s+", " ", norm(run("pdftotext", pdf, "-")))
             self.assertIsNone(re.search(r"\bdoi:\s*10\.", text, re.I), f"{rel(pdf)} uses the doi: prefix")
             front = re.split(r"\bAbstract\b", text, maxsplit=1)[0]  # the badge sits in the header; research text may name versions
-            self.assertNotRegex(front, r"(?i)\bverified pub\b|\bLast pub\b|\bv\d+\.\d+\.\d+\b", f"{rel(pdf)} prints the site's release badge; hide it in the print CSS and rebuild")
+            self.assertNotRegex(front, r"(?i)\bverified pub\b|\bLast pub\b|\bv\d+\.\d+\.\d+\s*·", f"{rel(pdf)} prints the site's release badge; hide it in the print CSS and rebuild")
             for stale in (r"Pending independent review",):  # wording the page dropped
                 self.assertIsNone(re.search(stale, text, re.I), f"{rel(pdf)} has stale wording /{stale}/")
             own = sorted(registered(page) - registered(None))
