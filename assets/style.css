@@ -270,3 +270,4 @@ main.article table,main.page table{display:block;overflow-x:auto;max-width:100%;
   .cta-row .btn{flex:1 1 100%;justify-content:center}
   footer.site-footer{flex-direction:column;gap:1rem}
 }
+.journal-release { margin: .4rem 0 .25rem; font-size: .8rem; color: var(--ink-soft); }
