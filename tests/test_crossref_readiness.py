@@ -921,6 +921,11 @@ OWN_DOI_REGISTERED = (r"(?i)(?:(?:^|[|·•:\n(\[.,;–—-])\s*|\b(?:its|this|t
                       r"(?:article\s+|crossref\s+)?DOI\W{0,3}(?:(?:is|has|was)\s+)?(?:now\s+)?(?:been\s+)?registered\b")
 
 
+# A DOI label shown for an article ("· Article DOI", "DOI:"), unless it says the DOI is still to come. The journal's
+# DOI, "a DOI" and plural "DOIs" in research text are someone else's; lower-case "doi" is a link host.
+DOI_LABEL_NOT_PENDING = (r"(?<!ournal )(?<![Aa] )(?<!\bany )\bDOI\b(?!s)(?!\W{0,3}(?:not yet|pending|planned|to come|will be|to be|after|once|when)\b)")
+
+
 def doi_block(path, raw, pos):
     """The smallest card, list item or feed entry (or, in a text file, paragraph) around pos."""
     if path.endswith((".html", ".xml")):
@@ -1084,6 +1089,7 @@ class TestNoMisrepresentation(unittest.TestCase):
             for label in [rel(a)] + [rel(pdf) for page, pdf in article_pdfs() if page == a]:
                 pending = re.sub(r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b", " ", texts.get(label, ""))
                 self.assertNotRegex(pending, OWN_DOI_REGISTERED, f"{label} says its DOI is registered, but it is not in REGISTERED_ARTICLE_DOIS")
+                self.assertNotRegex(texts.get(label, ""), r"(?i)\barticle DOI\b(?!\W{0,3}(?:not yet|pending|planned|to come|will be|to be)\b)", f"{label} shows an article DOI label, but its DOI is not registered")
         # The same holds where another page lists that article: its card, list item, feed entry or paragraph.
         pending_re = r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b"
         for a in ARTICLES:
@@ -1101,6 +1107,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
                     words = re.sub(pending_re, " ", unescape(re.sub(r"(?s)<[^>]+>", " ", block)))
                     self.assertNotRegex(words, OWN_DOI_REGISTERED, f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
+                    self.assertNotRegex(words, DOI_LABEL_NOT_PENDING, f"{relf} shows a DOI label next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\" or drop the label")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
