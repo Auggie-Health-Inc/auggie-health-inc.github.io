@@ -66,6 +66,10 @@ class TestScholarReadiness(unittest.TestCase):
             biggest=max(size for _,size in first)
             joined=" ".join(" ".join(txt for txt,size in first if size==biggest).split())
             opening=" ".join(meta["citation_title"].split()[:4])
+            # A retitled page needs a rebuilt PDF: build_pdf.py writes the page's title into the PDF's own Title.
+            info=subprocess.run(["pdfinfo",str(pdf)],check=True,capture_output=True,text=True).stdout
+            pdf_title=re.search(r"(?m)^Title:\s*(.*)$",info)
+            self.assertEqual(" ".join((pdf_title[1] if pdf_title else "").split())," ".join(meta["citation_title"].split()),f"{pdf} has another title than its page: rebuild it")
             self.assertTrue(opening in joined or opening in joined.replace("- ","-"),
                             f"{file}: the title's opening words {opening!r} are not the largest text on page one (found {joined[:80]!r})")
             author=meta["citation_author"]
