@@ -922,6 +922,10 @@ DOI_WORD = re.compile(r"(?-i:\bDOIs?\b)|(?i:\bpersistent identifiers?\b|\bregist
 DOI_NOT_YET = re.compile(r"(?i)\b(not|no|pending|planned|will|once|until|after|when|before|awaiting|to be|to come|in progress|journal|journal's)\b")
 
 
+OWN_WORK = re.compile(r"(?i)\b(?:this|our|the)\s+(?:article|paper|manuscript|study|work|preprint)\b|\b(?:its|it|we)\b")
+OTHER_REGISTRY = re.compile(r"(?i)\b(?:DataCite|Zenodo|figshare|Dryad|OSF|PhysioNet|Mendeley Data|Software Heritage)\b")
+
+
 def own_doi_claims(text):
     """Clauses that show or claim a DOI for the article, unless they say it is still to come or name the journal's."""
     clauses = [c.strip() for c in re.split(r"[.;|·•\n]+", text) if c.strip()]
@@ -1130,9 +1134,14 @@ class TestNoMisrepresentation(unittest.TestCase):
                     block = doi_block(f, raw, m.start())
                     if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
-                    # A feed entry's summary or content is the abstract, research text the ledger reads instead.
+                    # A feed entry's summary or content is the abstract, research text that may truly say another
+                    # work's DOI is registered: there only a clause about this work counts ("its", "this paper",
+                    # "our article") that names no other registry (DataCite, Zenodo, ...).
+                    summaries = " \n ".join(x[1] for x in re.findall(r"(?s)<(summary|content)\b[^>]*>(.*?)</\1>", block))
                     block = re.sub(r"(?s)<(summary|content)\b.*?</\1>", " ", block)
                     bad = own_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", block)))
+                    bad += [c for c in own_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", unescape(summaries))))
+                            if OWN_WORK.search(c) and not OTHER_REGISTRY.search(c)]
                     self.assertEqual(bad, [], f"{relf} shows or claims a DOI next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\"")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
