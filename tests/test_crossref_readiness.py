@@ -1070,6 +1070,30 @@ class TestNoMisrepresentation(unittest.TestCase):
             for label, text in texts.items():
                 self.assertNotRegex(text, "(?i)" + "|".join(stale), f"{label} still says no DOI is registered")
         done = [a for a in ARTICLES if registered(a) - registered(None)]
+        for a in ARTICLES:
+            if a in done:
+                continue
+            # An approval for another article's "DOI registered" label must not carry over to this one.
+            for label in [rel(a)] + [rel(pdf) for page, pdf in article_pdfs() if page == a]:
+                pending = re.sub(r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b", " ", texts.get(label, ""))
+                self.assertNotRegex(pending, r"(?i)\bDOIs?\W{0,3}(is\s+|now\s+)?registered\b", f"{label} says its DOI is registered, but it is not in REGISTERED_ARTICLE_DOIS")
+        # The same holds where another page lists that article: its card, list item, feed entry or paragraph.
+        pending_re = r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b"
+        for a in ARTICLES:
+            if a in done:
+                continue
+            slug = "articles/" + os.path.basename(os.path.dirname(a)) + "/"
+            for f in FILES:
+                relf = rel(f).replace(os.sep, "/")
+                if relf.startswith(slug) or not f.endswith((".html", ".xml", ".txt", ".md")):
+                    continue
+                raw = read(f)
+                for m in re.finditer(re.escape(slug), raw):
+                    block = doi_block(f, raw, m.start())
+                    if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
+                        continue  # a block that lists several articles is judged article by article above
+                    words = re.sub(pending_re, " ", unescape(re.sub(r"(?s)<[^>]+>", " ", block)))
+                    self.assertNotRegex(words, r"(?i)\bDOIs?\W{0,3}(is\s+|now\s+)?registered\b", f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
@@ -1472,7 +1496,8 @@ class TestRegisteredInauguralDois(unittest.TestCase):
     def test_registered_doi_surfaces_match(self):
         path = os.path.join(ROOT, INAUGURAL_PATH)
         article_url = f"{SITE}/{INAUGURAL_PATH}"
-        article_doi = REGISTERED_ARTICLE_DOIS[INAUGURAL_PATH]
+        v = REGISTERED_ARTICLE_DOIS[INAUGURAL_PATH]   # a string or, as the README allows, a list
+        article_doi = v if isinstance(v, str) else v[0]
         doi_url = f"https://doi.org/{article_doi}"
         journal_doi_url = f"https://doi.org/{JOURNAL_DOI}"
         article = parse(path)
@@ -1491,7 +1516,15 @@ class TestRegisteredInauguralDois(unittest.TestCase):
         self.assertIn(doi_url, parse(os.path.join(ROOT, "index.html")).hrefs)
         for file in ("index.html", "about.html", "llms.txt", "README.md", INAUGURAL_PATH):
             self.assertNotRegex(visible_text(os.path.join(ROOT, file)), re.compile(
-                r"do not yet have registered DOIs|DOI not yet registered|none are registered yet|DOI registration: not yet completed", re.I))
+                r"do not yet have registered DOIs|none are registered yet|DOI registration: not yet completed", re.I))
+        # "DOI not yet registered" stays honest for a later article, so it is banned only where the inaugural article is meant.
+        self.assertNotRegex(visible_text(path), r"(?i)DOI not yet registered")
+        slug = os.path.dirname(INAUGURAL_PATH) + "/"
+        for file in ("index.html", "about.html", "llms.txt", "README.md"):
+            raw = read(os.path.join(ROOT, file))
+            for m in re.finditer(re.escape(slug), raw):
+                block = doi_block(file, raw, m.start()) or ""
+                self.assertNotRegex(unescape(re.sub(r"(?s)<[^>]+>", " ", block)), r"(?i)DOI not yet registered", f"{file} says the inaugural article's DOI is not yet registered")
 
     def test_atom_preserves_canonical_entry_identity(self):
         feed = ET.parse(os.path.join(ROOT, "feed.xml")).getroot()
@@ -1510,6 +1543,8 @@ class TestPdfMatchesPage(unittest.TestCase):
         for page, pdf in article_pdfs():
             text = re.sub(r"\s+", " ", norm(run("pdftotext", pdf, "-")))
             self.assertIsNone(re.search(r"\bdoi:\s*10\.", text, re.I), f"{rel(pdf)} uses the doi: prefix")
+            front = re.split(r"\bAbstract\b", text, maxsplit=1)[0]  # the badge sits in the header; research text may name versions
+            self.assertNotRegex(front, r"(?i)\bverified pub\b|\bLast pub\b|\bv\d+\.\d+\.\d+\b", f"{rel(pdf)} prints the site's release badge; hide it in the print CSS and rebuild")
             for stale in (r"Pending independent review",):  # wording the page dropped
                 self.assertIsNone(re.search(stale, text, re.I), f"{rel(pdf)} has stale wording /{stale}/")
             own = sorted(registered(page) - registered(None))

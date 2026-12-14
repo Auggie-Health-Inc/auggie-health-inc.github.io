@@ -567,10 +567,7 @@ a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/
 time datetime=2026-12-14T01:54:29Z title=2026-12-14T01:54:29Z
 [not-universal-doi] a href=https://doi.org/10.84068/augintell
 # articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
-CC BY 4.0 v1.0.9
-Previous verified pub Dec 14, 2026, 01:54 UTC RESEARCH ARTICLE The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS Augmented Intelligence, Vol.
 [not-universal-doi] Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI https://doi.org/10.84068/augintell.2026.001 CITE AS Singhal, P.
-https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/
 [not-universal-doi] https://doi.org/10.84068/augintell.2026.001
 # articles/deterministic-clinical-simulation-llm-narration/index.html
 [not-universal-doi] DOI https://doi.org/10.84068/augintell.2026.001
@@ -603,8 +600,8 @@ apps: id: lumen, label: Lumen, icon: cube, url: https://lumen-anatomy.pulkit9864
 apps: id: oddsball, label: Oddsball, icon: dice, url: https://oddsball.club/, audience: public
 # index.html
 [not-universal-doi] Journal DOI.
-[every-article-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles with registered DOIs, and named open reviews designed to be citable.
-[not-universal-doi] DOI registered
+[not-universal-doi] [not-universal-reviewed] A central journal node connects authors, editors, readers, articles (the inaugural article has a registered DOI), and named open reviews designed to be citable.
+[not-universal-doi] Inaugural: DOI registered
 [not-universal-doi] The journal and first article have registered DOIs.
 [not-universal-doi] [not-universal-reviewed] Eligible named open reviews may receive their own DOIs later.
 [not-universal-doi] Article DOI
@@ -638,3 +635,6 @@ Version changelog
 Previous verified pub
 .journal-release time
 : 18 route/width checks plus relative-age boundaries
+
+# PDF front matter after hiding the release badge in print (Dec 14, 2026)
+CC BY 4.0 RESEARCH ARTICLE The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS Augmented Intelligence, Vol.
