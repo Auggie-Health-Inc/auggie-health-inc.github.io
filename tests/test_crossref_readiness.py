@@ -914,6 +914,13 @@ def universal_claims(thing, text, loose_reverse=False, lift=True):
     return hits
 
 
+# "Its DOI is registered", "the article DOI has been registered" or a bare "· DOI registered" label: this
+# article's own DOI. Someone else's ("a DOI is registered for each release", "37 had DOIs registered") and
+# the journal's ("journal DOI registered") are not matched.
+OWN_DOI_REGISTERED = (r"(?i)(?:(?:^|[|·•:\n(\[])\s*|\b(?:its|this|the|this article's|the article's|article)\s+)"
+                      r"(?:article\s+|crossref\s+)?DOI\W{0,3}(?:(?:is|has|was)\s+)?(?:now\s+)?(?:been\s+)?registered\b")
+
+
 def doi_block(path, raw, pos):
     """The smallest card, list item or feed entry (or, in a text file, paragraph) around pos."""
     if path.endswith((".html", ".xml")):
@@ -1076,7 +1083,7 @@ class TestNoMisrepresentation(unittest.TestCase):
             # An approval for another article's "DOI registered" label must not carry over to this one.
             for label in [rel(a)] + [rel(pdf) for page, pdf in article_pdfs() if page == a]:
                 pending = re.sub(r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b", " ", texts.get(label, ""))
-                self.assertNotRegex(pending, r"(?i)\bDOIs?\W{0,3}(is\s+|now\s+)?registered\b", f"{label} says its DOI is registered, but it is not in REGISTERED_ARTICLE_DOIS")
+                self.assertNotRegex(pending, OWN_DOI_REGISTERED, f"{label} says its DOI is registered, but it is not in REGISTERED_ARTICLE_DOIS")
         # The same holds where another page lists that article: its card, list item, feed entry or paragraph.
         pending_re = r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b"
         for a in ARTICLES:
@@ -1093,7 +1100,7 @@ class TestNoMisrepresentation(unittest.TestCase):
                     if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
                     words = re.sub(pending_re, " ", unescape(re.sub(r"(?s)<[^>]+>", " ", block)))
-                    self.assertNotRegex(words, r"(?i)\bDOIs?\W{0,3}(is\s+|now\s+)?registered\b", f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
+                    self.assertNotRegex(words, OWN_DOI_REGISTERED, f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own
