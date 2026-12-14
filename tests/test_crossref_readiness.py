@@ -22,7 +22,9 @@ SITE = "https://auggie-health-inc.github.io"
 # Flip these only when the fact is true (membership active, ISSN assigned).
 CROSSREF_MEMBER = True
 CROSSREF_PREFIX = "10.84068"
-REGISTERED_ARTICLE_DOIS = {}  # populate only after deposit acceptance and resolution
+JOURNAL_DOI = "10.84068/augintell"
+INAUGURAL_PATH = "articles/deterministic-clinical-simulation-llm-narration/index.html"
+REGISTERED_ARTICLE_DOIS = {INAUGURAL_PATH: "10.84068/augintell.2026.001"}
 ISSN = None  # e.g. "1234-5678" once assigned
 
 HTML_FILES = sorted(
@@ -203,6 +205,39 @@ class TestNoMisrepresentation(unittest.TestCase):
                 self.assertIn("Not yet peer reviewed", visible_text(os.path.join(ROOT, "editorial-policy.html")))
 
 
+class TestRegisteredInauguralDois(unittest.TestCase):
+    def test_registered_doi_surfaces_match(self):
+        path = os.path.join(ROOT, INAUGURAL_PATH)
+        article_url = f"{SITE}/{INAUGURAL_PATH}"
+        article_doi = REGISTERED_ARTICLE_DOIS[INAUGURAL_PATH]
+        doi_url = f"https://doi.org/{article_doi}"
+        journal_doi_url = f"https://doi.org/{JOURNAL_DOI}"
+        article = parse(path)
+        self.assertEqual([c for n, c in article.meta if n == "citation_doi"], [article_doi])
+        self.assertEqual([c for n, c in article.meta if n == "DC.identifier"], [doi_url])
+        article_ld = next(json.loads(block) for block in article.jsonld
+                          if json.loads(block).get("@type") == "ScholarlyArticle")
+        self.assertEqual(article_ld["identifier"], doi_url)
+        self.assertEqual(article_ld["isPartOf"]["identifier"], journal_doi_url)
+        self.assertEqual(article_ld["url"], article_url)
+        self.assertIn(doi_url, article.hrefs)
+        self.assertIn(article_url, article.hrefs)
+        self.assertIn(doi_url, re.search(r'<pre class="cite">(.*?)</pre>', read(path), re.S)[1])
+        for file in ("index.html", "about.html"):
+            self.assertIn(journal_doi_url, parse(os.path.join(ROOT, file)).hrefs)
+        self.assertIn(doi_url, parse(os.path.join(ROOT, "index.html")).hrefs)
+        for file in ("index.html", "about.html", "llms.txt", "README.md", INAUGURAL_PATH):
+            self.assertNotRegex(visible_text(os.path.join(ROOT, file)), re.compile(
+                r"do not yet have registered DOIs|DOI not yet registered|none are registered yet|DOI registration: not yet completed", re.I))
+
+    def test_atom_preserves_canonical_entry_identity(self):
+        feed = ET.parse(os.path.join(ROOT, "feed.xml")).getroot()
+        entries = feed.findall("{http://www.w3.org/2005/Atom}entry")
+        ids = [entry.findtext("{http://www.w3.org/2005/Atom}id") for entry in entries]
+        self.assertEqual(ids.count(f"{SITE}/{INAUGURAL_PATH}"), 1)
+        self.assertFalse(any("doi.org" in value for value in ids))
+
+
 class TestPdfMatchesPage(unittest.TestCase):
     """The PDF is a landing-page asset; it must not carry claims the page dropped."""
 
@@ -229,6 +264,8 @@ class TestPdfMatchesPage(unittest.TestCase):
                     self.assertRegex(text, r"DOI\s+not yet registered")
                     self.assertIn("Permalink & citation", text)
                     self.assertNotRegex(text, re.escape(CROSSREF_PREFIX) + r"/")
+                else:
+                    self.assertIn("https://doi.org/" + REGISTERED_ARTICLE_DOIS[rel(f)], text)
 
 
 class TestDoiDisplay(unittest.TestCase):

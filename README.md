@@ -1,5 +1,5 @@
 # augmented-intelligence
-Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). No journal-title or article DOI has been registered; no ISSN has been assigned.
+Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). The [journal DOI](https://doi.org/10.84068/augintell) and [inaugural article DOI](https://doi.org/10.84068/augintell.2026.001) are registered. No ISSN has been assigned.
 
 ## Checks
 Run the Crossref-readiness checks before every change:
