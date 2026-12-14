@@ -750,7 +750,7 @@ LEDGER = os.path.join(ROOT, "tests", "approved_claims.txt")
 # Every line that mentions a DOI or review must carry a tag for that kind, so the approver decides
 # whether it is an every-article claim; the wording checks below are only a backstop.
 # [every-review-doi] is for a line that says every published review has a DOI.
-TAG_NAMES = ("every-article-doi", "every-article-reviewed", "every-review-doi", "not-universal-doi", "not-universal-reviewed")
+TAG_NAMES = ("every-article-doi", "every-article-reviewed", "every-review-doi", "not-universal-doi", "not-universal-reviewed", "own-doi", "not-own-doi")
 KIND_WORDS = {"doi": r"(?i)\bDOIs?\b|\bcrossref\b|\bdigital object identifiers?\b|\bpersistent identifiers?\b",
               "reviewed": r"(?i)review|\breferee|\bvetted\b"}
 KIND_TAGS = {"doi": {"every-article-doi", "every-review-doi", "not-universal-doi"}, "reviewed": {"every-article-reviewed", "not-universal-reviewed"}}
@@ -800,6 +800,11 @@ def ledger_tag_problems():
                 out.append(f"tests/approved_claims.txt line {n}: mentions {'a DOI or Crossref' if kind == 'doi' else 'review'}, so tag it "
                            + ("[every-article-doi] (every article has a DOI), [every-review-doi] (every published review has a DOI) or [not-universal-doi]" if kind == "doi"
                               else "[every-article-reviewed] (every article has a published review) or [not-universal-reviewed]"))
+        # The approver also says whether a DOI line claims a DOI for the article it is shown with ([own-doi]:
+        # "Article DOI", "Inaugural: DOI registered") or not ([not-own-doi]); [own-doi] lines fail near any
+        # article whose DOI is not registered, so approving one for the first article does not cover the next.
+        if re.search(KIND_WORDS["doi"], kind_text(rest)) and len(tags & {"own-doi", "not-own-doi"}) != 1:
+            out.append(f"tests/approved_claims.txt line {n}: mentions a DOI or Crossref, so tag it either [own-doi] (it says the article it is shown with has a DOI) or [not-own-doi]")
     return out
 
 
@@ -919,33 +924,34 @@ def universal_claims(thing, text, loose_reverse=False, lift=True):
 # card, list item, feed entry or paragraph that lists it elsewhere. Research text and references are left to
 # the ledger, since they may truly say that someone else's DOI is registered.
 DOI_WORD = re.compile(r"(?-i:\bDOIs?\b)|(?i:\bpersistent identifiers?\b|\bregist\w*\s+(?:with|at|by)\s+crossref\b)")
-DOI_NOT_YET = re.compile(r"(?i)\b(not|no|pending|planned|will|once|until|after|when|before|awaiting|to be|to come|in progress|journal|journal's)\b")
-
-
-# In a summary, a clause counts only when the DOI it speaks of is the work's own: "Its DOI ...", "This
-# paper's DOI ...", "The DOI for this article ...", "It has a registered DOI", not "we found 37 had DOIs registered".
+# Only wording that defers this DOI lifts a clause: "DOI not yet registered", "DOI: pending", "no DOI yet",
+# "will receive a DOI", "the journal's DOI". A "not" or "when" elsewhere in the clause ("DOI registered,
+# not yet peer reviewed", "DOI registered when it went live") does not.
+DOI_DEFERRED = re.compile(r"(?i)\b(?:DOIs?|persistent identifiers?)\W+(?:(?:is|status|registration|deposit)\W+)?"
+                          r"(?:not\b|pending|planned|forthcoming|in progress|awaiting|to come|to be\b|tba\b|none\b)"
+                          r"|\b(?:no|not yet|pending|planned|awaiting|will|once|until)\W+(?:[\w-]+\W+){0,3}(?:DOIs?|persistent identifiers?)\b"
+                          r"|\bjournal(?:'s|\u2019s)?\s+(?:[\w-]+\s+)?DOI\b(?!.*\b(?:article|paper)\b)")
 _WORK = r"(?:article|paper|manuscript|study|work|preprint)"
+# A clause about the work's own DOI: "Its DOI ...", "This paper's DOI ...", "A DOI was registered for this
+# article", "It has a DOI", "Citable via its DOI". "We found 37 had DOIs registered" is about other works.
 OWN_WORK = re.compile(r"(?i)^\W*(?:its|our)\s+(?:[\w-]+\s+)?DOI\b"
                       r"|\b(?:this|the|our)\s+(?:[\w-]+\s+)?" + _WORK + r"(?:'s|\u2019s)\s+(?:[\w-]+\s+)?DOI\b"
                       r"|\bDOI\s+(?:for|of)\s+(?:this|the|our)\s+" + _WORK + r"\b"
                       r"|\bDOI\b.*\b(?:for|of|to)\s+(?:this|our)\s+" + _WORK + r"\b"
+                      r"|\b(?:via|under|through)\s+its\s+(?:[\w-]+\s+)?DOI\b"
                       r"|^\W*(?:it|(?:this|our)\s+" + _WORK + r")\s+(?:is|was|has\s+been)\s+(?:now\s+)?registered\s+with\s+crossref\b"
-                      r"|^\W*(?:it|this\s+" + _WORK + r")\s+(?:now\s+)?(?:has|carries)\s+an?\s+[\w -]*\bDOI\b")
-# A status label next to a listed article: "DOI ...", "Article DOI", "Crossref-registered DOI", "has a registered DOI".
-DOI_LABEL = re.compile(r"(?i)^\W*(?:article\s+|crossref\s+)?DOIs?\b|^\W*(?:has\s+|with\s+)?(?:an?\s+)?(?:crossref[- ])?(?:registered|assigned|issued)(?:\s+crossref)?\s+DOI\W*$")
-
-
-def listed_doi_claims(text):
-    """In a card, list item, paragraph or feed entry that lists an article: a DOI status label, or a clause
-    about the work's own DOI that names no other registry. Summary sentences about other works pass."""
-    return [c for c in own_doi_claims(text) if DOI_LABEL.search(c) or (OWN_WORK.search(c) and not OTHER_REGISTRY.search(c))]
-
-
+                      r"|^\W*(?:it|(?:this|our)\s+" + _WORK + r")\s+(?:now\s+)?(?:has|carries|holds|gets|got)\s+(?:an?\s+|its\s+)?(?:[\w-]+\s+){0,3}DOI\b")
+# A status label: "DOI ...", "Article DOI", "Status: DOI registered", "Crossref-registered DOI", "Has a Crossref DOI".
+DOI_LABEL = re.compile(r"(?i)^\W*(?:[\w ]{0,24}:\s*)?(?:article\s+|crossref\s+)?(?:DOIs?|persistent identifiers?)\b"
+                       r"|^\W*(?:has|with|carries)?\s*(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:DOI|persistent identifier)\W*$"
+                       r"|^\W*(?:[\w ]{0,24}:\s*)?(?:now\s+)?regist\w*\s+(?:with|at|by)\s+crossref\W*$")
 OTHER_REGISTRY = re.compile(r"(?i)\b(?:DataCite|Zenodo|figshare|Dryad|OSF|PhysioNet|Mendeley Data|Software Heritage)\b")
 
 
-def own_doi_claims(text):
-    """Clauses that show or claim a DOI for the article, unless they say it is still to come or name the journal's."""
+def doi_status_claims(text):
+    """Clauses in text about one article that show or claim a DOI for it: a DOI status label, or a clause
+    about the work's own DOI that names no other registry, unless the clause defers the DOI. Titles and
+    summaries about other works' DOIs ("Registered DOIs in trial reports", "37 had DOIs registered") pass."""
     clauses = [c.strip() for c in re.split(r"[.;|·•\n]+", text) if c.strip()]
     # A label on its own line ("DOI", "Article DOI:") is read with the value after it.
     merged = []
@@ -954,10 +960,15 @@ def own_doi_claims(text):
             merged[-1] += " " + c
         else:
             merged.append(c)
-    # A claim: a DOI label that starts the clause ("DOI ...", "Article DOI"), or DOI wording that says it is
-    # registered, assigned or issued, or that carries this journal's prefix. "DOI links" in a change note is neither.
-    claim = re.compile(r"(?i)^\W*(?:article\s+|crossref\s+)?DOI\b|\bregist\w*|\bassigned\b|\bissued\b|\bminted\b|10\.84068/")
-    return [c for c in merged if DOI_WORD.search(c) and claim.search(c) and not DOI_NOT_YET.search(c)]
+    return [c for c in merged if DOI_WORD.search(c) and not DOI_DEFERRED.search(c)
+            and (DOI_LABEL.search(c) or (OWN_WORK.search(c) and not OTHER_REGISTRY.search(c)))]
+
+
+def own_doi_lines_in(text):
+    """Fragments of text that match a ledger line tagged [own-doi]: wording approved as true for the article
+    it was written for ("Article DOI", "Inaugural: DOI registered"), which must not be reused for another."""
+    own = {k for k, tags in ledger_tags().items() if "own-doi" in tags}
+    return [f for f in fragments(text) if claim_key(f) in own] + [f for f in fragments(text, lines=True) if claim_key(f) in own]
 
 
 def article_status_text(page):
@@ -1136,7 +1147,8 @@ class TestNoMisrepresentation(unittest.TestCase):
             if a in done:
                 continue
             # An approval for another article's "DOI registered" label must not carry over to this one.
-            bad = own_doi_claims(article_status_text(a))
+            status = article_status_text(a)
+            bad = doi_status_claims(status) + own_doi_lines_in(status)
             self.assertEqual(bad, [], f"{rel(a)} shows or claims a DOI for itself, but it is not in REGISTERED_ARTICLE_DOIS; say \"DOI not yet registered\"")
         # The same holds where another page lists that article: its card, list item, feed entry or paragraph.
         for a in ARTICLES:
@@ -1154,7 +1166,8 @@ class TestNoMisrepresentation(unittest.TestCase):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
                     # Summaries and deks may truly say other works' DOIs are registered, so a block is read for
                     # status labels and clauses about the work's own DOI only.
-                    bad = listed_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", unescape(block))))
+                    text = unescape(re.sub(r"(?s)<[^>]+>", "\n", unescape(block)))
+                    bad = doi_status_claims(text) + own_doi_lines_in(text)
                     self.assertEqual(bad, [], f"{relf} shows or claims a DOI next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\"")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
