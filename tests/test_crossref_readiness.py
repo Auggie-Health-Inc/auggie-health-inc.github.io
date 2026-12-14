@@ -914,16 +914,44 @@ def universal_claims(thing, text, loose_reverse=False, lift=True):
     return hits
 
 
-# "Its DOI is registered", "the article DOI has been registered" or a bare "· DOI registered" label: this
-# article's own DOI. Someone else's ("a DOI is registered for each release", "37 had DOIs registered") and
-# the journal's ("journal DOI registered") are not matched.
-OWN_DOI_REGISTERED = (r"(?i)(?:(?:^|[|·•:\n(\[.,;–—-])\s*|\b(?:its|this|the|our|and|this article's|the article's|article)\s+)"
-                      r"(?:article\s+|crossref\s+)?DOI\W{0,3}(?:(?:is|has|was)\s+)?(?:now\s+)?(?:been\s+)?registered\b")
+# Status wording about one article's own DOI. Only text about the article itself is read with it: the page
+# header, its permalink and citation block, its footer, the PDF's front matter and permalink block, and the
+# card, list item, feed entry or paragraph that lists it elsewhere. Research text and references are left to
+# the ledger, since they may truly say that someone else's DOI is registered.
+DOI_WORD = re.compile(r"(?-i:\bDOIs?\b)|(?i:\bpersistent identifiers?\b|\bregist\w*\s+(?:with|at|by)\s+crossref\b)")
+DOI_NOT_YET = re.compile(r"(?i)\b(not|no|pending|planned|will|once|until|after|when|before|awaiting|to be|to come|in progress|journal|journal's)\b")
 
 
-# A DOI label shown for an article ("· Article DOI", "DOI:"), unless it says the DOI is still to come. The journal's
-# DOI, "a DOI" and plural "DOIs" in research text are someone else's; lower-case "doi" is a link host.
-DOI_LABEL_NOT_PENDING = (r"(?<!ournal )(?<![Aa] )(?<!\bany )\bDOI\b(?!s)(?!\W{0,3}(?:not yet|pending|planned|to come|will be|to be|after|once|when)\b)")
+def own_doi_claims(text):
+    """Clauses that show or claim a DOI for the article, unless they say it is still to come or name the journal's."""
+    clauses = [c.strip() for c in re.split(r"[.;|·•\n]+", text) if c.strip()]
+    # A label on its own line ("DOI", "Article DOI:") is read with the value after it.
+    merged = []
+    for c in clauses:
+        if merged and re.fullmatch(r"(?i)(article\s+|crossref\s+)?(DOIs?|persistent identifiers?)\W*", merged[-1]):
+            merged[-1] += " " + c
+        else:
+            merged.append(c)
+    # A claim: a DOI label that starts the clause ("DOI ...", "Article DOI"), or DOI wording that says it is
+    # registered, assigned or issued, or that carries this journal's prefix. "DOI links" in a change note is neither.
+    claim = re.compile(r"(?i)^\W*(?:article\s+|crossref\s+)?DOI\b|\bregist\w*|\bassigned\b|\bissued\b|\bminted\b|10\.84068/")
+    return [c for c in merged if DOI_WORD.search(c) and claim.search(c) and not DOI_NOT_YET.search(c)]
+
+
+def article_status_text(page):
+    """The parts of an article page (and its PDF) that describe the article itself, not its research text."""
+    raw = read(page)
+    main = re.search(r"(?s)<main\b.*?</main>", raw)
+    main = main.group(0) if main else raw
+    head = re.split(r"(?i)<h2\b", main, maxsplit=1)[0]
+    parts = [head] + re.findall(r'(?s)<section\b[^>]*id="cite".*?</section>', raw) + re.findall(r"(?s)<footer\b.*?</footer>", main)
+    out = [unescape(re.sub(r"(?s)<[^>]+>", "\n", p)) for p in parts]
+    for pg, pdf in article_pdfs():
+        if pg == page and tool("pdftotext") and os.path.exists(pdf):
+            t = norm(run("pdftotext", pdf, "-"))
+            out.append(re.split(r"\bAbstract\b", t, maxsplit=1)[0])
+            out.append(t.split("Permalink & citation", 1)[1] if "Permalink & citation" in t else "")
+    return "\n".join(out)
 
 
 def doi_block(path, raw, pos):
@@ -1086,12 +1114,9 @@ class TestNoMisrepresentation(unittest.TestCase):
             if a in done:
                 continue
             # An approval for another article's "DOI registered" label must not carry over to this one.
-            for label in [rel(a)] + [rel(pdf) for page, pdf in article_pdfs() if page == a]:
-                pending = re.sub(r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b", " ", texts.get(label, ""))
-                self.assertNotRegex(pending, OWN_DOI_REGISTERED, f"{label} says its DOI is registered, but it is not in REGISTERED_ARTICLE_DOIS")
-                self.assertNotRegex(texts.get(label, ""), r"(?i)\barticle DOI\b(?!\W{0,3}(?:not yet|pending|planned|to come|will be|to be)\b)", f"{label} shows an article DOI label, but its DOI is not registered")
+            bad = own_doi_claims(article_status_text(a))
+            self.assertEqual(bad, [], f"{rel(a)} shows or claims a DOI for itself, but it is not in REGISTERED_ARTICLE_DOIS; say \"DOI not yet registered\"")
         # The same holds where another page lists that article: its card, list item, feed entry or paragraph.
-        pending_re = r"(?i)\b(until|once|when|after|before|as soon as)\s+(its|the|a|this|their)?\s*(article\W?s\s+)?DOIs?\s+(is|are|has been|have been)\s+registered\b"
         for a in ARTICLES:
             if a in done:
                 continue
@@ -1105,9 +1130,10 @@ class TestNoMisrepresentation(unittest.TestCase):
                     block = doi_block(f, raw, m.start())
                     if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
-                    words = re.sub(pending_re, " ", unescape(re.sub(r"(?s)<[^>]+>", " ", block)))
-                    self.assertNotRegex(words, OWN_DOI_REGISTERED, f"{relf} says the DOI of {rel(a)} is registered next to its link, but it is not in REGISTERED_ARTICLE_DOIS")
-                    self.assertNotRegex(words, DOI_LABEL_NOT_PENDING, f"{relf} shows a DOI label next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\" or drop the label")
+                    # A feed entry's summary or content is the abstract, research text the ledger reads instead.
+                    block = re.sub(r"(?s)<(summary|content)\b.*?</\1>", " ", block)
+                    bad = own_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", block)))
+                    self.assertEqual(bad, [], f"{relf} shows or claims a DOI next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\"")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
         article_dois = set().union(*[registered(a) for a in ARTICLES])   # a review shown with its article's DOI has no DOI of its own

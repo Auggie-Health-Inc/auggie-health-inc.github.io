@@ -9,6 +9,7 @@ Then run the tests: python3 -m unittest discover -s tests -v
 import glob
 import os
 import re
+from html import unescape
 
 import pypdf
 import weasyprint
@@ -33,7 +34,7 @@ class RepoFetcher(URLFetcher):
 
 def meta(html, name):
     m = re.search(r'<meta name="%s" content="([^"]*)"' % re.escape(name), html)
-    return m.group(1) if m else ""
+    return unescape(m.group(1)) if m else ""
 
 
 for page in sorted(glob.glob(os.path.join(ROOT, "articles", "*", "index.html"))):
@@ -46,7 +47,7 @@ for page in sorted(glob.glob(os.path.join(ROOT, "articles", "*", "index.html")))
     weasyprint.HTML(filename=page, base_url=SITE + "/" + os.path.relpath(page, ROOT).replace(os.sep, "/"), url_fetcher=RepoFetcher(), media_type="print").write_pdf(tmp)
     w = pypdf.PdfWriter(clone_from=tmp)
     w.add_metadata({"/Title": meta(html, "citation_title"),
-                    "/Author": "; ".join(re.findall(r'<meta name="citation_author" content="([^"]*)"', html))})
+                    "/Author": "; ".join(unescape(a) for a in re.findall(r'<meta name="citation_author" content="([^"]*)"', html))})
     w.write(out)
     os.remove(tmp)
     print("built", os.path.relpath(out, ROOT), len(pypdf.PdfReader(out).pages), "pages")
