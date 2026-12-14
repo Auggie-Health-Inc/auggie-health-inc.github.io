@@ -922,7 +922,25 @@ DOI_WORD = re.compile(r"(?-i:\bDOIs?\b)|(?i:\bpersistent identifiers?\b|\bregist
 DOI_NOT_YET = re.compile(r"(?i)\b(not|no|pending|planned|will|once|until|after|when|before|awaiting|to be|to come|in progress|journal|journal's)\b")
 
 
-OWN_WORK = re.compile(r"(?i)\b(?:this|our|the)\s+(?:article|paper|manuscript|study|work|preprint)\b|\b(?:its|it|we)\b")
+# In a summary, a clause counts only when the DOI it speaks of is the work's own: "Its DOI ...", "This
+# paper's DOI ...", "The DOI for this article ...", "It has a registered DOI", not "we found 37 had DOIs registered".
+_WORK = r"(?:article|paper|manuscript|study|work|preprint)"
+OWN_WORK = re.compile(r"(?i)^\W*(?:its|our)\s+(?:[\w-]+\s+)?DOI\b"
+                      r"|\b(?:this|the|our)\s+(?:[\w-]+\s+)?" + _WORK + r"(?:'s|\u2019s)\s+(?:[\w-]+\s+)?DOI\b"
+                      r"|\bDOI\s+(?:for|of)\s+(?:this|the|our)\s+" + _WORK + r"\b"
+                      r"|\bDOI\b.*\b(?:for|of|to)\s+(?:this|our)\s+" + _WORK + r"\b"
+                      r"|^\W*(?:it|(?:this|our)\s+" + _WORK + r")\s+(?:is|was|has\s+been)\s+(?:now\s+)?registered\s+with\s+crossref\b"
+                      r"|^\W*(?:it|this\s+" + _WORK + r")\s+(?:now\s+)?(?:has|carries)\s+an?\s+[\w -]*\bDOI\b")
+# A status label next to a listed article: "DOI ...", "Article DOI", "Crossref-registered DOI", "has a registered DOI".
+DOI_LABEL = re.compile(r"(?i)^\W*(?:article\s+|crossref\s+)?DOIs?\b|^\W*(?:has\s+|with\s+)?(?:an?\s+)?(?:crossref[- ])?(?:registered|assigned|issued)(?:\s+crossref)?\s+DOI\W*$")
+
+
+def listed_doi_claims(text):
+    """In a card, list item, paragraph or feed entry that lists an article: a DOI status label, or a clause
+    about the work's own DOI that names no other registry. Summary sentences about other works pass."""
+    return [c for c in own_doi_claims(text) if DOI_LABEL.search(c) or (OWN_WORK.search(c) and not OTHER_REGISTRY.search(c))]
+
+
 OTHER_REGISTRY = re.compile(r"(?i)\b(?:DataCite|Zenodo|figshare|Dryad|OSF|PhysioNet|Mendeley Data|Software Heritage)\b")
 
 
@@ -1134,14 +1152,9 @@ class TestNoMisrepresentation(unittest.TestCase):
                     block = doi_block(f, raw, m.start())
                     if not block or any(s in block for s in ("articles/" + os.path.basename(os.path.dirname(b)) + "/" for b in ARTICLES if b != a)):
                         continue  # a block that names several articles is left to the ledger, where no generic "DOI registered" line is approved
-                    # A feed entry's summary or content is the abstract, research text that may truly say another
-                    # work's DOI is registered: there only a clause about this work counts ("its", "this paper",
-                    # "our article") that names no other registry (DataCite, Zenodo, ...).
-                    summaries = " \n ".join(x[1] for x in re.findall(r"(?s)<(summary|content)\b[^>]*>(.*?)</\1>", block))
-                    block = re.sub(r"(?s)<(summary|content)\b.*?</\1>", " ", block)
-                    bad = own_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", block)))
-                    bad += [c for c in own_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", unescape(summaries))))
-                            if OWN_WORK.search(c) and not OTHER_REGISTRY.search(c)]
+                    # Summaries and deks may truly say other works' DOIs are registered, so a block is read for
+                    # status labels and clauses about the work's own DOI only.
+                    bad = listed_doi_claims(unescape(re.sub(r"(?s)<[^>]+>", "\n", unescape(block))))
                     self.assertEqual(bad, [], f"{relf} shows or claims a DOI next to {rel(a)}, which has no registered DOI; say \"DOI not yet registered\"")
         reviews = sorted({local_target(h, a) for a in ARTICLES for h in parse(a).hrefs
                           if (local_target(h, a) or "").startswith(os.path.join(os.path.dirname(a), "reviews") + os.sep) and os.path.exists(local_target(h, a))})
