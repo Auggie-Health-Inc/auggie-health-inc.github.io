@@ -45,17 +45,30 @@ try {
       assert.match(await time.textContent(), /^(just now|\d+ (minutes?|hours?|days?|weeks?|years?) ago)$/);
       assert.match(await time.getAttribute('datetime'), /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
       assert.equal(await time.getAttribute('title'),await time.getAttribute('datetime'));
-      assert.equal(await badge.getByRole('link',{name:'Version 1.0.8 changelog'}).count(),1);
+      assert.equal(await badge.getByRole('link',{name:`Version ${process.env.JOURNAL_VERSION || '1.0.9'} changelog`}).count(),1);
       const box = await badge.boundingBox();
       assert.ok(box.y < 250 && box.x >= 0 && box.x+box.width <= width+1,JSON.stringify({path,width,box}));
       if (!process.env.LIVE) assert.equal(await time.textContent(),'3 minutes ago');
+      if (path==='/' || path==='/about.html') {
+        const journal = page.locator('main a[href="https://doi.org/10.84068/augintell"]').first();
+        assert.ok(await journal.isVisible(), 'Journal DOI not visible');
+      }
+      if (path.startsWith('/articles/')) {
+        const cite = page.locator('#cite');
+        const article = cite.locator('a[href="https://doi.org/10.84068/augintell.2026.001"]');
+        assert.ok(await article.isVisible(), 'Article DOI not visible');
+        assert.match(await cite.locator('pre.cite').textContent(), /https:\/\/doi\.org\/10\.84068\/augintell\.2026\.001$/);
+        const box = await article.boundingBox();
+        assert.ok(box.x >= 0 && box.x+box.width <= width+1, JSON.stringify({path,width,box}));
+        assert.match(await page.locator('.article-footer').textContent(), /Not yet peer reviewed/);
+      }
     }
     if (!process.env.LIVE) {
       await page.route('https://api.github.com/**', route => route.abort());
       await page.goto(origin+'/');
       const prior = page.getByText('Previous verified pub',{exact:true});
       assert.equal(await prior.isVisible(),true);
-      assert.equal(await page.locator('.journal-release time').getAttribute('datetime'),'2026-12-14T01:49:58Z');
+      assert.equal(await page.locator('.journal-release time').getAttribute('datetime'),'2026-12-14T01:54:29Z');
     }
     await page.close();
   }

@@ -28,7 +28,7 @@ class TestScholarReadiness(unittest.TestCase):
             self.assertNotRegex(meta.get("robots",""),r"noindex|nofollow")
             self.assertNotRegex(meta.get("googlebot",""),r"noindex|nofollow")
             self.assertRegex(source,r'<section class="abstract">\s*<h2>Abstract</h2>')
-            self.assertNotIn("citation_doi",meta)
+            self.assertEqual(meta.get("citation_doi"), "10.84068/augintell.2026.001")
             self.assertIn("Not yet peer reviewed",human)
         self.assertRegex(read(Path(ROOT)/"robots.txt"),r"(?m)^User-agent: \*\s*\nAllow: /")
 
