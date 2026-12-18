@@ -6,10 +6,11 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
-const labels = ['Buddy', 'Epiphany', 'Healer', 'Home', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
+const labels = ['Buddy', 'Epiphany', 'Forge', 'Healer', 'Home', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
 const urls = [
   'https://auggiehealth.us/',
   'https://apps.apple.com/us/app/auggie-epiphany/id6743134418',
+  'https://auggie-health-inc.github.io/forge/',
   'https://healer.auggiehealth.info/',
   'https://home.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
@@ -29,7 +30,7 @@ const manifest = await manifestResponse.json();
 assert.deepEqual(manifest, { version: 1, columns: 3, app_capacity: 9, apps:
   labels.map((label, i) => ({
     id: label.toLowerCase(), label,
-    icon: ['chat', 'notebook', 'heart-pulse', 'house', 'book-open', 'flask', 'cube', 'dice'][i],
+    icon: ['chat', 'notebook', 'anvil', 'heart-pulse', 'house', 'book-open', 'flask', 'cube', 'dice'][i],
     url: urls[i], audience: 'public',
   })),
 });
@@ -95,6 +96,23 @@ try {
       }
       assert.equal(await page.locator('.mast-meta').isVisible(), true);
     }
+    await page.goto(base.href);
+    await page.locator('summary[aria-label="Auggie apps"]').click();
+    const forgeLink = page.getByRole('link', { name: 'Forge Hand stabilization research' });
+    assert.equal(await forgeLink.getAttribute('href'), urls[2]);
+    if (base.protocol === 'https:') await forgeLink.click();
+    else await page.goto(new URL('/forge/', base).href);
+    assert.equal(await page.getByRole('heading', { name: 'Forge' }).count(), 1);
+    assert.equal(await page.getByText('Forge is not available for patient use.', { exact: false }).count(), 1);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, follow');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await page.locator('form, iframe, video').count(), 0);
+    await page.locator('summary[aria-label="Auggie apps"]').click();
+    assert.equal(await page.getByRole('link', { name: 'Forge Hand stabilization research' }).getAttribute('aria-current'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('navigation', { name: 'Auggie apps' }).isVisible(), false);
+    await page.locator('.version summary').click();
+    assert.equal(await page.locator('.version[open]').count(), 1);
     await page.close();
     console.log(`Passed launcher ${browserName} smoke at ${width}px (5 routes)`);
   }
