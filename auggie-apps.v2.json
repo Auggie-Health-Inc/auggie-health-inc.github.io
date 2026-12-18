@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "columns": 3,
+  "apps": [
+    {
+      "id": "buddy",
+      "label": "Buddy",
+      "icon": "chat",
+      "url": "https://auggiehealth.us/",
+      "audience": "public"
+    },
+    {
+      "id": "epiphany",
+      "label": "Epiphany",
+      "icon": "notebook",
+      "url": "https://apps.apple.com/us/app/auggie-epiphany/id6743134418",
+      "audience": "public"
+    },
+    {
+      "id": "forge",
+      "label": "Forge",
+      "icon": "anvil",
+      "url": "https://auggie-health-inc.github.io/forge/",
+      "audience": "public"
+    },
+    {
+      "id": "healer",
+      "label": "Healer",
+      "icon": "heart-pulse",
+      "url": "https://healer.auggiehealth.info/",
+      "audience": "public"
+    },
+    {
+      "id": "home",
+      "label": "Home",
+      "icon": "house",
+      "url": "https://home.auggiehealth.info/",
+      "audience": "public"
+    },
+    {
+      "id": "journal",
+      "label": "Journal",
+      "icon": "book-open",
+      "url": "https://auggie-health-inc.github.io/",
+      "audience": "public"
+    },
+    {
+      "id": "labs",
+      "label": "Labs",
+      "icon": "flask",
+      "url": "https://labs.auggiehealth.info/",
+      "audience": "public"
+    },
+    {
+      "id": "lumen",
+      "label": "Lumen",
+      "icon": "cube",
+      "url": "https://lumen-anatomy.pulkit986436.chatgpt.site/",
+      "audience": "public"
+    },
+    {
+      "id": "oddsball",
+      "label": "Oddsball",
+      "icon": "dice",
+      "url": "https://oddsball.club/",
+      "audience": "public"
+    }
+  ]
+}

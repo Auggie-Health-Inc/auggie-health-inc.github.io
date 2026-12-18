@@ -26,3 +26,14 @@ Keep Crossref account roles, credential setup, and billing details out of this p
 On a candidate checkout, serve the root with `python3 -m http.server 18862 --bind 127.0.0.1`, then run `node scripts/smoke_launcher.mjs` using an installed Playwright. `PLAYWRIGHT_MODULE` can point to an existing installation and `CHROMIUM_PATH` to an installed Chromium/Chrome. The smoke checks desktop and two phone widths, the five journal navigation surfaces, approved product URLs, the circular 44 px trigger, focus and tap behavior, and a no-JavaScript fallback.
 
 After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-health-inc.github.io/` and `SCREENSHOT_DIR=<private output folder>`. Record the successful Pages revision and capture the actual production page with the launcher open at 1440 px and 390 px. Browser screenshots from the local candidate are previews, not evidence of deployment. Do not regenerate article PDFs or change research content as part of a launcher-only release.
+
+### Auggie services launcher registry
+`auggie-apps.v2.json` is the shared public destination list. The nine-dot
+button identifies the launcher; the list uses three columns by default and
+can wrap or scroll to additional rows. The registry controls the destination
+inventory, not an app’s styling. Do not add private routes, login tokens, or
+unreviewed public links. Keep approved local fallback links and the client’s
+exact-destination validation; no app should need the network to show its menu.
+When adding a verified public service, update the v2 registry and regenerate
+or update the consuming apps’ reviewed fallbacks. The v1 feed is a compatibility
+snapshot for older clients and must not gain a tenth entry.
