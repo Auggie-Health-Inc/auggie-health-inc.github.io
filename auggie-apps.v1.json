@@ -18,6 +18,13 @@
       "audience": "public"
     },
     {
+      "id": "forge",
+      "label": "Forge",
+      "icon": "anvil",
+      "url": "https://auggie-health-inc.github.io/forge/",
+      "audience": "public"
+    },
+    {
       "id": "healer",
       "label": "Healer",
       "icon": "heart-pulse",

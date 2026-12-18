@@ -74,3 +74,8 @@ header.site .mast-row:has(.mast-actions) {
   .mast-actions > .auggie-apps { grid-row: 1; grid-column: 2; }
 }
 @media print { .auggie-apps { display: none !important; } }
+/* The launcher has nine slots and preserves the feed's reading order. */
+.auggie-apps-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.auggie-apps-panel > p { grid-column: 1 / -1; }
+.auggie-apps-panel a { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; text-align: center; gap: .24rem; padding-inline: .28rem; }
+.auggie-app-description { font-size: .76rem; overflow-wrap: anywhere; }
