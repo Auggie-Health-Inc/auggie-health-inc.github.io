@@ -1,0 +1,641 @@
+# Approved wording: every phrase the journal publishes about itself, and every sentence anywhere
+# about DOIs, Crossref, ISSN, indexing, archiving, membership, endorsements or peer review
+# (an article's own research text is exempt), checked as true on the date of its PR. tests/test_crossref_readiness.py fails on any such
+# phrase that is not listed here, so new or reworded wording needs a person to confirm it.
+# Add a line only after checking the fact (Crossref, the ISSN Center or the indexer itself, not
+# our own pages). Matching ignores case, spacing and punctuation. Remove lines the site drops.
+
+# README.md
+[not-universal-doi] [not-own-doi] - **DOIs:** a DOI under our prefix must be registered.
+[not-universal-doi] [not-own-doi] After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`;
+[not-universal-doi] [not-own-doi] that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal.
+[not-universal-doi] [not-own-doi] Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`.
+[not-universal-doi] [not-own-doi] Any page may show the journal's own DOI.
+[not-universal-doi] [not-own-doi] Crossref membership is active (publisher DOI prefix 10.84068).
+no ISSN has been assigned.
+[not-universal-doi] [not-own-doi] Run the Crossref-readiness checks before every change:
+[not-universal-doi] [not-own-doi] After an actual registration, verify DOI resolution before publishing its citation metadata or link.
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] Keep membership, DOI registration, ISSN assignment and peer-review status separate.
+- **ISSN:** when one is assigned, set `ISSN` in the tests and update every page that says none is assigned yet.
+
+[not-universal-doi] [not-own-doi] Other publishers' DOIs belong in an article's body or References, not its header or metadata.
+# about.html
+ISSN not yet assigned
+[not-universal-reviewed] Read Follow Aims & Scope Peer Review Submit
+It publishes concise, citable work on human+AI collaboration, with every article openly licensed (CC BY 4.0) and built to be found and cited.
+[not-universal-doi] [not-own-doi] The assigned publisher DOI prefix is 10.84068.
+[not-universal-reviewed] See our Aims & Scope, Editorial & Peer-Review Policy, and Author Guidelines.
+Preservation: the public Git repository holds the version history of every article, but it is not an independent archive.
+A dedicated long-term archiving service is not yet in place;
+[not-universal-doi] [not-own-doi] Auggie Health Inc. is a Crossref member.
+
+# aims-and-scope.html
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] Open review is opt-in and credited - a reviewer's named critique can be published alongside the article and, if eligible, registered with its own DOI, so their judgment becomes part of their own scholarly record.
+[not-universal-reviewed] Under our review policy, an expert reviewer's few high-level critiques will shape the work and AI handles the mechanical rest.
+[not-universal-reviewed] Good critique builds the reviewer's brand, not just the author's.
+
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
+Augmented Intelligence ISSN not yet assigned Open access
+[not-universal-doi] [not-own-doi] https://doi.org/10.2196/79091 [2] Li D, Lutfi SL.
+[not-universal-doi] [not-own-doi] https://doi.org/10.1038/ s41746-025-01670-7 [5] Park JS, O'Brien JC, Cai CJ, Morris MR, Liang P, Bernstein MS.
+[not-universal-doi] [not-own-doi] https://doi.org/10.1145/3586183.3606763 [6] Rothkopf R, Zeng HT, Santolucito M.
+[not-universal-reviewed] Review status: Not yet peer reviewed.
+[not-universal-doi] [not-own-doi] https://doi.org/10.2196/79091
+[not-universal-doi] [not-own-doi] https://doi.org/10.2196/79039
+[not-universal-doi] [not-own-doi] https://doi.org/10.1038/s43856-025-01021-3
+[not-universal-doi] [not-own-doi] https://doi.org/10.1038/s41746-025-01670-7
+[not-universal-doi] [not-own-doi] https://doi.org/10.1145/3586183.3606763
+
+# articles/deterministic-clinical-simulation-llm-narration/index.html
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.2196/79091
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.2196/79039
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.1038/s43856-025-01021-3
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.1038/s41746-025-01670-7
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.1145/3586183.3606763
+
+# assets/og-card-2026-12.txt
+The work becomes a citable network.
+
+# author-guidelines.html
+[not-universal-doi] [not-own-doi] Authors provide full names, affiliations, and (recommended) ORCID iDs, so that DOI and indexing metadata are complete and correct.
+[not-universal-doi] [not-own-doi] Where an article makes an empirical or computational claim, the supporting data and code are deposited (e.g. Zenodo) with a DOI, and the article links to it.
+
+# editorial-policy.html
+[not-universal-reviewed] Editorial & Peer-Review Policy - Augmented Intelligence
+[not-universal-reviewed] Editorial & Peer-Review Policy
+[not-universal-reviewed] Augmented Intelligence has adopted a transparent peer-review model: our aim is that a reader can see exactly how an article was vetted.
+[not-universal-reviewed] An article published ahead of review is labeled Not yet peer reviewed until its review is complete and the review record is added to its page.
+[not-universal-reviewed] Until an independent editor is appointed and named on the article, such articles are published labeled Not yet peer reviewed and make no review claim.
+[not-universal-reviewed] Reviewers get credit - open review designed as a citable credential
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] A reviewer may choose to have their named critique published alongside the article, and eligible reviews may have their own Crossref DOI once registered.
+[not-universal-reviewed] The review becomes a citable output on the reviewer's own record, not invisible work.
+[not-universal-doi] [not-own-doi] once DOIs are registered, an article's DOI always resolves to its landing page, which shows the current version and a visible change note.
+If an article must be retracted or withdrawn, its landing page stays online with a clear notice stating what happened and why, the original remains available marked as retracted or withdrawn, and the article's registered metadata is updated to match.
+[not-universal-doi] [not-own-doi] A DOI, once registered, is never reused or deleted.
+[not-universal-reviewed] Under this policy, each article will be reviewed by at least one qualified external reviewer, plus a structured AI adversarial-review pass that stress-tests claims, figures and sources.
+[not-universal-reviewed] Once review is complete, the reviewer disposition is published alongside the article;
+[not-universal-reviewed] the reviewer's name and full critique are published only if the reviewer opts in (see below).
+[not-universal-reviewed] Articles authored or co-authored by the journal's publisher or founding editor will be reviewed under an independent editor and external reviewers only.
+[not-universal-reviewed] A reviewer's job is the high-level critiques only an expert can make - the two or three points that actually change the work.
+[not-universal-reviewed] This is the workflow we intend to run: an expert reviewer spends a few minutes, adds a handful of guiding points, gets a draft most of the way there, then does a final pass in their own voice.
+[not-universal-reviewed] The way we earn it is to make reviewing worth the reviewer's time by making it visible and creditable, not anonymous unpaid labor.
+[not-universal-reviewed] Reviewer of record.
+[not-universal-reviewed] Named recognition on the article, so a reviewer's judgment becomes part of their public scholarly brand.
+[not-universal-reviewed] Over time, a reviewer's published critiques form a visible body of work that builds their standing.
+[not-universal-reviewed] We are honest about the mechanism: a strong, public critique advances the reviewer's own brand as much as the author's, and that alignment is deliberate - it is meant to attract the high-quality peer feedback this model depends on.
+[not-universal-reviewed] Reviewers who prefer to remain anonymous may;
+
+# index.html
+[not-universal-doi] [not-own-doi] Our publisher is a Crossref member;
+The journal as a citable network
+[not-universal-doi] [not-own-doi] DOI planned
+[not-universal-reviewed] Not yet peer reviewed
+[not-universal-reviewed] We optimize for one thing: that your work is findable and citable, in literature reviews and in AI answers alike.
+[not-universal-doi] [not-own-doi] Crossref membership active
+[not-universal-doi] [not-own-doi] Crossref assigned our publisher the DOI prefix 10.84068.
+[not-universal-reviewed] Review designed to be citable
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] Opt-in open peer review: a reviewer's named critique can be published alongside the article, and may receive its own DOI after registration.
+Membership is invite-and-accept - a name appears here only after that person agrees to serve.
+Editorial Board member
+[not-universal-reviewed] Read the editorial & peer-review policy →
+[not-universal-reviewed] Opt-in open peer review, designed to be citable.
+[not-universal-reviewed] A sharp public review builds the reviewer's own record.
+[not-universal-reviewed] Reviewer of record Seat open
+
+# llms.txt
+[not-universal-reviewed] - [Editorial & Peer-Review Policy](https://auggie-health-inc.github.io/editorial-policy.html)
+# Masthead, repository, disclosure and stylesheet lines (round 10 terms)
+Editorial Board: Parul Jindal, MD
+Editorial Board Parul Jindal, MD
+Editorial Board Seat open
+editorial board seats are open.
+Source and version history: every page and article is kept in a public repository.
+Corrections since first publication (2026-11-15): two statements were removed because neither had a public link: that the article was archived at Zenodo, and that a reference description and the determinism test could be reused.
+[not-universal-doi] [not-own-doi] The first version said that the ISSN was pending and that the DOI was pending registration with Crossref;
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] those lines and the review line were corrected to give their current status, and reference details (authors, venues and DOI links) were completed.
+The author is affiliated with Auggie Health Inc., which develops a clinical simulation platform built on the architecture described.
+/* editorial board */ .people-grid
+/* body-content safeguards: never force horizontal page scroll */ main.article :is(p,li,h1,h2,h3,td,th)
+
+# ---- Round 11: every phrase of the journal's own wording, checked true on 2026-12-10 ----
+# README.md
+augmented-intelligence
+Augmented Intelligence - open-access scholarly journal published by Auggie Health Inc. Static site.
+python3 -m unittest discover -s tests -v
+python3 -m pip install weasyprint pypdf # once python3 scripts/build_pdf.py
+The checks read every published file: page source and visible text, every attribute, meta tags, JSON-LD, CSS, `llms.txt`, the feed, this README, each PDF's text, document info and links, and every image.
+A file type they cannot read fails the checks.
+without them the run fails, unless `ALLOW_MISSING_READERS=1` is set for a partial check.
+Add a line only after checking that the statement is true, and remove lines the site no longer uses.
+- **Images:** every image needs a sidecar `.txt` beside it that lists every line of text in the image and its sha256.
+Use a new file name for a new share image so social sites don't keep showing the old one.
+- **What the checks can't read:** SVG files, animated images, `data:` URIs and images, frames or scripts loaded from other sites fail the checks.
+Publish a PNG with a sidecar instead.
+- **Scope:** the checks catch an honest edit that overstates the journal.
+They are not a defense against someone who sets out to hide a claim;
+[not-universal-reviewed] anyone who can do that can also edit the tests, so review every change to `tests/`.
+
+# about.html
+About - Augmented Intelligence
+Open access
+CC BY 4.0
+Augmented Intelligence is an open-access scholarly journal published by Auggie Health Inc. (Omaha, Nebraska).
+Our premise is in the name: the strongest work now comes from humans and machines working together, with a human accountable for every claim and the AI assistance disclosed in the open.
+Publisher: Auggie Health Inc. (a Delaware corporation), Omaha, Nebraska, USA
+Founding Editor: Pulkit Singhal, DO, MS
+Further seats are open;
+a name appears only after that person agrees to serve.
+Licence: CC BY 4.0, authors retain copyright.
+Contact: email the editor at pulkit@auggiehealth.us, or raise questions, corrections and complaints on the journal's public issue tracker.
+Fees: none at present.
+The journal currently charges authors no submission or publication fees, and readers pay nothing to read or reuse articles.
+Any change will be announced on this page before it applies.
+we will name it here once one is.
+Auggie Health Inc.
+open access under CC BY 4.0.
+Home About Aims & Scope Editorial Policy Author Guidelines
+meta name=viewport content=width=device-width, initial-scale=1
+a href=https://orcid.org/0009-0009-4335-6035
+a href=https://orcid.org/0009-0002-2308-0456
+a href=https://creativecommons.org/licenses/by/4.0/
+a href=mailto:pulkit@auggiehealth.us
+a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues
+a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io
+
+# aims-and-scope.html
+Aims & Scope - Augmented Intelligence
+Aims & Scope
+Augmented Intelligence publishes concise, rigorous work on human+AI collaboration - applied studies, methods, verdicts, and case reports where artificial intelligence augments, rather than replaces, professional judgment.
+We emphasize medicine, clinical operations, and research and professional workflows.
+[not-universal-reviewed] We favor short, bite-sized, reproducible contributions over long-form reviews.
+Every article discloses its AI-assisted methods transparently, and names the human who is accountable for the content.
+Article types: Research
+Verdict/Analysis
+Case Report
+How we work: we are openly AI-assisted.
+[not-universal-reviewed] A human is always in the loop, a named human is accountable for every article, and each article states its review status.
+Each article discloses how it was handled.
+[not-universal-reviewed] Why review for us: the scarcest thing in research is sharp expert critique, so we make reviewing worth it.
+Open access: every article is published open access under a Creative Commons Attribution (CC BY 4.0) licence;
+authors retain copyright.
+
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
+Large language models (LLMs) are being rapidly adopted as virtual patients and conversational tutors in clinical education.
+In the common design, the model itself holds the patient's state and improvises the clinical facts of the case.
+Because LLMs hallucinate, this places fabricated clinical facts directly into the authoritative record a learner reasons against - a safety and validity problem that prompt engineering alone cannot close.
+To describe and justify an architecture that makes it structurally impossible for the model to mutate canonical patient state, while still using the model for what it is good at: natural-language narration.
+We claim no new algorithm;
+the contribution is a specific, testable architectural discipline for clinical simulation and the reasons it holds.
+A deterministic, event-sourced core owns truth.
+Every user action becomes an event;
+a pure, total state engine folds events into patient state via apply_event / replay ;
+the resulting state is handed to the LLM only as a read-only narration input.
+The appendonly event log is the single source of truth and the materialized patient state is a cache that replay can always rebuild.
+The determinism invariant - replaying the same event log yields identical state - is encoded as an executable test rather than a hoped-for property.
+Probabilistic physiology is resolved upstream and recorded as event payloads so the reducer stays deterministic.
+Canonical truth is hidden and disclosed in stages;
+the learner and the narrator see only what the simulator chooses to reveal.
+The model cannot write a clinical fact into the record it should not, because it has no write path to canonical state;
+it can still mis-narrate, but it cannot corrupt the truth the learner is graded against or the audit log.
+[not-universal-reviewed] Determinism makes runs reproducible and reviewable.
+The pattern is a design discipline others can adopt and test, positioned against the dominant LLM-holds-state approach.
+We do not claim a learning-outcome result here;
+this is an architecture report, not an efficacy trial.
+Declarations Funding.
+Conflicts of interest.
+No patient data were used;
+the article describes a design pattern.
+AI-assistance disclosure.
+This article was prepared with large-languagemodel drafting and editing assistance, including the literature survey in Section 2, which the author verified.
+The author is responsible for the content.
+Data and code availability.
+This is a design/architecture report;
+it reports no dataset.
+The determinism invariant is stated precisely enough to reimplement and test independently.
+
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf (document info)
+Subject: An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
+Author: Singhal, Pulkit
+
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf (metadata and links)
+https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/issues
+https://arxiv.org/abs/2402.16905
+https://arxiv.org/abs/2605.15967
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io
+The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
+Related work
+The architecture
+Why this is safe, and what it is not
+Implementation / Contact / Code
+Permalink & citation
+3.1 The one rule
+3.2 Event sourcing: the log is the truth
+3.3 The state-engine contract
+3.4 The determinism invariant as a test
+3.5 Hidden truth and staged disclosure
+The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation  Augmented Intelligence
+An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
+Singhal, Pulkit
+
+# articles/deterministic-clinical-simulation-llm-narration/index.html
+Research Article
+Pulkit Singhal, DO, MS
+Augmented Intelligence, Vol.
+Download PDF
+Cite this
+The architecture is a reusable design pattern;
+the determinism invariant is stated as an executable test others can adopt.
+Contact the authors for implementation: via the journal's public issue tracker
+Cite as
+Augmented Intelligence, 1.
+© 2026 the author(s).
+AI-assistance disclosure: Prepared with large-language-model drafting and editing assistance, including the literature survey, which the author verified.
+[not-universal-reviewed] This founder-authored article is published ahead of review and will be handled under the journal's independent-handling rule;
+[not-universal-reviewed] the review record will be added to this page when complete.
+Source and version history: public repository.
+meta name=description content=An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
+link href=https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html
+link type=application/atom+xml title=Augmented Intelligence - new articles href=https://auggie-health-inc.github.io/feed.xml
+meta property=og:type content=article
+meta property=og:site_name content=Augmented Intelligence
+meta property=og:title content=The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
+meta property=og:description content=An event-sourced architecture where the simulator owns canonical patient truth and the language model only narrates - keeping LLM hallucination out of clinical state, with the determinism invariant stated as an executable test others can adopt.
+meta property=og:url content=https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html
+meta property=og:image content=https://auggie-health-inc.github.io/assets/og-card-2026-12.png
+meta name=twitter:card content=summary_large_image
+meta name=twitter:image content=https://auggie-health-inc.github.io/assets/og-card-2026-12.png
+meta name=citation_journal_title content=Augmented Intelligence
+meta name=citation_journal_abbrev content=Augment.
+meta name=citation_publisher content=Auggie Health Inc.
+meta name=citation_title content=The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
+meta name=citation_author content=Singhal, Pulkit
+meta name=citation_author_institution content=Auggie Health Inc., Omaha, Nebraska, USA
+meta name=citation_author_orcid content=https://orcid.org/0009-0009-4335-6035
+meta name=citation_online_date content=2026-11-15
+meta name=citation_publication_date content=2026-11-15
+meta name=citation_volume content=1
+meta name=citation_abstract_html_url content=https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html
+meta name=citation_pdf_url content=https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
+meta name=citation_language content=en
+meta name=citation_keywords content=large language models
+meta name=citation_keywords content=clinical simulation
+meta name=citation_keywords content=medical education
+meta name=citation_keywords content=event sourcing
+meta name=citation_keywords content=hallucination
+meta name=citation_keywords content=virtual patients
+meta name=citation_keywords content=AI safety
+meta name=DC.title content=The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
+meta name=DC.creator content=Singhal, Pulkit
+meta name=DC.date content=2026-11-15
+meta name=DC.publisher content=Auggie Health Inc.
+meta name=DC.rights content=https://creativecommons.org/licenses/by/4.0/
+meta name=DC.type content=text
+script type=application/ld+json
+
+# author-guidelines.html
+Author Guidelines - Augmented Intelligence
+Author Guidelines
+Scope & length
+Articles are concise.
+Target 1,500-4,000 words.
+Longer only where the material demands it.
+A structured abstract.
+Clear sections appropriate to the article type.
+Declarations: funding, conflicts of interest, AI-assistance disclosure, and data/code availability.
+All articles are published under CC BY 4.0.
+By submitting, authors agree to this licence and retain copyright.
+The journal charges no submission or publication fees (see About).
+Submission intake is not yet open;
+the submission address will be published on this page before the first call for papers.
+[not-universal-reviewed] Flow once open: acknowledgment → review → decision → publication.
+Founder-authored submissions follow the independent-handling rule in the editorial policy.
+Novelty scoping (required)
+[not-universal-reviewed] Do a literature review and claim only what is genuinely new on your side.
+Cite the prior work, name what others have done, and scope your contribution to the part that is yours.
+It is fine to publish work whose building blocks exist elsewhere, as long as it moves the open domain forward (a measured, reproducible result is a contribution even when the primitives are known).
+Overclaiming is a reason for revision.
+Implementation, contact & code (standard section)
+Because we publish reusable building blocks, every article should tell readers how to use the work: a contact for implementation (or an offer to recommend collaborators), and - by default - a link to the finished code/repo so readers can actually get the thing.
+Omit the repo link only when publishing it would give away a real competitive advantage;
+that call is the author's, per article.
+Provide it in the article front matter:
+implementation: contact: "how to reach the authors for implementation" repo: "https://github.com/...
+# omit if competitively sensitive" note: "one line on what the repo contains"
+
+# editorial-policy.html
+No article has completed this process yet;
+[not-universal-reviewed] each article page states its own review status.
+[not-universal-reviewed] Review model
+[not-universal-reviewed] An editor who is not an author will sign every review decision.
+[not-universal-reviewed] Review status is always stated.
+[not-universal-reviewed] Every article page states its review status.
+[not-universal-reviewed] If an article page shows no review record, no review has taken place yet.
+Conflict of interest - the founder rule
+[not-universal-reviewed] The authoring party has no role in the review decision, and that handling is stated on the article.
+This exists to counter the natural discount a reader applies to a journal publishing its founder's work.
+Every article carries a mandatory statement describing what AI tools did and who is accountable for the content.
+Transparency about method is a condition of publication, not an optional footnote.
+[not-universal-reviewed] How review actually works - and our honesty about AI
+We do not hide that this is an AI-assisted operation;
+the transparency is the point.
+A human is always in the loop, and a named human is accountable for every article.
+The mechanical rest (formatting, consistency checks, first-pass tightening) is handled by AI.
+This is not a lower bar.
+It concentrates human judgment where it is scarce and valuable, and it is stated openly so readers can weigh it.
+The hardest thing to get in research is sharp, expert critique.
+[not-universal-reviewed] Opt-in open review.
+A reputation surface.
+the credit path is opt-in.
+Corrections, retractions and withdrawals
+Post-publication corrections are issued transparently and versioned;
+Complaints and appeals about an editorial decision go to the editor by email or on the public issue tracker (both listed on the About page).
+A complaint about the editor will be handled by an independent editor once one is named.
+Research ethics
+Work involving human participants, patient data or identifiable information must state the ethics approval (or exemption) and consent basis that applied.
+Articles that use no such data say so in their declarations.
+
+# feed.xml
+Augmented Intelligence publishes concise, rigorous work on human+AI collaboration: applied studies, methods, verdicts and case reports where artificial intelligence augments professional judgment, with an emphasis on medicine, clinical operations and research workflows.
+Pulkit Singhal
+link href=https://auggie-health-inc.github.io/
+link type=application/atom+xml href=https://auggie-health-inc.github.io/feed.xml
+
+# index.html
+Augmented Intelligence - a journal for human + AI collaboration
+Inaugural Issue
+A journal for human + AI collaboration
+Augmented Intelligence publishes rigorous, concise work on how artificial intelligence augments professional judgment in medicine, clinical operations and research.
+Open access, with human oversight.
+The founding editor seat is filled;
+Founding Editor
+[not-universal-reviewed] Open review
+Board seat
+Vol 1, Article 1
+Read the article → Download PDF
+Follow the journal
+Email address
+The model
+Prestige comes from the reference.
+[not-universal-reviewed] The engine behind the reviews is honest incentive, out in the open.
+Every article is openly licensed under CC BY 4.0 - free to read, free to cite, open to search and AI crawlers.
+A human always in the loop
+[not-universal-reviewed] A named human is accountable for every article, and each article states its review status.
+[not-universal-reviewed] Under our review policy, experts will make the few high-level judgments only they can make, and AI will handle the mechanical work.
+The people, and the network they form.
+The board is forming.
+Judge the journal by who stands behind it.
+Omaha, Nebraska
+Land the critiques only an expert can make.
+The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS
+Editorial standards
+Human always in the loop
+[not-universal-reviewed] Review status stated on every article
+Cite prior art, claim real novelty
+Open to search & AI crawlers
+Omaha, Nebraska, USA
+About Aims & Scope Editorial Policy Author Guidelines
+meta name=description content=Augmented Intelligence: concise, rigorous, open-access work on how AI augments professional judgment in medicine, clinical operations and research.
+Open access (CC BY 4.0), a human always in the loop.
+meta property=og:type content=website
+meta property=og:title content=Augmented Intelligence - a journal for human + AI collaboration
+meta property=og:description content=Rigorous work on human+AI collaboration.
+Open access (CC BY 4.0).
+meta property=og:url content=https://auggie-health-inc.github.io/
+meta name=twitter:title content=Augmented Intelligence
+meta name=twitter:description content=A journal for human + AI collaboration.
+[not-universal-reviewed] Open access, opt-in open review.
+@context: https://schema.org, @type: WebSite, name: Augmented Intelligence, url: https://auggie-health-inc.github.io/, inLanguage: en, about: Human and AI collaboration in medicine, clinical operations and research
+Intell., inLanguage: en, license: https://creativecommons.org/licenses/by/4.0/
+link href=https://fonts.googleapis.com
+link href=https://fonts.gstatic.com
+a aria-current=page
+svg role=img aria-labelledby=gt gd
+text style=font-size:8.5px;letter-spacing:.1em
+text style=fill:#8a8372
+input type=email name=email inputmode=email autocomplete=email placeholder=you@example.com
+button type=submit
+p style=margin-top:1.4rem
+
+# llms.txt
+Published by Auggie Health Inc.
+Every article is free to read and cite.
+- [The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation](https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html)
+- [Aims & Scope](https://auggie-health-inc.github.io/aims-and-scope.html)
+- [Author Guidelines](https://auggie-health-inc.github.io/author-guidelines.html)
+
+# robots.txt
+# Augmented Intelligence - we WANT to be crawled, by search and by AI answer engines.
+User-agent: * Allow: /
+# AI answer engines explicitly welcomed (so we surface in AI-generated answers).
+User-agent: GPTBot Allow: / User-agent: OAI-SearchBot Allow: / User-agent: ChatGPT-User Allow: / User-agent: ClaudeBot Allow: / User-agent: Claude-Web Allow: / User-agent: PerplexityBot Allow: / User-agent: Google-Extended Allow: / User-agent: Applebot-Extended Allow: / User-agent: CCBot Allow: /
+
+# Article sentences about the article or journal, .gitignore, robots.txt comments (round 11)
+.DS_Store
+AI answer engines explicitly welcomed (so we surface in AI-generated answers).
+Augmented Intelligence - we WANT to be crawled, by search and by AI answer engines.
+Implementation questions are welcome on the journal's public issue tracker.
+This article describes an alternative that we have found load-bearing in building a clinical simulation platform: separate the thing that owns truth from the thing that talks.
+most of them, however, let the model carry the clinical state of the case, which is exactly the design decision this article argues against.
+omit if competitively sensitive" note: "one line on what the repo contains"
+
+# README (round 11)
+They need `pdftotext`, `pdfinfo` (poppler), `tesseract` and Pillow (for example `brew install poppler tesseract` and `pip install Pillow`);
+
+# PDF links after the web-link fix (round 11)
+
+# index.html reviewer card, hedged (round 11)
+[not-universal-reviewed] Named, credited review, designed to be citable.
+
+# Round 11b: JSON-LD lines now show the role (author, editor, publisher), checked true on 2026-12-10
+author: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
+affiliation: @type: Organization, name: Auggie Health Inc., Omaha, Nebraska, USA
+publisher: @type: Organization, name: Auggie Health Inc.
+location: @type: Place, name: Omaha, Nebraska, USA
+mainEntity: @type: Periodical, name: Augmented Intelligence, alternateName: Augment.
+editor: @type: Person, name: Pulkit Singhal, @id: https://orcid.org/0009-0009-4335-6035, sameAs: https://orcid.org/0009-0009-4335-6035
+editor: @type: Person, name: Parul Jindal, @id: https://orcid.org/0009-0002-2308-0456, sameAs: https://orcid.org/0009-0002-2308-0456
+
+# ---- Round 11b: share-image text, checked true on 2026-12-10 ----
+# assets/og-card-2026-12.txt
+Augmented Intelligence Auggie Health Inc. CC BY 4.0
+
+# Round 11b: README updates, checked true on 2026-12-10
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
+- **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, image text, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored).
+- **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member;
+board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it.
+[not-universal-reviewed] Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named.
+Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists.
+Give a masthead person a specialty (in a byline, role line, card or JSON-LD) only after adding it to `MASTHEAD_SPECIALTIES` once they confirm it.
+
+# ---- Merged from main (Pulkit's PRs #4 to #6: indexing goals, Buttondown signup, DOI workflow), 2026-12-11 ----
+[not-universal-doi] [not-own-doi] DOI registration workflow
+Prepare the metadata and verify each canonical landing page.
+[not-universal-doi] [not-own-doi] Until the journal has an ISSN, use a distinct journal-title DOI in addition to the article DOI and include that journal-title DOI in article deposits.
+[not-universal-doi] [not-own-doi] See [Crossref's ISSN and title DOI guidance](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/issn-isbn/).
+Register through the publisher’s secure process.
+[not-universal-doi] [not-own-doi] Wait for successful processing and verify that every DOI resolves to its intended canonical landing page.
+A receipt for an uploaded file or an active membership is not proof of registration.
+[not-universal-doi] [not-own-doi] Display the verified DOI in the visible citation, machine-readable metadata, and corresponding PDF.
+[not-universal-doi] [not-own-doi] Re-run both Crossref and Scholar readiness checks.
+[not-universal-reviewed] Registration does not change review status, ISSN status, or inclusion in an index.
+[not-universal-doi] [not-own-doi] Keep Crossref account roles, credential setup, and billing details out of this public repository.
+[not-universal-reviewed] Not yet peer reviewed Abstract Background.
+Title: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation
+.indexing-grid
+.index-state
+[not-universal-reviewed] Read Follow Indexing goals Aims & Scope Peer Review Submit
+Journal roadmap
+Indexing goals
+Google Scholar Readiness, not confirmed
+We’re starting with the inaugural paper: a public article page, a visible abstract, machine-readable citation details, and a searchable PDF.
+Google Scholar decides whether and when it includes the paper.
+Google Scholar inclusion guidelines
+PubMed Longer-term goal
+[not-universal-reviewed] For the PubMed Central route, we need at least 25 primary, peer-reviewed articles in final form;
+NLM generally expects a two-year publisher track record in the life sciences.
+Acceptance is not automatic.
+PubMed Central application criteria
+[not-universal-reviewed] Follow new articles and open reviews.
+Sign up for email updates through Buttondown, or add the journal feed to your reader.
+Buttondown handles signups.
+If the form doesn’t open, sign up on Buttondown.
+Prefer a feed reader?
+Follow the journal feed.
+section aria-labelledby=indexing-heading
+a href=https://scholar.google.com/intl/en/scholar/inclusion.html
+a href=https://www.loc.gov/issn/faq/
+a href=https://pmc.ncbi.nlm.nih.gov/pub/addjournal/
+form action=https://buttondown.com/api/emails/embed-subscribe/augmented-intelligence method=post aria-describedby=subscribe-help
+a href=https://buttondown.com/augmented-intelligence
+
+# ---- Round 12: sentence split now keeps "U.S." and "et al." whole, 2026-12-11 ----
+Our first milestone is a U.S. ISSN after publishing an issue with at least five articles.
+U.S. ISSN guidance
+
+# ---- Round 12: README wording, 2026-12-11 ----
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:".
+
+# ---- Round 13: README wording on review pages and every-article claims, 2026-12-11 ----
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer.
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] Every line that mentions a DOI, Crossref or review is tagged for each of those kinds by whoever approves it: [every-article-doi] or [every-article-reviewed] if it says every article has one (it then fails while any article lacks one), [every-review-doi] if it says every published review has a DOI (it fails until each linked review has a registered DOI), or [not-universal-doi] or [not-universal-reviewed] if it does not.
+[not-universal-doi] [not-own-doi] A line that mentions a DOI or Crossref is also tagged [own-doi] if it says the article it is shown with has a DOI (it then fails on or next to any article whose DOI is not registered), or [not-own-doi] if it does not.
+
+# ---- Round 14: research sentences that mention reviews, 2026-12-11 ----
+[not-universal-reviewed] recent scoping reviews catalog dozens of such systems [1,2].
+
+
+# Merged from main on Dec 14, 2026: journal DOI 10.84068/augintell and article DOI 10.84068/augintell.2026.001
+# are registered (Crossref records created 2026-12-14, checked at api.crossref.org); app launcher and
+# release badge wording is the owner's own, from his merged PRs #7-#13.
+# README.md
+[not-universal-doi] [own-doi] The [journal DOI](https://doi.org/10.84068/augintell) and the [inaugural article](articles/deterministic-clinical-simulation-llm-narration/index.html)'s [DOI](https://doi.org/10.84068/augintell.2026.001) are registered.
+Auggie apps launcher release smoke
+On a candidate checkout, serve the root with `python3 -m http.server 18862 --bind 127.0.0.1`, then run `node scripts/smoke_launcher.mjs` using an installed Playwright.
+`PLAYWRIGHT_MODULE` can point to an existing installation and `CHROMIUM_PATH` to an installed Chromium/Chrome.
+The smoke checks desktop and two phone widths, the five journal navigation surfaces, approved product URLs, the circular 44 px trigger, focus and tap behavior, and a no-JavaScript fallback.
+After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-health-inc.github.io/` and `SCREENSHOT_DIR=<private output folder>`.
+Record the successful Pages revision and capture the actual production page with the launcher open at 1440 px and 390 px.
+[not-universal-reviewed] Browser screenshots from the local candidate are previews, not evidence of deployment.
+Do not regenerate article PDFs or change research content as part of a launcher-only release.
+# about.html
+Auggie apps
+BuddyStudy with your own notes
+EpiphanyStudy notes for iOS
+HealerExplore clinical tools
+HomeHousehold sign-in
+JournalRead Augmented Intelligence
+LabsExplore and run studies
+Lumen3D anatomy
+OddsballExplore evidence and odds
+Previous verified pub Dec 14, 2026, 01:54 UTC
+[not-universal-doi] [own-doi] The journal and its first article now have registered DOIs.
+[not-universal-doi] [not-own-doi] Journal DOI: https://doi.org/10.84068/augintell
+summary aria-label=Auggie apps title=Auggie apps
+svg aria-hidden=true
+nav aria-label=Auggie apps
+a href=https://auggiehealth.us/
+svg aria-hidden=true focusable=false stroke-linecap=round stroke-linejoin=round
+a href=https://apps.apple.com/us/app/auggie-epiphany/id6743134418
+a href=https://healer.auggiehealth.info/
+a href=https://home.auggiehealth.info/
+a href=https://auggie-health-inc.github.io/ aria-current=true
+a href=https://labs.auggiehealth.info/
+a href=https://lumen-anatomy.pulkit986436.chatgpt.site/
+a href=https://oddsball.club/
+a href=https://github.com/Auggie-Health-Inc/auggie-health-inc.github.io/commits/main/ aria-label=Version 1.0.9 changelog
+time datetime=2026-12-14T01:54:29Z title=2026-12-14T01:54:29Z
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.84068/augintell
+# articles/deterministic-clinical-simulation-llm-narration/deterministic-clinical-simulation-llm-narration.pdf
+[not-universal-doi] [own-doi] Contact the authors for implementation: via the journal's public issue tracker Permalink & citation PERMALINK https://auggie-health-inc.github.io/articles/ deterministic-clinical-simulation-llm-narration/index.html DOI https://doi.org/10.84068/augintell.2026.001 CITE AS Singhal, P.
+[not-universal-doi] [own-doi] https://doi.org/10.84068/augintell.2026.001
+# articles/deterministic-clinical-simulation-llm-narration/index.html
+[not-universal-doi] [own-doi] DOI https://doi.org/10.84068/augintell.2026.001
+meta name=citation_doi content=10.84068/augintell.2026.001
+[not-universal-doi] [own-doi] meta name=DC.identifier content=https://doi.org/10.84068/augintell.2026.001
+[not-universal-doi] [not-own-doi] @context: https://schema.org, @type: ScholarlyArticle, headline: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, name: The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation, datePublished: 2026-11-15, inLanguage: en, identifier: https://doi.org/10.84068/augintell.2026.001, license: https://creativecommons.org/licenses/by/4.0/, url: https://auggie-health-inc.github.io/articles/deterministic-clinical-simulation-llm-narration/index.html, keywords: large language models, clinical simulation, medical education, event sourcing, hallucination, virtual patients, AI safety
+[not-universal-doi] [not-own-doi] isPartOf: @type: Periodical, name: Augmented Intelligence, identifier: https://doi.org/10.84068/augintell
+[not-universal-doi] [not-own-doi] a href=https://doi.org/10.84068/augintell.2026.001
+# assets/auggie-apps.css
+z-index: 15
+# assets/auggie-apps.js
+use strict
+.auggie-apps-panel a
+# assets/journal-release.js
+just now
+Last-Modified
+/deployments/ /statuses
+Match the served Pages generation, not an unrelated newer deployment.
+Last pub
+Keep the precisely dated prior verified publication instead of guessing.
+# auggie-apps.v1.json
+version: 1, columns: 3, app_capacity: 9
+apps: id: buddy, label: Buddy, icon: chat, url: https://auggiehealth.us/, audience: public
+apps: id: epiphany, label: Epiphany, icon: notebook, url: https://apps.apple.com/us/app/auggie-epiphany/id6743134418, audience: public
+apps: id: healer, label: Healer, icon: heart-pulse, url: https://healer.auggiehealth.info/, audience: public
+apps: id: home, label: Home, icon: house, url: https://home.auggiehealth.info/, audience: public
+apps: id: journal, label: Journal, icon: book-open, url: https://auggie-health-inc.github.io/, audience: public
+apps: id: labs, label: Labs, icon: flask, url: https://labs.auggiehealth.info/, audience: public
+apps: id: lumen, label: Lumen, icon: cube, url: https://lumen-anatomy.pulkit986436.chatgpt.site/, audience: public
+apps: id: oddsball, label: Oddsball, icon: dice, url: https://oddsball.club/, audience: public
+# index.html
+[not-universal-doi] [not-own-doi] Journal DOI.
+[not-universal-doi] [not-universal-reviewed] [own-doi] A central journal node connects authors, editors, readers, articles (the inaugural article has a registered DOI), and named open reviews designed to be citable.
+[not-universal-doi] [own-doi] Inaugural: DOI registered
+[not-universal-doi] [own-doi] The journal and first article have registered DOIs.
+[not-universal-doi] [not-universal-reviewed] [not-own-doi] Eligible named open reviews may receive their own DOIs later.
+[not-universal-doi] [own-doi] Article DOI
+[not-universal-doi] [own-doi] Use the registered article DOI when citing the inaugural article.
+[not-universal-doi] [own-doi] Journal and inaugural article DOIs registered
+# scripts/smoke_launcher.mjs
+Playwright smoke for the candidate or the live Journal.
+summary[aria-label="Auggie apps"]
+a > svg.auggie-app-icon
+Study notes for iOS
+/journal-launcher- .png
+Passed launcher smoke at px (5 routes)
+Passed native no-JavaScript toggle with manifest-matched local links
+# scripts/smoke_release.mjs
+1 minute ago
+3 minutes ago
+59 minutes ago
+1 hour ago
+1 day ago
+2 days ago
+6 days ago
+1 week ago
+1 year ago
+2 years ago
+Mon, 14 Dec 2026 01:56:55 GMT
+Access-Control-Allow-Origin
+Version changelog
+[not-universal-doi] [not-own-doi] main a[href="https://doi.org/10.84068/augintell"]
+[not-universal-doi] [not-own-doi] Journal DOI not visible
+[not-universal-doi] [not-own-doi] Article DOI not visible
+Previous verified pub
+.journal-release time
+: 18 route/width checks plus relative-age boundaries
+
+# PDF front matter after hiding the release badge in print (Dec 14, 2026)
+CC BY 4.0 RESEARCH ARTICLE The simulator owns truth, the model only narrates: an event-sourced architecture that keeps large language models out of canonical patient state in clinical simulation Pulkit Singhal, DO, MS Augmented Intelligence, Vol.

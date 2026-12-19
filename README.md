@@ -1,17 +1,27 @@
 # augmented-intelligence
-Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). The [journal DOI](https://doi.org/10.84068/augintell) and [inaugural article DOI](https://doi.org/10.84068/augintell.2026.001) are registered. No ISSN has been assigned.
+Augmented Intelligence — open-access scholarly journal published by Auggie Health Inc. Static site. Crossref membership is active (publisher DOI prefix 10.84068). The [journal DOI](https://doi.org/10.84068/augintell) and the [inaugural article](articles/deterministic-clinical-simulation-llm-narration/index.html)'s [DOI](https://doi.org/10.84068/augintell.2026.001) are registered. No ISSN has been assigned.
 
 ## Checks
 Run the Crossref-readiness checks before every change:
 
     python3 -m unittest discover -s tests -v
 
-After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF too):
+After editing an article page, rebuild its PDF so the two never drift (the tests check the PDF's claims, DOIs and review status too):
 
     python3 -m pip install weasyprint pypdf   # once
     python3 scripts/build_pdf.py
 
-After an actual registration, verify DOI resolution before publishing its citation metadata or link. Track verified article DOIs in `REGISTERED_ARTICLE_DOIS`. Keep membership, DOI registration, ISSN assignment and peer-review status separate.
+After an actual registration, verify DOI resolution before publishing its citation metadata or link. Keep membership, DOI registration, ISSN assignment and peer-review status separate.
+
+The checks read every published file: page source and visible text, every attribute, meta tags, JSON-LD, CSS, `llms.txt`, the feed, this README, each PDF's text, document info and links, and every image. A file type they cannot read fails the checks. They need `pdftotext`, `pdfinfo` (poppler), `tesseract` and Pillow (for example `brew install poppler tesseract` and `pip install Pillow`); without them the run fails, unless `ALLOW_MISSING_READERS=1` is set for a partial check.
+
+- **Approved wording:** every phrase the journal publishes about itself (pages, article title, byline, abstract and declarations, feeds, metadata, image text, this README) must match a line in `tests/approved_claims.txt` (case, spacing and punctuation are ignored). An article's research text (up to Acknowledgments or Declarations) and reference list are exempt, except sentences that mention the journal, a DOI, review, acceptance, indexing or archiving of the work itself, or open with a label such as "Reviewer:". A published review's own critique (after its first heading) is exempt too, except wording about the journal, peer review, a DOI, indexing, archiving, a publication decision or a named reviewer. Every line that mentions a DOI, Crossref or review is tagged for each of those kinds by whoever approves it: [every-article-doi] or [every-article-reviewed] if it says every article has one (it then fails while any article lacks one), [every-review-doi] if it says every published review has a DOI (it fails until each linked review has a registered DOI), or [not-universal-doi] or [not-universal-reviewed] if it does not. A line that mentions a DOI or Crossref is also tagged [own-doi] if it says the article it is shown with has a DOI (it then fails on or next to any article whose DOI is not registered), or [not-own-doi] if it does not. Add a line only after checking that the statement is true, and remove lines the site no longer uses.
+- **DOIs:** a DOI under our prefix must be registered. After a DOI resolves, add it to `REGISTERED_ARTICLE_DOIS` keyed by its page, for example `{"articles/<slug>/index.html": ["10.84068/<suffix>"]}`; that page and its PDF may show only their own DOIs, plus other publishers' DOIs and, in their reference list, the registered DOI of another article in this journal. Put the journal's own DOI, once it resolves, in `REGISTERED_JOURNAL_DOI`. Any page may show the journal's own DOI.
+- **ISSN:** when one is assigned, set `ISSN` in the tests and update every page that says none is assigned yet.
+- **Images:** every image needs a sidecar `.txt` beside it that lists every line of text in the image and its sha256. Use a new file name for a new share image so social sites don't keep showing the old one.
+- **Masthead:** add a person to `MASTHEAD` (name and ORCID iD) only after they agree in writing to serve as editor or board member; board cards, JSON-LD editors and publishers, and ORCID iDs outside articles must match it. Add co-authors and named reviewers to `CONTRIBUTORS` only after they agree in writing to be named. Anyone named with a degree or as "Dr." in the journal's own wording must be in one of the two lists. Give a masthead person a specialty (in a byline, role line, card or JSON-LD) only after adding it to `MASTHEAD_SPECIALTIES` once they confirm it.
+- **What the checks can't read:** SVG files, animated images, `data:` URIs and images, frames or scripts loaded from other sites fail the checks. Publish a PNG with a sidecar instead. Other publishers' DOIs belong in an article's body or References, not its header or metadata.
+- **Scope:** the checks catch an honest edit that overstates the journal. They are not a defense against someone who sets out to hide a claim; anyone who can do that can also edit the tests, so review every change to `tests/`.
 
 ## DOI registration workflow
 
