@@ -15,7 +15,7 @@ const urls = [
   'https://home.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
   'https://labs.auggiehealth.info/',
-  'https://lumen-anatomy.pulkit986436.chatgpt.site/',
+  'https://lumen.auggiehealth.info/',
   'https://oddsball.club/',
 ];
 const manifestResponse = await fetch(new URL('/auggie-apps.v1.json', base), {
