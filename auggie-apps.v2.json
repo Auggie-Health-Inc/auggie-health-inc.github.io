@@ -1,10 +1,12 @@
 {
   "version": 2,
   "columns": 3,
+  "show_current": true,
   "apps": [
     {
       "id": "buddy",
       "label": "Buddy",
+      "description": "Study with your own notes",
       "icon": "chat",
       "url": "https://auggiehealth.us/",
       "audience": "public"
@@ -12,6 +14,7 @@
     {
       "id": "epiphany",
       "label": "Epiphany",
+      "description": "Study notes for iOS",
       "icon": "notebook",
       "url": "https://apps.apple.com/us/app/auggie-epiphany/id6743134418",
       "audience": "public"
@@ -19,6 +22,7 @@
     {
       "id": "forge",
       "label": "Forge",
+      "description": "Hand stabilization research",
       "icon": "anvil",
       "url": "https://forge.auggiehealth.info/",
       "audience": "public"
@@ -26,6 +30,7 @@
     {
       "id": "healer",
       "label": "Healer",
+      "description": "Explore clinical tools",
       "icon": "heart-pulse",
       "url": "https://healer.auggiehealth.info/",
       "audience": "public"
@@ -33,6 +38,7 @@
     {
       "id": "home",
       "label": "Home",
+      "description": "Household sign-in",
       "icon": "house",
       "url": "https://home.auggiehealth.info/",
       "audience": "public"
@@ -40,6 +46,7 @@
     {
       "id": "journal",
       "label": "Journal",
+      "description": "Read Augmented Intelligence",
       "icon": "book-open",
       "url": "https://auggie-health-inc.github.io/",
       "audience": "public"
@@ -47,6 +54,7 @@
     {
       "id": "labs",
       "label": "Labs",
+      "description": "Explore and run studies",
       "icon": "flask",
       "url": "https://labs.auggiehealth.info/",
       "audience": "public"
@@ -54,6 +62,7 @@
     {
       "id": "listen",
       "label": "Listen",
+      "description": "Audio learning",
       "icon": "headphones",
       "url": "https://listen.auggiehealth.info/",
       "audience": "public"
@@ -61,6 +70,7 @@
     {
       "id": "lumen",
       "label": "Lumen",
+      "description": "3D anatomy",
       "icon": "cube",
       "url": "https://lumen.auggiehealth.info/",
       "audience": "public"
@@ -68,6 +78,7 @@
     {
       "id": "oddsball",
       "label": "Oddsball",
+      "description": "Explore evidence and odds",
       "icon": "dice",
       "url": "https://oddsball.club/",
       "audience": "public"
@@ -75,6 +86,7 @@
     {
       "id": "pilgrim",
       "label": "Pilgrim",
+      "description": "Sacred places",
       "icon": "compass",
       "url": "https://pilgrim.auggiehealth.info/",
       "audience": "public"
