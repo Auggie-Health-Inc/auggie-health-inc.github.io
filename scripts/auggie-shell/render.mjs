@@ -14,12 +14,14 @@ export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
 }
 
-// Only https links, same-page fragments and root-relative paths are rendered
-// as hrefs. Anything else (javascript:, data:, protocol-relative) is refused.
+// Only https links, same-page fragments, root-relative paths and plain mailto
+// links are rendered as hrefs. Anything else (javascript:, data:, protocol-relative) is refused.
 export function safeHref(value) {
   const href = String(value ?? '');
   if (/^https:\/\/[^\s"'<>]+$/i.test(href)) return href;
   if (/^#[\w-]*$/.test(href)) return href;
+  // mailto with an address and an optional encoded query (report links).
+  if (/^mailto:[\w.+-]+@[\w-]+(\.[\w-]+)+(\?[\w%=&.+-]*)?$/.test(href)) return href;
   if (/^\/(?!\/)[^\s"'<>]*$/.test(href)) return href;
   throw new Error(`unsafe href: ${href.slice(0, 60)}`);
 }
@@ -134,15 +136,13 @@ export function renderCrumbs({items, current}) {
     + first + mids + collapse + `<li aria-current="page">${esc(current)}</li></ol></nav></auggie-crumbs>`;
 }
 
-const DAY = 86400000;
-// "Last bug" line (F-2, #178). Dates are build-time facts from the tracker.
-export function lastBugLabel(bug, now = Date.now()) {
+// "Last bug" line (F-2, #178). Pages are often static, so the line carries
+// the report date, not a relative age that would go stale.
+export function lastBugLabel(bug) {
   if (!bug) return 'No open bugs';
   const t = Date.parse(bug.date);
   if (!bug.title || !Number.isFinite(t)) throw new Error('last bug needs title and date');
-  const days = Math.max(0, Math.floor((now - t) / DAY));
-  const when = days === 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`;
-  return `Last bug: ${bug.title} (${when})`;
+  return `Last bug: ${bug.title} (reported ${new Date(t).toISOString().slice(0, 10)})`;
 }
 
 // <auggie-footer> (F-1, #184): version and changelog, Report a bug, Last bug,
@@ -158,7 +158,7 @@ export function renderFooter(opts) {
   if (!reportUrl) throw new Error('footer needs a reportUrl (F-2)');
   const link = (marker, href, label) => `<a data-auggie="${marker}" href="${esc(safeHref(href))}">${esc(label)}</a>`;
   const bug = lastBug
-    ? `<a data-auggie="last-bug" href="${esc(safeHref(lastBug.url))}">${esc(lastBugLabel(lastBug, now))}</a>`
+    ? `<a data-auggie="last-bug" href="${esc(safeHref(lastBug.url))}">${esc(lastBugLabel(lastBug))}</a>`
     : `<span data-auggie="last-bug">${esc(lastBugLabel(null))}</span>`;
   const help = [
     link('changelog', changelogHref, `${version} changelog`),
