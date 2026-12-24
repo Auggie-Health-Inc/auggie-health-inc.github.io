@@ -1,0 +1,4 @@
+Vendored from Auggie-Health-Inc/Auggie-Strategy brand/web/shell-pilot at 38324b85836e4f52746144002608058ca94018e3
+(PR #129, not yet merged). Refresh by copying the same files from a newer commit.
+assets/auggie-ui/: auggie-ui.v1.css auggie-ui.v1.mjs age.mjs launcher-registry.mjs
+scripts/auggie-shell/: render.mjs age.mjs

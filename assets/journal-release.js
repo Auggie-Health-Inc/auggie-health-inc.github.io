@@ -12,10 +12,13 @@ function relativePublication(published, now) {
 }
 
 async function updateJournalPublication() {
-  const status = document.querySelector('.journal-release-time');
+  // Shared Auggie bar: <time data-auggie="last-pub"> plus the exact time in
+  // the changelog dialog. Older pages: .journal-release-time.
+  const shell = document.querySelector('time[data-auggie="last-pub"]');
+  const status = shell ? null : document.querySelector('.journal-release-time');
   const label = status?.querySelector('span');
-  const time = status?.querySelector('time');
-  if (!time || !label || location.origin !== 'https://auggie-health-inc.github.io') return;
+  const time = shell || status?.querySelector('time');
+  if (!time || (!shell && !label) || location.origin !== 'https://auggie-health-inc.github.io') return;
   const options = { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(4500) };
   const repo = 'https://api.github.com/repos/Auggie-Health-Inc/auggie-health-inc.github.io';
   try {
@@ -39,9 +42,20 @@ async function updateJournalPublication() {
       if (!Number.isFinite(published) || Math.abs(published - pageTime) > 90000 ||
           published < Date.parse(time.dateTime) || published > Date.now()) continue;
       const exact = new Date(published).toISOString();
-      label.textContent = 'Last pub ';
       time.dateTime = exact;
       time.title = exact;
+      if (shell) {
+        // The bar module refreshes the label from dateTime; also correct the
+        // exact UTC line inside the changelog dialog.
+        const dialogTime = document.querySelector('auggie-bar dialog.au-release time');
+        if (dialogTime) {
+          dialogTime.dateTime = exact;
+          dialogTime.textContent = `${exact.slice(0, 10)} ${exact.slice(11, 16)} UTC`;
+        }
+        time.textContent = `Last pub ${relativePublication(published, Date.now())}`;
+        return;
+      }
+      label.textContent = 'Last pub ';
       const render = () => { time.textContent = relativePublication(published, Date.now()); };
       render();
       setInterval(render, 15000);

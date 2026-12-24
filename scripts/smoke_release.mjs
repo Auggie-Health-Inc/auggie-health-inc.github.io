@@ -13,7 +13,7 @@ for (const [seconds, text] of [[0,'just now'],[59,'just now'],[60,'1 minute ago'
 }
 const paths = ['/','/about.html','/aims-and-scope.html','/editorial-policy.html','/author-guidelines.html',
   '/articles/deterministic-clinical-simulation-llm-narration/'];
-const type = { html:'text/html', css:'text/css', js:'application/javascript' };
+const type = { html:'text/html', css:'text/css', js:'application/javascript', mjs:'application/javascript', json:'application/json' };
 const engine = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const browser = await pw[engine].launch();
 try {
@@ -39,16 +39,33 @@ try {
     }
     for (const path of paths) {
       assert.equal((await page.goto(origin+path)).status(),200);
+      if (!path.startsWith('/articles/')) {
+        // Shared Auggie bar: the receipt check sets the title and corrects the
+        // exact UTC time inside the changelog dialog.
+        const time = page.locator('auggie-bar time[data-auggie="last-pub"][title]');
+        await time.waitFor({timeout:12000});
+        assert.match(await time.textContent(), /^Last pub (just now|\d+ (seconds?|minutes?|hours?|days?|weeks?|years?) ago)$/);
+        assert.match(await time.getAttribute('datetime'), /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+        assert.equal(await time.getAttribute('title'),await time.getAttribute('datetime'));
+        assert.equal(await page.locator('auggie-bar [data-auggie="version"]').textContent(), `v${process.env.JOURNAL_VERSION || '1.1.0'}`);
+        const box = await page.locator('[data-auggie="bar"]').boundingBox();
+        assert.ok(box.y === 0 && box.height <= 72 && box.x+box.width <= width+1,JSON.stringify({path,width,box}));
+        if (!process.env.LIVE) {
+          assert.equal(await time.textContent(),'Last pub 3 minutes ago');
+          assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), /2026-12-14 01:57 UTC/);
+        }
+      } else {
       const badge = page.locator('.journal-release');
       await badge.getByText('Last pub', {exact:true}).waitFor({timeout:12000});
       const time = badge.locator('time');
       assert.match(await time.textContent(), /^(just now|\d+ (minutes?|hours?|days?|weeks?|years?) ago)$/);
       assert.match(await time.getAttribute('datetime'), /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
       assert.equal(await time.getAttribute('title'),await time.getAttribute('datetime'));
-      assert.equal(await badge.getByRole('link',{name:`Version ${process.env.JOURNAL_VERSION || '1.0.9'} changelog`}).count(),1);
+      assert.equal(await badge.getByRole('link',{name:`Version ${process.env.ARTICLE_VERSION || '1.0.9'} changelog`}).count(),1);
       const box = await badge.boundingBox();
       assert.ok(box.y < 250 && box.x >= 0 && box.x+box.width <= width+1,JSON.stringify({path,width,box}));
       if (!process.env.LIVE) assert.equal(await time.textContent(),'3 minutes ago');
+      }
       if (path==='/' || path==='/about.html') {
         const journal = page.locator('main a[href="https://doi.org/10.84068/augintell"]').first();
         assert.ok(await journal.isVisible(), 'Journal DOI not visible');
@@ -66,8 +83,13 @@ try {
     if (!process.env.LIVE) {
       await page.route('https://api.github.com/**', route => route.abort());
       await page.goto(origin+'/');
-      const prior = page.getByText('Previous verified pub',{exact:true});
-      assert.equal(await prior.isVisible(),true);
+      // No receipt: keep the precisely dated prior verified publication.
+      const prior = page.locator('auggie-bar time[data-auggie="last-pub"]');
+      assert.equal(await prior.getAttribute('datetime'),'2026-12-14T01:54:29.000Z');
+      assert.equal(await prior.getAttribute('title'),null);
+      assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), /Last verified publication 2026-12-14 01:54 UTC/);
+      await page.goto(origin+'/articles/deterministic-clinical-simulation-llm-narration/');
+      assert.equal(await page.getByText('Previous verified pub',{exact:true}).isVisible(),true);
       assert.equal(await page.locator('.journal-release time').getAttribute('datetime'),'2026-12-14T01:54:29Z');
     }
     await page.close();

@@ -71,7 +71,7 @@ try {
       const markup = await icons.evaluateAll(xs => xs.map(x => x.innerHTML));
       assert.equal(new Set(markup).size, labels.length);
       assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(labels.length).fill(['true', 'false']));
-      assert.equal(await panel.locator('a').nth(1).locator('.auggie-app-description').textContent(), 'Study notes for iOS');
+      assert.equal(await panel.locator('a').nth(1).locator('.au-app-description').textContent(), 'Study notes for iOS');
       assert.equal(await panel.getByRole('link', { name: 'Lumen 3D anatomy' }).count(), 1);
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
@@ -98,7 +98,7 @@ try {
         await trigger.click();
         assert.equal(await panel.isVisible(), false);
       }
-      assert.equal(await page.locator('.mast-meta').isVisible(), true);
+      assert.equal(await page.locator('.journal-masthead-meta').isVisible(), true);
     }
     await page.goto(base.href);
     await page.locator('summary[aria-label="Auggie apps"]').click();

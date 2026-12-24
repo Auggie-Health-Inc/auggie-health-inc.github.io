@@ -1,0 +1,16 @@
+/* Journal look for the shared Auggie shell: oxblood accent on the shared
+   tokens, and the dark masthead strip kept under the bar. */
+:root { --au-accent: #8e2434; --au-on-accent: #fdf8ee; --au-brand: #6e1626; }
+@media (prefers-color-scheme: dark) {
+  :root { --au-accent: #f4a9b5; --au-on-accent: #1a0a0d; --au-brand: #f4a9b5; }
+}
+.au-bar .au-product { font-family: var(--display); font-size: 1.15rem; }
+.journal-masthead { background: var(--mast); color: var(--cream); padding: .7rem 16px 1rem; }
+.journal-masthead-meta { max-width: var(--wrap); margin: 0 auto; font-family: var(--mono); font-size: .82rem; font-weight: 500; color: var(--cream-soft); }
+.journal-masthead nav.pages { margin-top: .6rem; }
+auggie-crumbs { max-width: var(--wrap); margin: .75rem auto 0; }
+/* The oxblood top line moves into the bar so the bar starts at the very top. */
+.topline { display: none; }
+auggie-bar .au-bar { border-top: 4px solid #8e2434; }
+/* Phones: the masthead already offers Read, so the bar keeps room for the name. */
+@media (max-width: 480px) { auggie-bar [data-auggie="primary"] { display: none; } }
