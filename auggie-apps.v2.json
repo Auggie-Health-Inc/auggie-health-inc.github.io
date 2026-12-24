@@ -20,7 +20,7 @@
       "id": "forge",
       "label": "Forge",
       "icon": "anvil",
-      "url": "https://auggiehealth.us/forge/",
+      "url": "https://forge.auggiehealth.info/",
       "audience": "public"
     },
     {
@@ -52,6 +52,13 @@
       "audience": "public"
     },
     {
+      "id": "listen",
+      "label": "Listen",
+      "icon": "headphones",
+      "url": "https://listen.auggiehealth.info/",
+      "audience": "public"
+    },
+    {
       "id": "lumen",
       "label": "Lumen",
       "icon": "cube",
@@ -63,6 +70,13 @@
       "label": "Oddsball",
       "icon": "dice",
       "url": "https://oddsball.club/",
+      "audience": "public"
+    },
+    {
+      "id": "pilgrim",
+      "label": "Pilgrim",
+      "icon": "compass",
+      "url": "https://pilgrim.auggiehealth.info/",
       "audience": "public"
     }
   ]

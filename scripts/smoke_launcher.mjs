@@ -6,18 +6,22 @@ const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browserName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const base = new URL(process.env.JOURNAL_URL || 'http://127.0.0.1:18862/');
-const labels = ['Buddy', 'Epiphany', 'Forge', 'Healer', 'Home', 'Journal', 'Labs', 'Lumen', 'Oddsball'];
+const labels = ['Buddy', 'Epiphany', 'Forge', 'Healer', 'Home', 'Journal', 'Labs', 'Listen', 'Lumen', 'Oddsball', 'Pilgrim'];
 const urls = [
   'https://auggiehealth.us/',
   'https://apps.apple.com/us/app/auggie-epiphany/id6743134418',
-  'https://auggiehealth.us/forge/',
+  'https://forge.auggiehealth.info/',
   'https://healer.auggiehealth.info/',
   'https://home.auggiehealth.info/',
   'https://auggie-health-inc.github.io/',
   'https://labs.auggiehealth.info/',
+  'https://listen.auggiehealth.info/',
   'https://lumen.auggiehealth.info/',
   'https://oddsball.club/',
+  'https://pilgrim.auggiehealth.info/',
 ];
+// The v1 feed is a frozen nine-tile snapshot for older clients.
+const v1Ids = ['buddy', 'epiphany', 'forge', 'healer', 'home', 'journal', 'labs', 'lumen', 'oddsball'];
 const manifestResponse = await fetch(new URL('/auggie-apps.v1.json', base), {
   headers: { Origin: "https://home.auggiehealth.info" },
 });
@@ -28,10 +32,10 @@ if (base.protocol === 'https:') {
 }
 const manifest = await manifestResponse.json();
 assert.deepEqual(manifest, { version: 1, columns: 3, app_capacity: 9, apps:
-  labels.map((label, i) => ({
-    id: label.toLowerCase(), label,
+  v1Ids.map((id, i) => ({
+    id, label: labels[labels.findIndex((l) => l.toLowerCase() === id)],
     icon: ['chat', 'notebook', 'anvil', 'heart-pulse', 'house', 'book-open', 'flask', 'cube', 'dice'][i],
-    url: urls[i], audience: 'public',
+    url: urls[labels.findIndex((l) => l.toLowerCase() === id)], audience: 'public',
   })),
 });
 const browser = await playwright[browserName].launch({
@@ -105,7 +109,7 @@ try {
     assert.equal(await outside.getAttribute('rel'), 'noopener noreferrer');
     const oldForge = await fetch(new URL('/forge/', base));
     assert.equal(oldForge.status, 200);
-    assert.match(await oldForge.text(), /content="0;url=https:\/\/auggiehealth\.us\/forge\/"/);
+    assert.match(await oldForge.text(), /content="0;url=https:\/\/forge\.auggiehealth\.info\/"/);
     await page.close();
     console.log(`Passed launcher ${browserName} smoke at ${width}px (5 routes)`);
   }
