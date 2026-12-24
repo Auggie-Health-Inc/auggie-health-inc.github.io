@@ -90,3 +90,6 @@ auggie-account { display: inline-block; }
 .au-identity--stack .au-meta { padding-inline-start: 32px; }
 .au-footer-history summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 .au-footer-history ul { display: block; padding-inline-start: 1.2em; list-style: disc; }
+/* Quiet sign-in: outlined, for pages whose main call to action is already filled. */
+.au-action-quiet { border: 1px solid var(--au-accent); border-radius: 6px; background: transparent; color: var(--au-ink) !important; padding: 7px 10px; display: inline-flex; align-items: center; min-block-size: 28px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.au-action-quiet:hover { background: var(--au-tint, transparent); }

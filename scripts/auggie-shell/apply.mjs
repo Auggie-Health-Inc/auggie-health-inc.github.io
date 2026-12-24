@@ -19,6 +19,10 @@ const read = rel => readFileSync(join(ROOT, rel), 'utf8');
 const config = JSON.parse(read('scripts/auggie-shell/journal.json'));
 const tiles = JSON.parse(read('scripts/auggie-shell/tiles.json'));
 const registry = JSON.parse(read('auggie-apps.v2.json'));
+// Last pub comes from the real Pages deployment receipt (record_release.mjs),
+// never from a typed date.
+const release = JSON.parse(read('scripts/auggie-shell/release.json'));
+if (!Number.isFinite(Date.parse(release.publishedAt))) throw new Error('release.json has no publishedAt');
 // Fixed render clock: the server text is a fallback and the kit module
 // refreshes it in the browser, so builds stay reproducible.
 const NOW = Date.parse(config.renderedAt);
@@ -30,13 +34,13 @@ const apps = registry.apps.map(app => {
 });
 const common = {product: 'journal', name: config.name, home: '/', version: config.version, apps, now: NOW};
 const bar = renderBar({
-  ...common, published: config.lastVerifiedPublication, publishedLabel: 'Last verified publication',
+  ...common, published: release.publishedAt, publishedLabel: 'Last verified publication',
   changelog: config.changelog, registryPath: '/auggie-apps.v2.json',
   action: '<a class="au-primary" data-auggie="primary" href="/#read">Read</a>',
 });
 const footer = renderFooter({
   ...common, reportUrl: '/report-a-bug.html', lastBug: config.lastBug,
-  changelog: config.changelog, published: config.lastVerifiedPublication, publishedLabel: 'Last verified publication',
+  changelog: config.changelog, published: release.publishedAt, publishedLabel: 'Last verified publication',
   privacyUrl: null, termsUrl: null, statusUrl: null,
 });
 

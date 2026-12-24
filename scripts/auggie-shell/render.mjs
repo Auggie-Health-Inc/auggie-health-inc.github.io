@@ -238,11 +238,17 @@ export function authUrls(gate, opts = {}) {
 // <auggie-account>: goes in the bar's action slot. Signed out it is one
 // Sign in link; signed in it is the account name, Switch account and Sign out
 // in the same place on every product. POST sign-out is a plain form.
-export function renderAccount({gate, user = null, accountHint = 'your Auggie Google account', ...opts}) {
+// SIGN_IN_STYLES: 'primary' (filled accent) or 'quiet' (outlined), for pages
+// whose own main call to action already uses the filled style.
+export const SIGN_IN_STYLES = Object.freeze({primary: 'au-primary', quiet: 'au-action-quiet'});
+
+export function renderAccount({gate, user = null, accountHint = 'your Auggie Google account', style = 'primary', ...opts}) {
   const urls = authUrls(gate, opts);
+  const klass = SIGN_IN_STYLES[style];
+  if (!klass) throw new Error(`unknown sign-in style: ${style}`);
   if (!user) {
     return `<auggie-account data-gate="${esc(gate)}" data-state="signed-out">`
-      + `<a class="au-primary" data-auggie="sign-in" href="${esc(urls.signIn)}" title="Use ${esc(accountHint)}">Sign in</a>`
+      + `<a class="${klass}" data-auggie="sign-in" href="${esc(urls.signIn)}" title="Use ${esc(accountHint)}">Sign in</a>`
       + '</auggie-account>';
   }
   const signOut = urls.signOutMethod === 'post'

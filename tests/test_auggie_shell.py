@@ -4,7 +4,9 @@ Static checks only; the browser checks are scripts/smoke_launcher.mjs,
 scripts/smoke_release.mjs and the auggie-ui-conformance suite (C1 to C13).
 """
 import json
+import re
 import shutil
+from datetime import datetime
 import subprocess
 import unittest
 from html.parser import HTMLParser
@@ -91,10 +93,30 @@ class AuggieShellTests(unittest.TestCase):
 
     def test_version_and_publication_are_honest(self):
         self.assertRegex(CONFIG["version"], r"^v\d+\.\d+\.\d+$")
+        self.assertNotIn("lastVerifiedPublication", CONFIG, "Last pub must come from release.json, not a typed date")
         text = (ROOT / "index.html").read_text()
-        self.assertIn(f'datetime="{CONFIG["lastVerifiedPublication"].replace("Z", ".000Z")}"', text)
         self.assertIn("Last verified publication", text)
 
+    def test_last_pub_is_not_older_than_the_release_record(self):
+        release = json.loads((ROOT / "scripts/auggie-shell/release.json").read_text())
+        self.assertRegex(release["source"], r"^https://api\.github\.com/repos/Auggie-Health-Inc/auggie-health-inc\.github\.io/deployments/\d+/statuses$")
+        recorded = datetime.fromisoformat(release["publishedAt"].replace("Z", "+00:00"))
+        for rel in PAGES:
+            stamps = re.findall(r'<time data-auggie="last-pub" datetime="([^"]+)"', (ROOT / rel).read_text())
+            with self.subTest(page=rel):
+                self.assertEqual(len(stamps), 1)
+                shown = datetime.fromisoformat(stamps[0].replace("Z", "+00:00"))
+                self.assertGreaterEqual(shown, recorded, f"{rel} shows {stamps[0]}, older than the release record")
+
+    def test_footer_lists_the_same_services_as_the_launcher(self):
+        for rel in PAGES:
+            html = (ROOT / rel).read_text()
+            bar = re.search(r"<auggie-bar.*?</auggie-bar>", html, re.S).group(0)
+            foot = re.search(r"<auggie-footer.*?</auggie-footer>", html, re.S).group(0)
+            launcher = re.findall(r'data-app-id="([^"]+)"', bar)
+            with self.subTest(page=rel):
+                self.assertEqual(launcher, [a["id"] for a in REGISTRY["apps"]])
+                self.assertEqual(re.findall(r'data-app-id="([^"]+)"', foot), [i for i in launcher if i != "journal"])
 
 if __name__ == "__main__":
     unittest.main()

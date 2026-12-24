@@ -1,7 +1,6 @@
 {
   "name": "Augmented Intelligence",
   "version": "v1.1.0",
-  "lastVerifiedPublication": "2026-12-14T01:54:29Z",
   "renderedAt": "2026-12-23T12:00:00Z",
   "changelog": [
     "v1.1.0: shared Auggie bar, apps launcher, breadcrumbs and footer; the changelog opens in the page; Report a bug page; style and narration guide pages",

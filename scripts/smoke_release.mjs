@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const {relativePublication} = require('../assets/journal-release.js');
 const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = 'https://auggie-health-inc.github.io';
-const now = Date.UTC(2026,11,14,2,0,0);
+const now = Date.UTC(2026,11,24,2,0,0);
 for (const [seconds, text] of [[0,'just now'],[59,'just now'],[60,'1 minute ago'],[180,'3 minutes ago'],
   [3599,'59 minutes ago'],[3600,'1 hour ago'],[86400,'1 day ago'],[172800,'2 days ago'],
   [604799,'6 days ago'],[604800,'1 week ago'],[31536000,'1 year ago'],[63072000,'2 years ago']]) {
@@ -24,7 +24,7 @@ try {
       await page.route(origin+'/**', async route => {
         const pathname = new URL(route.request().url()).pathname;
         if (route.request().method() === 'HEAD') {
-          return route.fulfill({status:200,headers:{'Last-Modified':'Mon, 14 Dec 2026 01:56:55 GMT'}});
+          return route.fulfill({status:200,headers:{'Last-Modified':'Thu, 24 Dec 2026 01:56:55 GMT'}});
         }
         const path = '.'+pathname+(pathname.endsWith('/')?'index.html':'');
         const body = await readFile(path);
@@ -32,7 +32,7 @@ try {
       });
       await page.route('https://api.github.com/**', route => {
         const url = route.request().url();
-        const json = url.endsWith('/statuses') ? [{state:'success',environment_url:origin+'/',created_at:'2026-12-14T01:57:00Z'}]
+        const json = url.endsWith('/statuses') ? [{state:'success',environment_url:origin+'/',created_at:'2026-12-24T01:57:00Z'}]
           : [{id:1,environment:'github-pages'}];
         return route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*'}});
       });
@@ -52,7 +52,7 @@ try {
         assert.ok(box.y === 0 && box.height <= 72 && box.x+box.width <= width+1,JSON.stringify({path,width,box}));
         if (!process.env.LIVE) {
           assert.equal(await time.textContent(),'Last pub 3 minutes ago');
-          assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), /2026-12-14 01:57 UTC/);
+          assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), /2026-12-24 01:57 UTC/);
         }
       } else {
       const badge = page.locator('.journal-release');
@@ -85,9 +85,10 @@ try {
       await page.goto(origin+'/');
       // No receipt: keep the precisely dated prior verified publication.
       const prior = page.locator('auggie-bar time[data-auggie="last-pub"]');
-      assert.equal(await prior.getAttribute('datetime'),'2026-12-14T01:54:29.000Z');
+      const record = JSON.parse(await readFile('./scripts/auggie-shell/release.json', 'utf8'));
+      assert.equal(await prior.getAttribute('datetime'), new Date(record.publishedAt).toISOString());
       assert.equal(await prior.getAttribute('title'),null);
-      assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), /Last verified publication 2026-12-14 01:54 UTC/);
+      assert.match(await page.locator('auggie-bar dialog.au-release').textContent(), new RegExp(`Last verified publication ${new Date(record.publishedAt).toISOString().slice(0,16).replace('T',' ')} UTC`));
       await page.goto(origin+'/articles/deterministic-clinical-simulation-llm-narration/');
       assert.equal(await page.getByText('Previous verified pub',{exact:true}).isVisible(),true);
       assert.equal(await page.locator('.journal-release time').getAttribute('datetime'),'2026-12-14T01:54:29Z');
