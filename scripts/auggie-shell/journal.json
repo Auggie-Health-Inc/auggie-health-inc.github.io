@@ -1,0 +1,50 @@
+{
+  "name": "Augmented Intelligence",
+  "version": "v1.1.0",
+  "renderedAt": "2026-12-23T12:00:00Z",
+  "changelog": [
+    "v1.1.0: shared Auggie bar, apps launcher, breadcrumbs and footer; the changelog opens in the page; Report a bug page; style and narration guide pages",
+    "Launcher lists Listen and Pilgrim; Forge moves to forge.auggiehealth.info",
+    "Dec 19: Lumen launcher links point to the canonical domain",
+    "Dec 18: shared launcher registry, Forge tile, Epiphany opens in a new tab",
+    "Dec 14: verified journal and inaugural article DOIs"
+  ],
+  "lastBug": {
+    "title": "Low-contrast version line in the header (J-1)",
+    "date": "2026-12-19T16:56:21Z",
+    "url": "/report-a-bug.html"
+  },
+  "pages": [
+    {
+      "file": "index.html"
+    },
+    {
+      "file": "about.html",
+      "crumb": "About"
+    },
+    {
+      "file": "aims-and-scope.html",
+      "crumb": "Aims & Scope"
+    },
+    {
+      "file": "editorial-policy.html",
+      "crumb": "Editorial & Peer-Review Policy"
+    },
+    {
+      "file": "author-guidelines.html",
+      "crumb": "Author Guidelines"
+    },
+    {
+      "file": "report-a-bug.html",
+      "crumb": "Report a bug"
+    },
+    {
+      "file": "guides/style/index.html",
+      "crumb": "Style guide"
+    },
+    {
+      "file": "guides/narration/index.html",
+      "crumb": "Narration guide"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration, caption and transcript style guide · Augmented Intelligence</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/journal-release.js" defer></script>
+<!-- auggie-shell:head -->
+<link rel="stylesheet" href="/assets/auggie-ui/auggie-ui.v1.css">
+<link rel="stylesheet" href="/assets/journal-shell.css">
+<script type="module" src="/assets/auggie-ui/auggie-ui.v1.mjs"></script>
+<!-- /auggie-shell:head -->
+</head>
+<body>
+<div class="topline"></div>
+<!-- auggie-shell:bar -->
+<auggie-bar data-product="journal" data-release="published"><header class="au-bar" data-auggie="bar"><div class="au-identity au-identity--stack"><a class="au-home" data-auggie="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" data-auggie="mark"><path fill="currentColor" d="M3 4h8v16H3zm10 0h8v16h-8z"/></svg><span class="au-product" data-auggie="name">Augmented Intelligence</span></a><div class="au-meta"><a data-auggie-version-fallback href="#auggie-changelog">v1.1.0</a><time data-auggie="last-pub" datetime="2026-12-19T13:09:02.000Z">Last pub 3 days ago</time></div></div><div class="au-actions"><a class="au-primary" data-auggie="primary" href="/#read">Read</a><auggie-menu data-list="/auggie-apps.v2.json" data-current="journal"><details class="au-launcher" data-auggie="launcher"><summary role="button" aria-label="Auggie apps"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="19" cy="19" r="1.5"/></svg></summary><nav class="au-launcher-menu" aria-label="Auggie apps"><ul class="au-menu-list" role="list"><li><a class="au-menu-item" data-app-id="buddy" href="https://auggiehealth.us/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h-4l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><path d="M20 8a2 2 0 0 1 1 1.7V16a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Buddy</strong><span class="au-menu-description">Study with your own notes</span></span></a></li><li><a class="au-menu-item" data-app-id="epiphany" href="https://apps.apple.com/us/app/auggie-epiphany/id6743134418" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6M8 4v16M15.5 3l1.3 3.2L20 7.5l-3.2 1.3-1.3 3.2-1.3-3.2L11 7.5l3.2-1.3 1.3-3.2Z"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Epiphany</strong><span class="au-menu-description">Study notes for iOS</span></span></a></li><li><a class="au-menu-item" data-app-id="forge" href="https://forge.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g data-forge-mark="gauntlet-hammer" stroke-width="1.5"><path d="M2.5 10.5h4.8m-4.8 3h4.2m7.3-3h3m-3.2 3H17m-14.5-3v3"/><path d="M17 7l1.5-1.5h2L22 7v10l-1.5 1.5h-2L17 17Z"/><path d="M7 11.5V9.8l1.5-1.3H12l2 2v4l-2 3 .7 3.5H6l.9-3.5-1.6-3.2a1.3 1.3 0 0 1 2.1-1.4L9 14.5h2.2v-3H7Zm.1 6.3H12M9.5 8.7v2.5"/></g></svg><span class="au-menu-copy"><strong class="au-menu-name">Forge</strong><span class="au-menu-description">Hand stabilization research</span></span></a></li><li><a class="au-menu-item" data-app-id="healer" href="https://healer.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0L12 8l-2-2.2a4.8 4.8 0 0 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/><path d="M7 12h2.5l1.4-2.5 2 5 1.5-2.5H17"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Healer</strong><span class="au-menu-description">Explore clinical tools</span></span></a></li><li><a class="au-menu-item" data-app-id="home" href="https://home.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Home</strong><span class="au-menu-description">Household sign-in</span></span></a></li><li><span class="au-menu-item" data-app-id="journal" aria-current="page"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a7 7 0 0 0-5-2H3v14h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4V4h-4a7 7 0 0 0-5 2Zm0 0v14"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Journal</strong><span class="au-menu-description">Read Augmented Intelligence</span><span class="au-menu-here">You&#39;re here</span></span></span></li><li><a class="au-menu-item" data-app-id="labs" href="https://labs.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v6l-5 8.5A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-3.5L14 9V3M8 15h8"/><circle cx="11" cy="17.8" r=".5" fill="currentColor"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Labs</strong><span class="au-menu-description">Explore and run studies</span></span></a></li><li><a class="au-menu-item" data-app-id="listen" href="https://listen.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2v-3Zm16 0a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2v-3Z"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Listen</strong><span class="au-menu-description">Audio learning</span></span></a></li><li><a class="au-menu-item" data-app-id="lumen" href="https://lumen.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Lumen</strong><span class="au-menu-description">3D anatomy</span></span></a></li><li><a class="au-menu-item" data-app-id="oddsball" href="https://oddsball.club/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01m7 0h.01M12 12h.01m-3.52 3.5h.01m7 0h.01" stroke-width="2.7"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Oddsball</strong><span class="au-menu-description">Explore evidence and odds</span></span></a></li><li><a class="au-menu-item" data-app-id="pilgrim" href="https://pilgrim.auggiehealth.info/" target="_blank" rel="noopener noreferrer"><svg class="au-menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span class="au-menu-copy"><strong class="au-menu-name">Pilgrim</strong><span class="au-menu-description">Sacred places</span></span></a></li></ul></nav></details></auggie-menu></div></header><dialog class="au-release" id="au-journal-dialog" aria-labelledby="au-journal-title"><div class="au-release-head"><strong id="au-journal-title">What's new in v1.1.0</strong><form method="dialog"><button aria-label="Close">Close</button></form></div><div class="au-release-body"><p>Last verified publication <time datetime="2026-12-19T13:09:02Z">2026-12-19 13:09 UTC</time></p><ul><li>v1.1.0: shared Auggie bar, apps launcher, breadcrumbs and footer; the changelog opens in the page; Report a bug page; style and narration guide pages</li><li>Launcher lists Listen and Pilgrim; Forge moves to forge.auggiehealth.info</li><li>Dec 19: Lumen launcher links point to the canonical domain</li><li>Dec 18: shared launcher registry, Forge tile, Epiphany opens in a new tab</li><li>Dec 14: verified journal and inaugural article DOIs</li></ul></div></dialog></auggie-bar>
+<!-- /auggie-shell:bar -->
+<div class="journal-masthead"><p class="journal-masthead-meta">ISSN not yet assigned · Open access · CC BY 4.0</p>
+  <nav class="pages">
+    <a href="/#read">Read</a>
+    <a href="/#follow">Follow</a>
+    <a href="/aims-and-scope.html">Aims &amp; Scope</a>
+    <a href="/editorial-policy.html">Peer Review</a>
+    <a href="/author-guidelines.html">Submit</a>
+  </nav>
+</div>
+<!-- auggie-shell:crumbs -->
+<auggie-crumbs><nav class="au-crumbs" aria-label="Breadcrumb" data-auggie="crumbs"><ol><li><a href="/">Journal</a></li><li aria-current="page">Narration guide</li></ol></nav></auggie-crumbs>
+<!-- /auggie-shell:crumbs -->
+<main class="page">
+  <p class="guide-source" data-auggie-allow="github">Rendered copy of the canonical guide in project-firestarter (<a href="https://github.com/pulkitsinghal/project-firestarter/blob/2a5e95dccc1a4c352f145fe17a72e922b391d0a7/addons/kokoro_warm/common/docs/NARRATION_CAPTION_STYLE_GUIDE.md">source at 2a5e95d</a>). The source is the master; this page is refreshed from it.</p>
+<div class="guide-body" data-auggie-allow="github">
+<div class="markdown-heading"><h1 class="heading-element">Narration, caption and transcript style guide</h1><a id="narration-caption-and-transcript-style-guide" class="anchor" aria-label="Permalink: Narration, caption and transcript style guide" href="#narration-caption-and-transcript-style-guide"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Version 1.0.0.</strong> This is the canonical, reusable standard for every narrated
+explainer, tutorial, demo and help video that adopts the <code>kokoro_warm</code> add-on.
+It covers four things in one place: the voice and audio master, how narration
+is written, how captions and the transcript behave on screen, and the shared
+manifest that keeps audio, captions and visuals on one clock.</p>
+<p>How adopting projects use it:</p>
+<ul>
+<li>Point to this file from a short <code>NARRATION_CAPTION_STYLE_GUIDE.md</code> at the
+repository root. Do not copy its text or restate its numbers.</li>
+<li>Project documents may add context-specific safeguards (spoiler rules,
+clinical review, consent, artwork locks). They may tighten this guide. They
+may not loosen or override it.</li>
+<li>A one-off deviation is an exception, not a new default. Record it beside the
+media source with the reason and the approver.</li>
+<li>Change the standard here, bump the version above, and let adopters inherit
+it. Machine-readable audio values live in
+<a href="https://github.com/pulkitsinghal/project-firestarter/blob/2a5e95dccc1a4c352f145fe17a72e922b391d0a7/addons/kokoro_warm/common/scripts/narration-audio.spec.json"><code>scripts/narration-audio.spec.json</code></a>;
+this guide and that file must agree, and a test in the Firestarter repository
+enforces it.</li>
+</ul>
+<p>Component-level documents in this add-on describe <em>how</em> to produce and check
+the output:
+<a href="https://github.com/pulkitsinghal/project-firestarter/blob/2a5e95dccc1a4c352f145fe17a72e922b391d0a7/addons/kokoro_warm/common/docs/NARRATION_VOICE_STANDARD.md"><code>NARRATION_VOICE_STANDARD.md</code></a> (voice rendering
+and the audio guard) and <a href="https://github.com/pulkitsinghal/project-firestarter/blob/2a5e95dccc1a4c352f145fe17a72e922b391d0a7/addons/kokoro_warm/common/docs/KOKORO_WARM.md"><code>KOKORO_WARM.md</code></a> (setup and sync).
+They defer to this guide for every editorial and presentation rule.</p>
+<p>A pointer to this guide is not proof that a project meets it. Adoption is
+claimed only with the release evidence in section 6.</p>
+<div class="markdown-heading"><h2 class="heading-element">1. Voice and audio master</h2><a id="1-voice-and-audio-master" class="anchor" aria-label="Permalink: 1. Voice and audio master" href="#1-voice-and-audio-master"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice brand</td>
+<td>Warm Heart</td>
+</tr>
+<tr>
+<td>Engine and voice</td>
+<td>Kokoro 82M, voice <code>af_heart</code>
+</td>
+</tr>
+<tr>
+<td>Reference model</td>
+<td><code>mlx-community/Kokoro-82M-bf16</code></td>
+</tr>
+<tr>
+<td>Synthesis speed</td>
+<td><code>1.0</code></td>
+</tr>
+<tr>
+<td>Finishing tempo</td>
+<td>
+<code>atempo</code> 1.05 to 1.12 only when needed to fit an edit; rewrite the script instead of going faster</td>
+</tr>
+<tr>
+<td>Master format</td>
+<td>mono, 48 kHz WAV</td>
+</tr>
+<tr>
+<td>Integrated loudness</td>
+<td>-16 LUFS</td>
+</tr>
+<tr>
+<td>True peak</td>
+<td>at or below -1.5 dBTP, measured after the final encode</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Use the add-on's two-pass master (<code>scripts/master-narration-audio.sh</code>) and
+guard (<code>scripts/check-narration-audio.sh</code>). Do not build a parallel
+synthesis or mastering pipeline.</li>
+<li>Measure the decoded delivery file, not the intermediate. Confirm the voice,
+sample rate, channel count, loudness, true peak and medical or technical
+pronunciation on what will actually ship.</li>
+<li>An unmastered synthesis preview (for example a 24 kHz render) is a draft. It
+is never a passing release.</li>
+<li>No artificial pauses inside a phrase. No clipping. Listen to real playback,
+including any approved exceptions, rather than reviewing text alone.</li>
+<li>Another voice needs explicit product-owner approval, recorded as an
+exception for that piece of media only.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">2. Writing the narration</h2><a id="2-writing-the-narration" class="anchor" aria-label="Permalink: 2. Writing the narration" href="#2-writing-the-narration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Tone: warm, calm, conversational and credible. Speak to the person, not at
+them. Never promotional, hurried or falsely confident.</p>
+<ul>
+<li>Lead with why the listener should care.</li>
+<li>One idea per sentence. Ordinary words first, then the technical label.</li>
+<li>Explain with an example or a cause-and-effect chain, not an execution log.</li>
+<li>Match the audience. When a piece ships at several reading levels (for
+example plain, student and technical), keep the same facts, numbers and
+uncertainty in every level. Only the wording changes.</li>
+<li>Anatomy and physical explanations follow this order: wide orientation and
+landmarks, the normal state, the abnormal change, the consequence, then
+alternatives and limits.</li>
+<li>Research explanations follow this order: the question, what was found, the
+actual evidence, then the limitations.</li>
+<li>No filler. No exaggerated efficacy claims. Say plainly when something is a
+schematic, a simulation or a demo rather than clinical evidence.</li>
+</ul>
+<p>Script hygiene:</p>
+<ul>
+<li>The spoken script is a tracked UTF-8 text file.</li>
+<li>Keep beside it: a pronunciation lexicon with approved exceptions, source
+references, the intended audience, the target reading level and the review
+status.</li>
+<li>Captions and the transcript come from the same reviewed script and the same
+timing data. Never retype them separately.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">3. Captions and visual choreography</h2><a id="3-captions-and-visual-choreography" class="anchor" aria-label="Permalink: 3. Captions and visual choreography" href="#3-captions-and-visual-choreography"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Placement</h3><a id="placement" class="anchor" aria-label="Permalink: Placement" href="#placement"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Default: a caption strip outside the media</strong>, below or beside it. Captions
+are never permanently baked over an image, and full-screen mode must not
+silently cover the picture.</li>
+<li>
+<strong>Optional pop-in overlay</strong>, only when the viewer chooses it. The overlay has
+a repositionable safe area and a clear background. The choice persists, and
+returning to outside mode is one simple action.</li>
+<li>By default, captions never cover critical anatomy, key landmarks, image
+labels, evidence qualifiers or controls.</li>
+<li>A standalone video export shows its caption strip outside the graphic (for
+example a letterbox band), not over it, and still ships a companion WebVTT
+file.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Viewer controls</h3><a id="viewer-controls" class="anchor" aria-label="Permalink: Viewer controls" href="#viewer-controls"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Adjustable font size, a readable font family, contrast or theme, and line
+wrap. Captions can be turned on and off.</li>
+<li>Works at 200% text zoom, on 320 px and 390 px wide phones and in landscape,
+with no overlap, no sideways scrolling and the media still usable.</li>
+<li>Provide native WebVTT, an export, and a text-only fallback.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Word-level karaoke highlight</h3><a id="word-level-karaoke-highlight" class="anchor" aria-label="Permalink: Word-level karaoke highlight" href="#word-level-karaoke-highlight"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Highlight the word being spoken as the audio reaches it. Words already
+spoken keep a distinct "spoken" state.</li>
+<li>Timing comes from word boundaries measured against the <strong>final decoded
+audio</strong>, never from guessed equal-length words or from the text alone.</li>
+<li>The active word has a <strong>non-color cue as well as color</strong> (weight, underline
+or similar). Meaning must never depend on seeing color.</li>
+<li>Use a high-contrast palette. When caption colors carry meaning, they match
+the illustration's highlight colors and a visible legend explains them. Do
+not give every word its own color or meaning.</li>
+<li>If word alignment has not been verified, fall back honestly to sentence or
+line cues. Never show fabricated word timing.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Cue-driven visuals</h3><a id="cue-driven-visuals" class="anchor" aria-label="Permalink: Cue-driven visuals" href="#cue-driven-visuals"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Visual reveals are driven by stable semantic cue IDs. The current landmark,
+finding or animation follows the narration automatically, with no taps.</li>
+<li>Where a live speaker (for example a clinician) drives the cues, the cue
+events come only from authorized speech. Do not claim live listening the
+system does not do, and do not play competing narration over the live
+speaker unless the viewer explicitly selects it.</li>
+<li>Pause, rewind, replay and seek are always available, and so is a still-frame
+or reduced-motion fallback that respects the platform's reduced-motion
+setting.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">4. Searchable, bidirectional transcript</h2><a id="4-searchable-bidirectional-transcript" class="anchor" aria-label="Permalink: 4. Searchable, bidirectional transcript" href="#4-searchable-bidirectional-transcript"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>An expandable transcript sits <strong>outside the picture</strong>: the complete,
+source-linked text with timestamped lines, and word-level seeking where the
+word timing has been validated.</li>
+<li>
+<strong>Search</strong> runs locally by word or phrase, highlights matches, shows a result
+count and offers previous and next.</li>
+<li>
+<strong>Media follows the transcript:</strong> selecting a word or line seeks the one
+canonical media clock and resets the matching visual stage and karaoke state.</li>
+<li>
+<strong>Transcript follows the media:</strong> playing, dragging or scrubbing updates the
+transcript position and the active word.</li>
+<li>Seeking, collapsing, rotating the device or switching tracks keeps the
+viewer's play or pause intent and playback speed.</li>
+<li>No autoplay for visitors who did not ask for it. Never play two narrations
+at once. No surprise jumps while the viewer is searching.</li>
+<li>Do not force auto-scroll when the viewer is reading elsewhere. Offer a
+"follow current" toggle instead.</li>
+<li>Screen readers get semantic, readable text and full keyboard control, not a
+stream of rapid live announcements.</li>
+<li>Caption meaningful non-speech sound (for example, a conceptual hum labeled as
+such). Provide a descriptive transcript or alt text for visuals.</li>
+<li>Export WebVTT, SRT and a plain-text transcript from the same validated timing
+manifest.</li>
+<li>Search queries stay on the device unless there is separate consent and a
+stated purpose.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">5. Shared engineering contract</h2><a id="5-shared-engineering-contract" class="anchor" aria-label="Permalink: 5. Shared engineering contract" href="#5-shared-engineering-contract"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">One presentation manifest</h3><a id="one-presentation-manifest" class="anchor" aria-label="Permalink: One presentation manifest" href="#one-presentation-manifest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Every presentation is described by one immutable, versioned manifest. It
+records at least:</p>
+<ul>
+<li>a manifest version and a presentation version;</li>
+<li>an ordered list of semantic beats, each with a stable beat ID that survives
+edits;</li>
+<li>per beat: content digests for the audio, video, caption and word-timing
+tracks, the visual cue states, the codec, and exact measured sample and frame
+durations;</li>
+<li>caption and transcript timing in canonical media time;</li>
+<li>provenance (source script, synthesis settings, software version) and review
+status.</li>
+</ul>
+<p>Rules:</p>
+<ul>
+<li>
+<strong>No duplicated renderer.</strong> Consumers vendor or sync a pinned version of the
+shared player and manifest code instead of forking it. Project-specific
+safeguards wrap the shared component; they do not replace it.</li>
+<li>Pre-render and cache approved assets. Playback never requires live
+synthesis.</li>
+<li>Changing one beat changes only that beat. Unchanged content keeps its
+digests, and older versions stay replayable.</li>
+<li>A caption-only fix must not re-encode media.</li>
+<li>One coherent audio clock. Segmented delivery (for example CMAF with HLS) is
+optional and always has an ordinary MP4 fallback. Test real decoded joins,
+including encoder priming and padding; buffered continuity alone is not
+proof of a clean join.</li>
+<li>Publish atomically after verifying uploaded bytes, and keep rollback to the
+previous version. A playing session stays pinned to its version, so a newer
+version never mixes conflicting facts into it.</li>
+<li>Reading levels or alternate tracks map to each other by stable concept or cue
+ID, not by equal wall-clock time.</li>
+<li>No new paid provider, no capture of patient or other sensitive data, and no
+distribution of assets without rights.</li>
+</ul>
+<p>The opt-in shared media component in Firestarter is tracked publicly in
+<a href="https://github.com/pulkitsinghal/project-firestarter/issues/227">project-firestarter issue #227</a>.
+Use it once it lands rather than writing a project-local renderer.</p>
+<div class="markdown-heading"><h2 class="heading-element">6. Release acceptance</h2><a id="6-release-acceptance" class="anchor" aria-label="Permalink: 6. Release acceptance" href="#6-release-acceptance"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A project may claim it meets this guide only with evidence from the measured
+output and real devices. A screenshot or a passing unit test is not enough.
+Keep separate evidence for measured output, browser fixtures, a hosted
+preview, hardware runs and the exact deployed version.</p>
+<div class="markdown-heading"><h3 class="heading-element">Audio and timing</h3><a id="audio-and-timing" class="anchor" aria-label="Permalink: Audio and timing" href="#audio-and-timing"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Measured on the decoded release file: LUFS, true peak, sample rate and
+channels within section 1; no clipping or unnatural pauses; correct
+pronunciation.</li>
+<li>Script, transcript and final audio compared word for word.</li>
+<li>
+<strong>Word-alignment target (proposed gate):</strong> on representative annotated words
+in the actual output, median timing error at or below 150 ms and 95th
+percentile at or below 300 ms, with no cumulative drift. These numbers are a
+proposed engineering gate, not a measurement of any current system. If a
+project misses them, it ships sentence-level cues and does not claim
+word-level sync.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Browser and device</h3><a id="browser-and-device" class="anchor" aria-label="Permalink: Browser and device" href="#browser-and-device"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Captions start outside the media. Font controls and the optional overlay
+work and can be reversed.</li>
+<li>Search the transcript, select a word and a line, and confirm the media seeks
+to the intended time and the visual stage and karaoke state update. Scrub the
+media and confirm the transcript follows.</li>
+<li>Pause, playback rate, replay and reduced motion work. Check 320 px, 390 px
+and desktop widths at 200% text, keyboard and screen reader, with no overflow,
+no covered media and no overlapping audio.</li>
+<li>Test failure paths: missing word map, corrupt audio, stale cache, rapid
+seeks and switches, native fallback, slow network and offline local playback.</li>
+<li>Before claiming hardware coverage, test on real iPhone Safari, Android Chrome
+and desktop Safari, Chrome and Firefox. Report anything not tested as
+unverified.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Versioning and review</h3><a id="versioning-and-review" class="anchor" aria-label="Permalink: Versioning and review" href="#versioning-and-review"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>A release record lists the exact source, media digests, timing data, cue map,
+software version, review status and deployment receipt. Rollback restores the
+last working version. No silent degradation or overwrite.</li>
+<li>Review the piece as three readers: a first-time viewer or patient, a
+skeptical expert, and the person who must act next. Does it answer the
+concrete question, stay faithful to the evidence, and make the next step
+obvious? Fix failures and disclose any gate that was not verified.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">7. Context profiles</h2><a id="7-context-profiles" class="anchor" aria-label="Permalink: 7. Context profiles" href="#7-context-profiles"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>One standard, applied in different contexts. Each adopting project names its
+profile in its pointer file and adds only its own safeguards.</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Inherits</th>
+<th>Additional safeguards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clinician-led patient education</td>
+<td>Voice, caption strip, transcript search and seek, cue-driven layers</td>
+<td>Visuals staged from authorized clinician cues without taps; matched normal and abnormal comparisons; clinical review and cue-reliability gate before release.</td>
+</tr>
+<tr>
+<td>In-app help and guided tours</td>
+<td>Voice and master, timed transcript, adjustable captions</td>
+<td>Record the real, safe in-context workflow, never an empty shell; no patient data; one shared player per surface; clean audio-session restore.</td>
+</tr>
+<tr>
+<td>Question-bank and case coaching</td>
+<td>Voice, bidirectional transcript</td>
+<td>No spoilers before the learner commits; reveal clues one at a time with explicit pauses; verify the keyed answer separately; never invent clinical state.</td>
+</tr>
+<tr>
+<td>Research explainers at several reading levels</td>
+<td>Verified reading levels, linked sources, one media clock</td>
+<td>Keep the source route; do not imply paper access or clinical recommendations; switch levels by concept without overlapping speech; no overlays by default.</td>
+</tr>
+<tr>
+<td>3D, simulation and teaching-character scenes</td>
+<td>Captions, search and voice; narrate landmarks and sequence</td>
+<td>Simulated physical behavior is a concept until validated; do not imply a device is implanted, synthetic output is a real patient, or a demo reflects commercial performance.</td>
+</tr>
+<tr>
+<td>Any other demo or tutorial</td>
+<td>The shared component as the baseline</td>
+<td>Document exceptions and review them; do not copy the engine or weaken the project's own safety gates.</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 class="heading-element">References</h2><a id="references" class="anchor" aria-label="Permalink: References" href="#references"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<a href="https://www.w3.org/TR/webvtt/" rel="nofollow">W3C WebVTT</a>: timed cues and cue styling.</li>
+<li>
+<a href="https://www.w3.org/TR/WCAG22/" rel="nofollow">WCAG 2.2</a>: captions, keyboard access, text
+resize, contrast and media alternatives.</li>
+<li>
+<a href="https://developer.apple.com/documentation/http-live-streaming/about-the-common-media-application-format-with-http-live-streaming-hls/" rel="nofollow">Apple: CMAF with HLS</a>:
+segmented media with a single timeline.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">Changelog</h2><a id="changelog" class="anchor" aria-label="Permalink: Changelog" href="#changelog"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>1.0.0</strong>: first canonical release. Consolidates the Warm Heart voice and
+audio master with word-level captions, outside-by-default caption placement,
+the searchable bidirectional transcript, the shared presentation manifest and
+release acceptance gates.</li>
+</ul>
+
+</div>
+<footer class="site-footer">
+    <div>Auggie Health Inc. · open access under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+    <nav class="fnav">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/aims-and-scope.html">Aims &amp; Scope</a>
+      <a href="/editorial-policy.html">Editorial Policy</a>
+      <a href="/author-guidelines.html">Author Guidelines</a>
+    </nav>
+  </footer>
+</main>
+<!-- auggie-shell:footer -->
+<auggie-footer data-product="journal"><footer class="au-footer" data-auggie="footer"><p class="au-footer-name"><strong>Augmented Intelligence</strong> <span data-auggie="footer-version">v1.1.0</span></p><nav aria-label="Augmented Intelligence help"><ul class="au-footer-links"><li><a data-auggie="changelog" href="#auggie-changelog">v1.1.0 changelog</a></li><li><a data-auggie="report-bug" href="/report-a-bug.html">Report a bug</a></li><li><a data-auggie="last-bug" href="/report-a-bug.html">Last bug: Low-contrast version line in the header (J-1) (reported 2026-12-19)</a></li><li><a data-auggie="style-guide" href="https://auggie-health-inc.github.io/guides/style/">Style guide</a></li><li><a data-auggie="narration-guide" href="https://auggie-health-inc.github.io/guides/narration/">Narration guide</a></li></ul></nav><nav aria-label="Other Auggie services"><p class="au-footer-label">Part of Auggie</p><ul class="au-footer-services"><li><a href="https://auggiehealth.us/" data-app-id="buddy">Buddy</a></li><li><a href="https://apps.apple.com/us/app/auggie-epiphany/id6743134418" data-app-id="epiphany">Epiphany</a></li><li><a href="https://forge.auggiehealth.info/" data-app-id="forge">Forge</a></li><li><a href="https://healer.auggiehealth.info/" data-app-id="healer">Healer</a></li><li><a href="https://home.auggiehealth.info/" data-app-id="home">Home</a></li><li><a href="https://labs.auggiehealth.info/" data-app-id="labs">Labs</a></li><li><a href="https://listen.auggiehealth.info/" data-app-id="listen">Listen</a></li><li><a href="https://lumen.auggiehealth.info/" data-app-id="lumen">Lumen</a></li><li><a href="https://oddsball.club/" data-app-id="oddsball">Oddsball</a></li><li><a href="https://pilgrim.auggiehealth.info/" data-app-id="pilgrim">Pilgrim</a></li></ul></nav><details class="au-footer-history" id="auggie-changelog"><summary>What's new in v1.1.0</summary><p>Last verified publication <time datetime="2026-12-19T13:09:02.000Z">2026-12-19 13:09 UTC</time></p><ul><li>v1.1.0: shared Auggie bar, apps launcher, breadcrumbs and footer; the changelog opens in the page; Report a bug page; style and narration guide pages</li><li>Launcher lists Listen and Pilgrim; Forge moves to forge.auggiehealth.info</li><li>Dec 19: Lumen launcher links point to the canonical domain</li><li>Dec 18: shared launcher registry, Forge tile, Epiphany opens in a new tab</li><li>Dec 14: verified journal and inaugural article DOIs</li></ul></details></footer></auggie-footer>
+<!-- /auggie-shell:footer -->
+</body>
+</html>

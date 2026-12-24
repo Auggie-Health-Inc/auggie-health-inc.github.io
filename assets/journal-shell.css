@@ -1,0 +1,20 @@
+/* Journal look for the shared Auggie shell: oxblood accent on the shared
+   tokens, and the dark masthead strip kept under the bar. */
+:root { --au-accent: #8e2434; --au-on-accent: #fdf8ee; --au-brand: #6e1626; }
+@media (prefers-color-scheme: dark) {
+  :root { --au-accent: #f4a9b5; --au-on-accent: #1a0a0d; --au-brand: #f4a9b5; }
+}
+.au-bar .au-product { font-family: var(--display); font-size: 1.15rem; }
+.journal-masthead { background: var(--mast); color: var(--cream); padding: .7rem 16px 1rem; }
+.journal-masthead-meta { max-width: var(--wrap); margin: 0 auto; font-family: var(--mono); font-size: .82rem; font-weight: 500; color: var(--cream-soft); }
+.journal-masthead nav.pages { margin-top: .6rem; }
+auggie-crumbs { max-width: var(--wrap); margin: .75rem auto 0; }
+/* The oxblood top line moves into the bar so the bar starts at the very top. */
+.topline { display: none; }
+auggie-bar .au-bar { border-top: 4px solid #8e2434; }
+/* Phones: the masthead already offers Read, so the bar keeps room for the name. */
+@media (max-width: 480px) { auggie-bar [data-auggie="primary"] { display: none; } }
+/* The shared apps menu in the Journal's own look: ivory card, one column with
+   captions, mono names, oxblood icons. Variables: Auggie-Strategy MENU.md. */
+:root { --au-menu-bg: #fffdf6; --au-menu-ink: #1a1712; --au-menu-muted: #4a443b; --au-menu-border-color: #d8d0be; --au-menu-focus: #6e1626; --au-menu-here-bg: #f0e7d3; --au-menu-hover-bg: #f6f2e9; --au-menu-icon-ink: #8e2434; --au-menu-font: 15px/1.35 var(--mono); --au-menu-radius: 14px; --au-menu-item-radius: 8px; --au-menu-width: 320px; --au-menu-columns: 1; --au-menu-gap: 4px; --au-menu-item-direction: row; --au-menu-item-justify: flex-start; --au-menu-item-align: start; --au-menu-item-gap: 12px; --au-menu-item-height: 48px; --au-menu-item-padding: 7px 10px; --au-menu-description: block; }
+auggie-menu { --au-menu-button-ink: var(--au-ink); }
