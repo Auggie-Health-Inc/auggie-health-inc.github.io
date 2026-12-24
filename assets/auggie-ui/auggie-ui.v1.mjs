@@ -1,4 +1,4 @@
-import {defineAuggieMenu,liveList,menuBehaviour,renderServices,showItems} from './auggie-menu.mjs';
+import {defineAuggieMenu,menuBehaviour} from './auggie-menu.mjs';
 import {ageLabel} from './age.mjs';
 export {ageLabel};
 defineAuggieMenu();
@@ -43,11 +43,6 @@ if(typeof customElements!=='undefined'){
   class AuggieFooter extends HTMLElement {
     connectedCallback(){
       if(this._ready)return;
-      const services=this.querySelector('.au-footer-services');
-      if(services&&!this._live){
-        this._live=true;
-        void liveList(this.dataset.list).then(list=>{if(list)showItems(services,renderServices(list,{current:this.dataset.product??''}));});
-      }
       const link=this.querySelector('a[data-auggie=changelog]');
       const dialog=document.querySelector('auggie-bar dialog.au-release');
       if(!link||!dialog||typeof dialog.showModal!=='function')return;

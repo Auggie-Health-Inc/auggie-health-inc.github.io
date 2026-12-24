@@ -19,7 +19,8 @@ const TIMEOUT_MS = 4000;
 // yet is shown with the plain "app" icon.
 export const ICONS = Object.freeze({
   app: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6m-3-3v6"/>',
-  anvil: '<path d="m3 9 4 4h4v3l-3 3h12l-3-3v-3l4-3V8H3v1Z"/>',
+  // Forge's approved gauntlet and hammer mark, the same drawing as on Forge itself.
+  anvil: '<g data-forge-mark="gauntlet-hammer" stroke-width="1.5"><path d="M2.5 10.5h4.8m-4.8 3h4.2m7.3-3h3m-3.2 3H17m-14.5-3v3"/><path d="M17 7l1.5-1.5h2L22 7v10l-1.5 1.5h-2L17 17Z"/><path d="M7 11.5V9.8l1.5-1.3H12l2 2v4l-2 3 .7 3.5H6l.9-3.5-1.6-3.2a1.3 1.3 0 0 1 2.1-1.4L9 14.5h2.2v-3H7Zm.1 6.3H12M9.5 8.7v2.5"/></g>',
   'book-open': '<path d="M12 6a7 7 0 0 0-5-2H3v14h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4V4h-4a7 7 0 0 0-5 2Zm0 0v14"/>',
   calendar: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4m8-4v4"/>',
   chart: '<path d="M4 4v16h16M8 16v-4m4 4V8m4 8v-6"/>',
@@ -264,7 +265,7 @@ export async function fetchList(url = LIST_URL, fetchImpl = globalThis.fetch) {
   }
 }
 
-// One request per page, shared by the menu and the footer. A site may serve
+// One request per page and address, however many menus the page has. A site may serve
 // its own copy at a root path (data-list="/auggie-apps.v2.json"); any other
 // address is ignored.
 const reads = new Map();
@@ -289,6 +290,10 @@ export function showItems(ul, html) {
 // page-level listener.
 export function menuBehaviour(details) {
   const button = details.querySelector('summary');
+  // role=button hides the open state a <summary> normally announces.
+  const expanded = () => button.setAttribute('aria-expanded', String(details.open));
+  expanded();
+  details.addEventListener('toggle', expanded);
   details.addEventListener('keydown', e => {
     if (e.key === 'Escape' && details.open) { details.open = false; button.focus(); e.stopPropagation(); }
   });
@@ -316,6 +321,8 @@ export function defineAuggieMenu() {
       void liveList(this.dataset.list).then(list => {
         if (!list || !this.isConnected) return;
         showItems(this.querySelector('.au-menu-list'), renderItems(list, {current}));
+        // The shared footer lists the same services, so it follows along.
+        for (const ul of document.querySelectorAll('.au-footer-services')) showItems(ul, renderServices(list, {current}));
         this.dataset.source = 'live';
       });
     }

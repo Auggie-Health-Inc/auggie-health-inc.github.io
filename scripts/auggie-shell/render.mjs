@@ -144,7 +144,7 @@ export function lastBugLabel(bug) {
 // guides, status, privacy, terms and the other services as plain links.
 export function renderFooter(opts) {
   const {
-    product, name, version, reportUrl, lastBug = null, list = BUILT_IN, listPath = null,
+    product, name, version, reportUrl, lastBug = null, list = BUILT_IN,
     statusUrl = null, privacyUrl = null, termsUrl = null, changelogHref = '#auggie-changelog',
     guides = GUIDES, changelog = null, published = null, publishedLabel = 'Published',
   } = opts;
@@ -174,7 +174,7 @@ export function renderFooter(opts) {
     history = `<details class="au-footer-history" id="${esc(changelogHref.slice(1))}"><summary>What's new in ${esc(version)}</summary>`
       + `${when}<ul>${changelog.map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>`;
   }
-  return `<auggie-footer data-product="${esc(product)}"${listPath ? ` data-list="${esc(safeHref(listPath))}"` : ''}><footer class="au-footer" data-auggie="footer">`
+  return `<auggie-footer data-product="${esc(product)}"><footer class="au-footer" data-auggie="footer">`
     + `<p class="au-footer-name"><strong>${esc(name)}</strong> <span data-auggie="footer-version">${esc(version)}</span></p>`
     + `<nav aria-label="${esc(name)} help"><ul class="au-footer-links">${help}</ul></nav>`
     + `<nav aria-label="Other Auggie services"><p class="au-footer-label">Part of Auggie</p><ul class="au-footer-services">${renderServices(list, {current: product})}</ul></nav>`
