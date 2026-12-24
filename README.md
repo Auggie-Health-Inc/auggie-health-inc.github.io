@@ -32,8 +32,10 @@ After an approved GitHub Pages release, rerun with `JOURNAL_URL=https://auggie-h
 button identifies the launcher; the list uses three columns by default and
 can wrap or scroll to additional rows. The registry controls the destination
 inventory, not an app’s styling. Do not add private routes, login tokens, or
-unreviewed public links. Keep approved local fallback links and the client’s
-exact-destination validation; no app should need the network to show its menu.
-When adding a verified public service, update the v2 registry and regenerate
-or update the consuming apps’ reviewed fallbacks. The v1 feed is a compatibility
+unreviewed public links. To add an app, add one entry here, in any position:
+the shared menu sorts the names and has no size limit, and every site with the
+shared menu reads this file live. `show_current` decides whether the menu marks
+the app you are in (`true`) or hides it (`false`). A site that cannot read the
+file, or finds an entry that breaks the rules, keeps its built-in copy. The
+rules are in Auggie-Strategy `brand/web/shell-pilot/MENU.md`. The v1 feed is a compatibility
 snapshot for older clients and must not gain a tenth entry.
