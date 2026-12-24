@@ -12,7 +12,7 @@
 export const LIST_URL = 'https://auggie-health-inc.github.io/auggie-apps.v2.json';
 export const HERE_LABEL = "You're here";
 const MAX_BYTES = 65536;
-const TIMEOUT_MS = 4000;
+const TIMEOUT_MS = 15000; // slow phones; the built-in list shows meanwhile
 
 // Icon ids a list entry may use. Names only travel in the list; the drawings
 // live here. A new app can pick any of these. An id this copy does not know
@@ -275,8 +275,14 @@ export function liveList(path) {
   return reads.get(url);
 }
 
-// Swap the tiles in place, keeping keyboard focus and scroll position.
+// Swap the tiles in place, keeping keyboard focus and scroll position. The same
+// list changes nothing, and a tile being pressed is never pulled out from under
+// the finger (that would lose the tap): the swap waits until it is released.
 export function showItems(ul, html) {
+  const next = document.createElement('template');
+  next.innerHTML = html;
+  if (next.innerHTML === ul.innerHTML) return;
+  if (ul.matches(':active')) { setTimeout(showItems, 200, ul, html); return; }
   const box = ul.closest('.au-launcher-menu') ?? ul;
   const top = box.scrollTop;
   const focused = ul.contains(document.activeElement) ? document.activeElement.dataset.appId : null;
@@ -294,18 +300,19 @@ export function menuBehaviour(details) {
   const expanded = () => button.setAttribute('aria-expanded', String(details.open));
   expanded();
   details.addEventListener('toggle', expanded);
+  const close = () => { details.open = false; expanded(); }; // toggle fires late
   details.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && details.open) { details.open = false; button.focus(); e.stopPropagation(); }
+    if (e.key === 'Escape' && details.open) { close(); button.focus(); e.stopPropagation(); }
   });
   details.addEventListener('focusout', e => {
-    if (e.relatedTarget && !details.contains(e.relatedTarget)) details.open = false;
+    if (e.relatedTarget && !details.contains(e.relatedTarget)) close();
   });
   button.addEventListener('keydown', e => {
     if (e.key !== 'ArrowDown') return;
     e.preventDefault(); details.open = true;
     details.querySelector('.au-launcher-menu a')?.focus();
   });
-  const outside = e => { if (details.open && !details.contains(e.target)) details.open = false; };
+  const outside = e => { if (details.open && !details.contains(e.target)) close(); };
   document.addEventListener('click', outside);
   return () => document.removeEventListener('click', outside);
 }

@@ -1,14 +1,14 @@
 {
   "_about": "Copied from Auggie-Strategy brand/web/shell-pilot by update-sites.mjs. Do not edit these files here.",
   "version": "1.1.0",
-  "commit": "db8fd551fc4dd2dead27d1a25b793f78ea8c032b",
+  "commit": "f3d43f30accb20e63d8d3ff8c8481d4e3fff31f1",
   "files": {
     "assets/auggie-ui/auggie-ui.v1.css": "9436e1a5f3195abfabd8cfd62b10b0887f91cf3c31700cff3133d1193283a174",
     "assets/auggie-ui/auggie-ui.v1.mjs": "2a59c320486d176eac6ffe1fcf7f33b1be5bf8b16d86db31e65ec9be0d8f8438",
     "assets/auggie-ui/age.mjs": "fa4cfa69957aa44563f9abecc6b98199c388ee3e4a38f2fc3c881d69f78c54a6",
-    "assets/auggie-ui/auggie-menu.mjs": "ab9edb9da0abd14c701fc1936ad65cf975c7c08d8b09a1adfa598a6a20d0a8a7",
+    "assets/auggie-ui/auggie-menu.mjs": "0637652e421ab6942073c6e44d80de4afbd4ad8fe904eabbc593c733fb4f8618",
     "scripts/auggie-shell/render.mjs": "7c8c12ce2ba4d20a6a7d4c44ca9fdee1c77cf42c52085fba090548a77f530b86",
     "scripts/auggie-shell/age.mjs": "fa4cfa69957aa44563f9abecc6b98199c388ee3e4a38f2fc3c881d69f78c54a6",
-    "scripts/auggie-shell/auggie-menu.mjs": "ab9edb9da0abd14c701fc1936ad65cf975c7c08d8b09a1adfa598a6a20d0a8a7"
+    "scripts/auggie-shell/auggie-menu.mjs": "0637652e421ab6942073c6e44d80de4afbd4ad8fe904eabbc593c733fb4f8618"
   }
 }
