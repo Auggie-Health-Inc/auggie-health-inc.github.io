@@ -1,6 +1,7 @@
-import {hydrateLauncher} from './launcher-registry.mjs';
+import {defineAuggieMenu,liveList,menuBehaviour,renderServices,showItems} from './auggie-menu.mjs';
 import {ageLabel} from './age.mjs';
 export {ageLabel};
+defineAuggieMenu();
 if(typeof customElements!=='undefined'){
   class AuggieBar extends HTMLElement {
     connectedCallback(){
@@ -23,32 +24,16 @@ if(typeof customElements!=='undefined'){
         // must not steal it back from a control the reader has already reached.
         if(active===document.body||dialog.contains(active))version.focus();
       });
+      // <auggie-menu> brings its own behaviour; a bare launcher gets the same.
       const launcher=this.querySelector('.au-launcher');
-      void hydrateLauncher(this, launcher);
-      launcher?.addEventListener('keydown',event=>{
-        if(event.key==='Escape'&&launcher.open){launcher.open=false;launcher.querySelector('summary').focus();event.stopPropagation();}
-      });
-      launcher?.addEventListener('focusout',event=>{
-        if(event.relatedTarget&&!launcher.contains(event.relatedTarget))launcher.open=false;
-      });
-      // ArrowDown on the trigger opens the menu and moves to the first app;
-      // a click anywhere outside closes it.
-      launcher?.querySelector('summary')?.addEventListener('keydown',event=>{
-        if(event.key!=='ArrowDown')return;
-        event.preventDefault();launcher.open=true;
-        launcher.querySelector('.au-launcher-menu a')?.focus();
-      });
-      if(launcher){
-        this._outside=event=>{if(launcher.open&&!launcher.contains(event.target))launcher.open=false;};
-        document.addEventListener('click',this._outside);
-      }
+      if(launcher&&!launcher.closest('auggie-menu'))this._off=menuBehaviour(launcher);
       const published=this.querySelector('time[data-auggie=last-pub]');
       if(published?.dateTime&&this.dataset.release==='published'){
         const refresh=()=>{published.textContent=ageLabel(published.dateTime);};
         refresh();this._timer=setInterval(refresh,60000);
       }
     }
-    disconnectedCallback(){clearInterval(this._timer);if(this._outside)document.removeEventListener('click',this._outside);}
+    disconnectedCallback(){clearInterval(this._timer);this._off?.();}
   }
   if(!customElements.get('auggie-bar'))customElements.define('auggie-bar',AuggieBar);
   if(!customElements.get('auggie-crumbs'))customElements.define('auggie-crumbs',class extends HTMLElement{});
@@ -58,6 +43,11 @@ if(typeof customElements!=='undefined'){
   class AuggieFooter extends HTMLElement {
     connectedCallback(){
       if(this._ready)return;
+      const services=this.querySelector('.au-footer-services');
+      if(services&&!this._live){
+        this._live=true;
+        void liveList(this.dataset.list).then(list=>{if(list)showItems(services,renderServices(list,{current:this.dataset.product??''}));});
+      }
       const link=this.querySelector('a[data-auggie=changelog]');
       const dialog=document.querySelector('auggie-bar dialog.au-release');
       if(!link||!dialog||typeof dialog.showModal!=='function')return;

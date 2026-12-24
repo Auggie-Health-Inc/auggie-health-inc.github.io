@@ -6,8 +6,9 @@
 // markup; it never builds a widget from nothing. Pure functions, no DOM, so
 // they run in node, at build time, or in a server template.
 import {ageLabel} from './age.mjs';
+import {BUILT_IN, renderMenu, renderServices} from './auggie-menu.mjs';
 
-export {ageLabel};
+export {ageLabel, renderMenu, renderServices};
 
 const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
 export function esc(value) {
@@ -42,33 +43,7 @@ export const GUIDES = Object.freeze({
   }),
 });
 
-const DOTS = [5, 12, 19].flatMap(x => [5, 12, 19].map(y => `<circle cx="${x}" cy="${y}" r="1.5"/>`)).join('');
 const DEFAULT_MARK = '<path fill="currentColor" d="M3 4h8v16H3zm10 0h8v16h-8z"/>';
-
-// Tile icons are reviewed build-time SVG markup (for example the Journal's
-// existing launcher glyphs). Anything script-like is refused.
-export function safeIcon(svg) {
-  const markup = String(svg ?? '');
-  if (!markup) return '';
-  if (!/^<svg[\s>][\s\S]*<\/svg>$/.test(markup) || /<script|<foreignObject|\son\w+\s*=|javascript:|href\s*=/i.test(markup))
-    throw new Error('unsafe icon markup');
-  return markup;
-}
-
-export function renderLauncher(apps, {current} = {}) {
-  if (!Array.isArray(apps) || apps.length === 0) throw new Error('launcher needs at least one app');
-  const tiles = apps.map(app => {
-    const here = app.id === current ? ' aria-current="page"' : '';
-    const icon = safeIcon(app.iconSvg);
-    const copy = app.description
-      ? `<span class="au-app-copy"><strong>${esc(app.label)}</strong><span class="au-app-description">${esc(app.description)}</span></span>`
-      : `<strong>${esc(app.label)}</strong>`;
-    return `<a href="${esc(safeHref(app.url))}" data-app-id="${esc(app.id)}" target="_blank" rel="noopener noreferrer"${here}>${icon}${copy}</a>`;
-  }).join('');
-  return '<details class="au-launcher" data-auggie="launcher"><summary role="button" aria-label="Auggie apps">'
-    + `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${DOTS}</svg></summary>`
-    + `<nav class="au-launcher-menu" aria-label="Auggie apps">${tiles}</nav></details>`;
-}
 
 function changelogDialog({id, version, published, entries, publishedLabel = 'Published'}) {
   const when = published
@@ -79,6 +54,20 @@ function changelogDialog({id, version, published, entries, publishedLabel = 'Pub
     + `<div class="au-release-head"><strong id="${esc(id)}-title">What's new in ${esc(version)}</strong>`
     + '<form method="dialog"><button aria-label="Close">Close</button></form></div>'
     + `<div class="au-release-body">${when}${items ? `<ul>${items}</ul>` : ''}</div></dialog>`;
+}
+
+// No-script changelog (noScript: true, for pages whose CSP allows no script):
+// a :target sheet the version link opens and a Close link that returns to the
+// version. Same content as the dialog; auggie-ui-conformance C2 accepts it.
+function changelogSheet({id, version, published, entries, publishedLabel = 'Published'}) {
+  const when = published
+    ? `<p>${esc(publishedLabel)} <time datetime="${esc(published)}">${esc(utcLabel(published))}</time></p>`
+    : '<p>Not published.</p>';
+  const items = (entries ?? []).map(e => `<li>${esc(e)}</li>`).join('');
+  return `<section class="au-release-sheet" id="${esc(id)}-changelog" aria-labelledby="${esc(id)}-title" tabindex="-1">`
+    + `<div class="au-release-sheet-panel"><div class="au-release-head"><strong id="${esc(id)}-title">What's new in ${esc(version)}</strong>`
+    + `<a class="au-release-close" href="#${esc(id)}-version">Close</a></div>`
+    + `<div class="au-release-body">${when}${items ? `<ul>${items}</ul>` : ''}</div></div></section>`;
 }
 
 // Exact UTC time shown inside the changelog (C3 needs YYYY-MM-DD, HH:MM, UTC).
@@ -99,8 +88,8 @@ function versionPattern(version) {
 export function renderBar(opts) {
   const {
     product, name, home, version, published = null, now = Date.now(),
-    changelog = [], apps, action = '', markSvg = DEFAULT_MARK, changelogHref = '#auggie-changelog',
-    registryPath = null, publishedLabel = 'Published',
+    changelog = [], list = BUILT_IN, action = '', markSvg = DEFAULT_MARK, changelogHref = '#auggie-changelog',
+    listPath = null, publishedLabel = 'Published', noScript = false,
   } = opts;
   if (!product || !name) throw new Error('bar needs product and name');
   versionPattern(version);
@@ -108,15 +97,21 @@ export function renderBar(opts) {
   const age = isPublished
     ? `<time data-auggie="last-pub" datetime="${esc(new Date(Date.parse(published)).toISOString())}">${esc(ageLabel(published, now))}</time>`
     : '<span data-auggie="last-pub-pending">Not published</span>';
-  const registry = registryPath ? ` data-app-registry="${esc(safeHref(registryPath))}"` : '';
-  return `<auggie-bar data-product="${esc(product)}" data-release="${isPublished ? 'published' : 'preview'}"${registry}>`
+  // listPath: this site serves its own copy of the live list at a root path.
+  const menu = renderMenu(list, {current: product});
+  const launcher = listPath ? menu.replace('<auggie-menu ', () => `<auggie-menu data-list="${esc(safeHref(listPath))}" `) : menu;
+  return `<auggie-bar data-product="${esc(product)}" data-release="${isPublished ? 'published' : 'preview'}">`
     + '<header class="au-bar" data-auggie="bar"><div class="au-identity au-identity--stack">'
     + `<a class="au-home" data-auggie="home" href="${esc(safeHref(home))}">`
     + `<svg viewBox="0 0 24 24" aria-hidden="true" data-auggie="mark">${markSvg}</svg>`
     + `<span class="au-product" data-auggie="name">${esc(name)}</span></a>`
-    + `<div class="au-meta"><a data-auggie-version-fallback href="${esc(safeHref(changelogHref))}">${esc(version)}</a>${age}</div></div>`
-    + `<div class="au-actions">${action}${renderLauncher(apps, {current: product})}</div></header>`
-    + changelogDialog({id: `au-${product}`, version, published: isPublished ? published : null, entries: changelog, publishedLabel})
+    + (noScript
+      ? `<div class="au-meta"><a id="au-${esc(product)}-version" data-auggie="version" href="#au-${esc(product)}-changelog">${esc(version)}</a>${age}</div></div>`
+      : `<div class="au-meta"><a data-auggie-version-fallback href="${esc(safeHref(changelogHref))}">${esc(version)}</a>${age}</div></div>`)
+    + `<div class="au-actions">${action}${launcher}</div></header>`
+    + (noScript
+      ? changelogSheet({id: `au-${product}`, version, published: isPublished ? published : null, entries: changelog, publishedLabel})
+      : changelogDialog({id: `au-${product}`, version, published: isPublished ? published : null, entries: changelog, publishedLabel}))
     + '</auggie-bar>';
 }
 
@@ -149,7 +144,7 @@ export function lastBugLabel(bug) {
 // guides, status, privacy, terms and the other services as plain links.
 export function renderFooter(opts) {
   const {
-    product, name, version, reportUrl, lastBug = null, now = Date.now(), apps,
+    product, name, version, reportUrl, lastBug = null, list = BUILT_IN, listPath = null,
     statusUrl = null, privacyUrl = null, termsUrl = null, changelogHref = '#auggie-changelog',
     guides = GUIDES, changelog = null, published = null, publishedLabel = 'Published',
   } = opts;
@@ -170,8 +165,6 @@ export function renderFooter(opts) {
     privacyUrl && link('privacy', privacyUrl, 'Privacy'),
     termsUrl && link('terms', termsUrl, 'Terms'),
   ].filter(Boolean).map(x => `<li>${x}</li>`).join('');
-  const services = apps.filter(a => a.id !== product)
-    .map(a => `<li><a href="${esc(safeHref(a.url))}" data-app-id="${esc(a.id)}">${esc(a.label)}</a></li>`).join('');
   // No-JavaScript changelog: the version links point here, so the history is
   // readable without the dialog (and the fragment always resolves).
   let history = '';
@@ -181,10 +174,10 @@ export function renderFooter(opts) {
     history = `<details class="au-footer-history" id="${esc(changelogHref.slice(1))}"><summary>What's new in ${esc(version)}</summary>`
       + `${when}<ul>${changelog.map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>`;
   }
-  return `<auggie-footer data-product="${esc(product)}"><footer class="au-footer" data-auggie="footer">`
+  return `<auggie-footer data-product="${esc(product)}"${listPath ? ` data-list="${esc(safeHref(listPath))}"` : ''}><footer class="au-footer" data-auggie="footer">`
     + `<p class="au-footer-name"><strong>${esc(name)}</strong> <span data-auggie="footer-version">${esc(version)}</span></p>`
     + `<nav aria-label="${esc(name)} help"><ul class="au-footer-links">${help}</ul></nav>`
-    + `<nav aria-label="Other Auggie services"><p class="au-footer-label">Part of Auggie</p><ul class="au-footer-services">${services}</ul></nav>`
+    + `<nav aria-label="Other Auggie services"><p class="au-footer-label">Part of Auggie</p><ul class="au-footer-services">${renderServices(list, {current: product})}</ul></nav>`
     + history + '</footer></auggie-footer>';
 }
 

@@ -1,6 +1,6 @@
 // Put the shared Auggie shell (bar, breadcrumbs, footer) on the Journal pages.
 // The markup comes from the vendored kit renderers (render.mjs, see
-// VENDOR.txt), so every widget works without JavaScript and carries the
+// auggie-ui.lock.json), so every widget works without JavaScript and carries the
 // data-auggie markers the auggie-ui-conformance suite checks (C1 to C13).
 //
 //   node scripts/auggie-shell/apply.mjs          rewrite the shell regions
@@ -17,8 +17,8 @@ import {renderBar, renderCrumbs, renderFooter} from './render.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = rel => readFileSync(join(ROOT, rel), 'utf8');
 const config = JSON.parse(read('scripts/auggie-shell/journal.json'));
-const tiles = JSON.parse(read('scripts/auggie-shell/tiles.json'));
-const registry = JSON.parse(read('auggie-apps.v2.json'));
+// This site publishes the shared app list, so it renders from the list itself.
+const list = JSON.parse(read('auggie-apps.v2.json'));
 // Last pub comes from the real Pages deployment receipt (record_release.mjs),
 // never from a typed date.
 const release = JSON.parse(read('scripts/auggie-shell/release.json'));
@@ -27,15 +27,10 @@ if (!Number.isFinite(Date.parse(release.publishedAt))) throw new Error('release.
 // refreshes it in the browser, so builds stay reproducible.
 const NOW = Date.parse(config.renderedAt);
 
-const apps = registry.apps.map(app => {
-  const t = tiles[app.id];
-  if (!t) throw new Error(`no reviewed icon for launcher tile ${app.id}`);
-  return {id: app.id, label: app.label, url: app.url, iconSvg: t.iconSvg, description: t.description};
-});
-const common = {product: 'journal', name: config.name, home: '/', version: config.version, apps, now: NOW};
+const common = {product: 'journal', name: config.name, home: '/', version: config.version, list, listPath: '/auggie-apps.v2.json', now: NOW};
 const bar = renderBar({
   ...common, published: release.publishedAt, publishedLabel: 'Last verified publication',
-  changelog: config.changelog, registryPath: '/auggie-apps.v2.json',
+  changelog: config.changelog,
   action: '<a class="au-primary" data-auggie="primary" href="/#read">Read</a>',
 });
 const footer = renderFooter({

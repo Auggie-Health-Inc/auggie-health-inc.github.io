@@ -3,6 +3,7 @@
 Static checks only; the browser checks are scripts/smoke_launcher.mjs,
 scripts/smoke_release.mjs and the auggie-ui-conformance suite (C1 to C13).
 """
+import hashlib
 import json
 import re
 import shutil
@@ -36,8 +37,8 @@ class Shell(HTMLParser):
         href = a.get("href") or ""
         if tag == "a" and "github.com" in href.split("/")[2:3] and not allowed:
             self.stray_github.append(href)
-        if tag == "a" and a.get("data-app-id") and "au-launcher" in "".join(self.classes):
-            self.tiles.append((a["data-app-id"], href))
+        if a.get("data-app-id") and "au-menu-item" in (a.get("class") or ""):
+            self.tiles.append((a["data-app-id"], href or a.get("aria-current")))
         if tag not in self.VOID:
             self.stack.append(allowed)
             self.classes = getattr(self, "classes", []) + [a.get("class") or ""]
@@ -73,10 +74,19 @@ class AuggieShellTests(unittest.TestCase):
                 self.assertEqual(p.markers.count("crumbs"), 1 if page.get("crumb") else 0)
 
     def test_launcher_tiles_match_the_registry(self):
-        expected = [(a["id"], a["url"]) for a in REGISTRY["apps"]]
+        # A to Z whatever the order in the file; the Journal itself is marked, not linked.
+        ordered = sorted(REGISTRY["apps"], key=lambda a: a["label"].casefold())
+        expected = [(a["id"], "page" if a["id"] == "journal" else a["url"]) for a in ordered]
         for rel in PAGES:
             with self.subTest(page=rel):
                 self.assertEqual(parse(rel).tiles, expected)
+
+    def test_vendored_files_match_the_lock(self):
+        lock = json.loads((ROOT / "scripts/auggie-shell/auggie-ui.lock.json").read_text())
+        for name, digest in lock["files"].items():
+            with self.subTest(file=name):
+                self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest,
+                                 "edit it in Auggie-Strategy brand/web/shell-pilot, not here")
 
     def test_no_stray_github_links(self):
         for rel in PAGES:
@@ -115,7 +125,7 @@ class AuggieShellTests(unittest.TestCase):
             foot = re.search(r"<auggie-footer.*?</auggie-footer>", html, re.S).group(0)
             launcher = re.findall(r'data-app-id="([^"]+)"', bar)
             with self.subTest(page=rel):
-                self.assertEqual(launcher, [a["id"] for a in REGISTRY["apps"]])
+                self.assertEqual(sorted(launcher), sorted(a["id"] for a in REGISTRY["apps"]))
                 self.assertEqual(re.findall(r'data-app-id="([^"]+)"', foot), [i for i in launcher if i != "journal"])
 
 if __name__ == "__main__":

@@ -20,6 +20,8 @@ const urls = [
   'https://oddsball.club/',
   'https://pilgrim.auggiehealth.info/',
 ];
+// The Journal's own tile is marked You're here and is not a link.
+const linked = urls.filter((url) => url !== 'https://auggie-health-inc.github.io/');
 // The v1 feed is a frozen nine-tile snapshot for older clients.
 const v1Ids = ['buddy', 'epiphany', 'forge', 'healer', 'home', 'journal', 'labs', 'lumen', 'oddsball'];
 const manifestResponse = await fetch(new URL('/auggie-apps.v1.json', base), {
@@ -64,14 +66,17 @@ try {
       await trigger.focus();
       await page.keyboard.press('Enter');
       assert.equal(await panel.isVisible(), true);
-      assert.deepEqual(await panel.getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
-      assert.deepEqual(await panel.locator('a strong').allTextContents(), labels);
-      const icons = panel.locator('a > svg.auggie-app-icon');
+      assert.deepEqual(await panel.getByRole('link').evaluateAll(xs => xs.map(x => x.href)), linked);
+      assert.deepEqual(await panel.locator('.au-menu-name').allTextContents(), labels);
+      const here = panel.locator('[aria-current="page"]');
+      assert.equal(await here.evaluate(el => el.tagName), 'SPAN');
+      assert.match(await here.textContent(), /^Journal.*You're here$/);
+      const icons = panel.locator('svg.au-menu-icon');
       assert.equal(await icons.count(), labels.length);
       const markup = await icons.evaluateAll(xs => xs.map(x => x.innerHTML));
       assert.equal(new Set(markup).size, labels.length);
       assert.deepEqual(await icons.evaluateAll(xs => xs.map(x => [x.getAttribute('aria-hidden'), x.getAttribute('focusable')])), Array(labels.length).fill(['true', 'false']));
-      assert.equal(await panel.locator('a').nth(1).locator('.au-app-description').textContent(), 'Study notes for iOS');
+      assert.equal(await panel.locator('a').nth(1).locator('.au-menu-description').textContent(), 'Study notes for iOS');
       assert.equal(await panel.getByRole('link', { name: 'Lumen 3D anatomy' }).count(), 1);
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
@@ -117,7 +122,7 @@ try {
   await page.goto(base.href);
   await page.locator('summary[aria-label="Auggie apps"]').click();
   assert.equal(await page.getByRole('navigation', { name: 'Auggie apps' }).isVisible(), true);
-  assert.deepEqual(await page.getByRole('navigation', { name: 'Auggie apps' }).getByRole('link').evaluateAll(xs => xs.map(x => x.href)), urls);
+  assert.deepEqual(await page.getByRole('navigation', { name: 'Auggie apps' }).getByRole('link').evaluateAll(xs => xs.map(x => x.href)), linked);
   console.log('Passed native no-JavaScript toggle with manifest-matched local links');
 } finally {
   await browser.close();
